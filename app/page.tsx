@@ -4,15 +4,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
-
-const AIChatAssistant = dynamic(() => import("@/components/ai/AIChatAssistant"), {
-  ssr: false,
-});
 import {
   Search,
   Shield,
@@ -154,10 +150,10 @@ const heroDestinations = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const { data: session } = useSession();
   const [loaded, setLoaded] = useState(true);
-  const [aiInput, setAiInput] = useState("");
-  const [aiQuery, setAiQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [experiences, setExperiences] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
   const [activeBgIndex, setActiveBgIndex] = useState(0);
@@ -190,12 +186,12 @@ export default function HomePage() {
       .catch((err) => console.error("Error fetching reviews:", err));
   }, []);
 
-  const handleAIClick = () => {
-    if (aiInput.trim()) {
-      setAiQuery(aiInput);
-      setAiInput("");
+  const handleSearch = () => {
+    const q = searchInput.trim();
+    if (q) {
+      router.push(`/explore?search=${encodeURIComponent(q)}`);
     } else {
-      setAiQuery("Tell me about verified tours worldwide!");
+      router.push("/explore");
     }
   };
 
@@ -243,7 +239,7 @@ export default function HomePage() {
               Eliminate booking scams and cross-border payment delays. GuideBloc holds funds securely in automated escrow, releasing direct settlement to local guides the moment the tour is completed.
             </p>
 
-          {/* AI Travel Concierge Search Box */}
+          {/* Destination Search Box */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={loaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
@@ -253,23 +249,23 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-primary/10 rounded-2xl blur-xl group-hover:bg-primary/20 transition-all duration-300" />
             <div className="relative flex items-center bg-dark-900/60 backdrop-blur-md border border-white/10 hover:border-primary/50 transition-all rounded-2xl overflow-hidden p-1.5 shadow-2xl">
               <div className="pl-3.5 text-primary-300">
-                <Sparkles className="w-4 h-4" />
+                <Search className="w-4 h-4" />
               </div>
               <input
                 type="text"
-                placeholder="Search destinations or ask AI Concierge (e.g. Paris food tours, Bali excursions, Rome walk)..."
-                value={aiInput}
-                onChange={(e) => setAiInput(e.target.value)}
+                placeholder="Search destinations or tours (e.g. Paris food tours, Bali excursions, Rome walk)..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") handleAIClick();
+                  if (e.key === "Enter") handleSearch();
                 }}
                 className="w-full bg-transparent border-0 focus:ring-0 focus:outline-none text-white placeholder-dark-400 text-sm px-3 py-2.5 font-sans"
               />
               <button
-                onClick={handleAIClick}
+                onClick={handleSearch}
                 className="bg-primary hover:bg-primary-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-lg shadow-primary/25 whitespace-nowrap cursor-pointer"
               >
-                AI Concierge <ArrowRight className="w-3.5 h-3.5" />
+                Explore Tours <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </motion.div>
@@ -805,7 +801,6 @@ export default function HomePage() {
       </div>
 
       <Footer />
-      <AIChatAssistant initialQuery={aiQuery} onCloseInput={() => setAiQuery("")} />
       </div>
     </div>
   );
