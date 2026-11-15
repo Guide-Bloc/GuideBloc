@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import AuthProvider from "@/components/providers/AuthProvider";
 import NetworkSwitcher from "@/components/layout/NetworkSwitcher";
+import DynamicTitle from "@/components/layout/DynamicTitle";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -27,7 +28,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GuideBloc. | Explore the World, Pay in the Future",
+  title: {
+    default: "GuideBloc. | Explore the World, Pay in the Future",
+    template: "%s | GuideBloc.",
+  },
   description: "Connect with local tour guides worldwide. Book unique experiences and pay with USDT/USDC.",
   icons: {
     icon: "/assets/logo.webp",
@@ -44,6 +48,7 @@ export default function RootLayout({
     <html lang="en" className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="font-body antialiased">
         <AuthProvider>
+          <DynamicTitle />
           {children}
           <NetworkSwitcher />
           <Toaster richColors position="top-right" />

@@ -130,6 +130,9 @@ export default function GigDetailPage() {
       const res = await fetch(`/api/gigs/${params.id}`);
       const data = await res.json();
       setGig(data);
+      if (data?.title) {
+        document.title = `${data.title} | GuideBloc.`;
+      }
     } catch {
       setGig(null);
     } finally {
