@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:switch:mainnet": "node scripts/switch-db.js mainnet",
+    "db:switch:testnet": "node scripts/switch-db.js testnet",
+    "db:seed:mainnet": "ts-node scripts/seed-mainnet-db.ts",
+    "db:seed:testnet": "ts-node scripts/seed-neon-db.ts"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^1.16.6",
