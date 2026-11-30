@@ -54,12 +54,22 @@ export const authOptions: NextAuthOptions = {
         try {
           const cleanEmail = credentials.email.trim().toLowerCase();
 
-          // Built-in Dummy / Mock Accounts for testing without DB
+          // Built-in Dummy / Mock Accounts for testing (resolves real DB id when available)
           if (DUMMY_USERS[cleanEmail]) {
             const dummy = DUMMY_USERS[cleanEmail];
             if (credentials.password === dummy.password || credentials.password === "password123") {
+              let resolvedId = dummy.id;
+              try {
+                const dbUser = await prisma.user.findUnique({
+                  where: { email: cleanEmail },
+                  select: { id: true },
+                });
+                if (dbUser?.id) resolvedId = dbUser.id;
+              } catch {
+                // Fallback to dummy.id if DB is offline
+              }
               return {
-                id: dummy.id,
+                id: resolvedId,
                 email: dummy.email,
                 name: dummy.name,
                 role: dummy.role,

@@ -83,7 +83,15 @@ export async function GET(req: Request) {
     const where: any = { isActive: true };
 
     if (guideId) {
-      where.guideId = guideId;
+      let resolvedGuideId = guideId;
+      if (guideId === "dummy-guide-1") {
+        const dbGuide = await prisma.user.findUnique({
+          where: { email: "guide@guidebloc.com" },
+          select: { id: true },
+        });
+        if (dbGuide?.id) resolvedGuideId = dbGuide.id;
+      }
+      where.guideId = resolvedGuideId;
       delete where.isActive; // guides can manage inactive gigs
     }
 
@@ -234,6 +242,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "Only guides can create gigs" }, { status: 403 });
     }
 
+    // Resolve the actual database user ID (handles dummy/mock session IDs like "dummy-guide-1")
+    const dbGuide = await prisma.user.findFirst({
+      where: {
+        OR: [
+          ...(user.id ? [{ id: user.id }] : []),
+          ...(user.email ? [{ email: user.email }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+
+    if (!dbGuide) {
+      return NextResponse.json(
+        { message: "Guide account not found in database. Please re-login." },
+        { status: 404 }
+      );
+    }
+
     const data = await req.json();
 
     const guide_price = Math.round(parseFloat(data.guide_price || data.priceUSD || "0") * 100) / 100;
@@ -255,38 +281,62 @@ export async function POST(req: Request) {
         })
       : null;
 
+    const parsedLat = data.lat !== undefined && data.lat !== null && data.lat !== "" ? parseFloat(String(data.lat)) : null;
+    const parsedLng = data.lng !== undefined && data.lng !== null && data.lng !== "" ? parseFloat(String(data.lng)) : null;
+
     const gig = await prisma.gig.create({
       data: {
-        ...data,
-        packages: formattedPackages ?? data.packages,
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        country: data.country,
+        location: data.location,
+        meetingPoint: data.meetingPoint || null,
+        lat: parsedLat !== null && !Number.isNaN(parsedLat) ? parsedLat : null,
+        lng: parsedLng !== null && !Number.isNaN(parsedLng) ? parsedLng : null,
+        meetingPointPhoto: data.meetingPointPhoto || null,
+        durationHours: Number(data.durationHours) || 4,
+        maxGroupSize: Number(data.maxGroupSize) || 6,
+        languages: Array.isArray(data.languages) ? data.languages : ["English"],
+        images: Array.isArray(data.images) ? data.images : [],
+        tags: Array.isArray(data.tags) ? data.tags : [],
+        included: Array.isArray(data.included) ? data.included : [],
+        excluded: Array.isArray(data.excluded) ? data.excluded : [],
+        benefits: Array.isArray(data.benefits) ? data.benefits : [],
+        packages: formattedPackages ?? data.packages ?? null,
+        promos: data.promos ?? null,
         guide_price,
         client_price,
         platform_fee,
-        priceUSD: client_price, // fallback for legacy code
-        guideId: user.id,
-        availableDays: Array.isArray(data.availableDays) && data.availableDays.length > 0 
-          ? data.availableDays 
+        priceUSD: client_price,
+        guideId: dbGuide.id,
+        availableDays: Array.isArray(data.availableDays) && data.availableDays.length > 0
+          ? data.availableDays
           : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        availableTimes: Array.isArray(data.availableTimes) && data.availableTimes.length > 0 
-          ? data.availableTimes 
+        availableTimes: Array.isArray(data.availableTimes) && data.availableTimes.length > 0
+          ? data.availableTimes
           : ["08:00 AM", "10:00 AM", "01:00 PM", "04:00 PM"],
-        lat: (data.lat !== undefined && data.lat !== null && data.lat !== "") ? parseFloat(String(data.lat)) : null,
-        lng: (data.lng !== undefined && data.lng !== null && data.lng !== "") ? parseFloat(String(data.lng)) : null,
-        meetingPointPhoto: data.meetingPointPhoto || null,
       },
     });
 
-    // Calculate initial ranking score
-    await recalculateGigRankingScore(gig.id);
+    // Calculate initial ranking score safely
+    try {
+      await recalculateGigRankingScore(gig.id);
+    } catch (rankErr) {
+      console.warn("Initial ranking calculation warning:", rankErr);
+    }
 
     // Fetch newly created gig with updated score
     const updatedGig = await prisma.gig.findUnique({
       where: { id: gig.id }
     });
 
-    return NextResponse.json(updatedGig, { status: 201 });
-  } catch (error) {
+    return NextResponse.json(updatedGig || gig, { status: 201 });
+  } catch (error: any) {
     console.error("Gigs POST error:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { message: error?.message || "Internal server error" },
+      { status: 500 }
+    );
   }
 }
