@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import toast from "react-hot-toast";
@@ -10,7 +10,7 @@ import {
   Languages as LanguagesIcon, Sparkles, Plus, Layers, Percent, Tag, Trash2,
   CheckCircle2, ArrowRight, ArrowLeft, Eye, Compass, ShieldCheck, Upload
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CONFIG } from "@/lib/config";
 import PaymentModal from "@/components/payment/PaymentModal";
 import { COUNTRIES as countries } from "@/lib/countries";
@@ -76,8 +76,10 @@ const WIZARD_STEPS = [
   { step: 5, title: "Review", subtitle: "Preview & Publish", icon: Eye },
 ];
 
-export default function CreateGigPage() {
+function CreateGigContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const editGigId = searchParams.get("edit");
   const { data: session } = useSession();
   const user = session?.user as any;
   const hasWallet = !!user?.walletAddress;
@@ -110,6 +112,76 @@ export default function CreateGigPage() {
   const [availableDays, setAvailableDays] = useState<string[]>(ALL_DAYS);
   const [availableTimes, setAvailableTimes] = useState<string[]>(["08:00 AM", "01:00 PM", "06:00 PM"]);
   const [customTimeInput, setCustomTimeInput] = useState("");
+  const [loadingEdit, setLoadingEdit] = useState(false);
+
+  // Load existing gig data when editing (?edit=<id>)
+  useEffect(() => {
+    if (!editGigId) return;
+    setLoadingEdit(true);
+    fetch(`/api/gigs/${editGigId}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((gig) => {
+        if (!gig) {
+          toast.error("Gig not found");
+          return;
+        }
+        document.title = `Edit ${gig.title} | GuideBloc.`;
+        setFormData({
+          title: gig.title || "",
+          price: String(gig.guide_price || gig.priceUSD || ""),
+          durationHours: String(gig.durationHours || 4),
+          maxGroupSize: String(gig.maxGroupSize || 8),
+          location: gig.location || "",
+          meetingPoint: gig.meetingPoint || "",
+          meetingPointLat: gig.lat !== null && gig.lat !== undefined ? String(gig.lat) : "",
+          meetingPointLng: gig.lng !== null && gig.lng !== undefined ? String(gig.lng) : "",
+          meetingPointPhoto: gig.meetingPointPhoto || "",
+          category: gig.category || "Adventure",
+          country: gig.country || "Indonesia",
+          description: gig.description || "",
+        });
+        if (Array.isArray(gig.availableDays) && gig.availableDays.length > 0) {
+          setAvailableDays(gig.availableDays);
+        }
+        if (Array.isArray(gig.availableTimes) && gig.availableTimes.length > 0) {
+          setAvailableTimes(gig.availableTimes);
+        }
+        if (Array.isArray(gig.languages) && gig.languages.length > 0) {
+          setSelectedLanguages(gig.languages);
+        }
+        if (Array.isArray(gig.images) && gig.images.length > 0) {
+          setImages(gig.images);
+        }
+        if (Array.isArray(gig.packages) && gig.packages.length > 0) {
+          setPackages(
+            gig.packages.map((p: any, idx: number) => ({
+              id: p.id || `pkg-${idx + 1}`,
+              name: p.name || `Tier ${idx + 1}`,
+              priceUSD: p.guide_price ?? p.priceUSD ?? "",
+              description: p.description || "",
+              includes: Array.isArray(p.includes) ? p.includes : [],
+              excludes: Array.isArray(p.excludes) ? p.excludes : [],
+            }))
+          );
+        } else {
+          setPackages([
+            {
+              id: "pkg-1",
+              name: "Standard",
+              priceUSD: gig.guide_price || gig.priceUSD || "",
+              description: "Complete guided tour experience",
+              includes: Array.isArray(gig.included) ? gig.included : [],
+              excludes: Array.isArray(gig.excluded) ? gig.excluded : [],
+            },
+          ]);
+        }
+        if (Array.isArray(gig.promos)) {
+          setPromos(gig.promos);
+        }
+      })
+      .catch(() => toast.error("Failed to load gig details"))
+      .finally(() => setLoadingEdit(false));
+  }, [editGigId]);
 
   // Packages State
   const [packages, setPackages] = useState<TourPackageItem[]>([
@@ -538,14 +610,17 @@ export default function CreateGigPage() {
 
     try {
       setIsCreating(true);
-      toast.loading("Publishing your tour gig...", { id: "create-gig" });
+      toast.loading(editGigId ? "Saving tour gig changes..." : "Publishing your tour gig...", { id: "create-gig" });
 
       const baseGuidePrice = parseFloat(String(packages[0].priceUSD)) || 0.01;
       const aggregatedIncluded = Array.from(new Set(packages.flatMap(p => p.includes || [])));
       const aggregatedExcluded = Array.from(new Set(packages.flatMap(p => p.excludes || [])));
 
-      const res = await fetch("/api/gigs", {
-        method: "POST",
+      const endpoint = editGigId ? `/api/gigs/${editGigId}` : "/api/gigs";
+      const method = editGigId ? "PATCH" : "POST";
+
+      const res = await fetch(endpoint, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: formData.title,
@@ -586,11 +661,11 @@ export default function CreateGigPage() {
 
       if (!res.ok) {
         const errData = await res.json();
-        throw new Error(errData.message || "Failed to create gig");
+        throw new Error(errData.message || (editGigId ? "Failed to update gig" : "Failed to create gig"));
       }
 
       const newGig = await res.json();
-      toast.success("Tour gig published successfully!", { id: "create-gig" });
+      toast.success(editGigId ? "Tour gig updated successfully!" : "Tour gig published successfully!", { id: "create-gig" });
 
       if (boostAlgorithm) {
         setPendingBoostGigId(newGig.id);
@@ -1839,15 +1914,15 @@ export default function CreateGigPage() {
               >
                 {isCreating ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Publishing Gig...
+                    <Loader2 className="w-4 h-4 animate-spin" /> {editGigId ? "Saving Changes..." : "Publishing Gig..."}
                   </>
                 ) : boostAlgorithm ? (
                   <>
-                    <Rocket className="w-4 h-4" /> Pay {CONFIG.FEATURED_GIG_PRICE} USDC & Publish Boosted
+                    <Rocket className="w-4 h-4" /> Pay {CONFIG.FEATURED_GIG_PRICE} USDC & {editGigId ? "Save & Boost" : "Publish Boosted"}
                   </>
                 ) : (
                   <>
-                    <CheckCircle className="w-4 h-4" /> Publish Tour Gig
+                    <CheckCircle className="w-4 h-4" /> {editGigId ? "Save Changes" : "Publish Tour Gig"}
                   </>
                 )}
               </button>
@@ -1881,5 +1956,19 @@ export default function CreateGigPage() {
         </div>
       )}
     </DashboardLayout>
+  );
+}
+
+export default function CreateGigPage() {
+  return (
+    <Suspense
+      fallback={
+        <DashboardLayout role="guide">
+          <div className="p-12 text-center text-dark-500 text-sm">Loading tour editor...</div>
+        </DashboardLayout>
+      }
+    >
+      <CreateGigContent />
+    </Suspense>
   );
 }

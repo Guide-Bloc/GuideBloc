@@ -73,6 +73,22 @@ export async function GET(
   }
 }
 
+async function resolveSessionUserId(user: any): Promise<string | null> {
+  if (!user) return null;
+  const emailToLookup =
+    user.email || (user.id === "dummy-guide-1" ? "guide@guidebloc.com" : undefined);
+  const dbUser = await prisma.user.findFirst({
+    where: {
+      OR: [
+        ...(user.id ? [{ id: user.id }] : []),
+        ...(emailToLookup ? [{ email: emailToLookup }] : []),
+      ],
+    },
+    select: { id: true },
+  });
+  return dbUser?.id || user.id || null;
+}
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -85,27 +101,83 @@ export async function PATCH(
     }
 
     const user = session.user as any;
+    const resolvedUserId = await resolveSessionUserId(user);
     const gig = await prisma.gig.findUnique({ where: { id: id } });
 
     if (!gig) {
       return NextResponse.json({ message: "Gig not found" }, { status: 404 });
     }
 
-    if (gig.guideId !== user.id && user.role !== "ADMIN") {
+    if (gig.guideId !== resolvedUserId && gig.guideId !== user.id && user.role !== "ADMIN") {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
     const data = await req.json();
+    const updateData: any = {};
+
+    if (data.title !== undefined) updateData.title = data.title;
+    if (data.description !== undefined) updateData.description = data.description;
+    if (data.category !== undefined) updateData.category = data.category;
+    if (data.country !== undefined) updateData.country = data.country;
+    if (data.location !== undefined) updateData.location = data.location;
+    if (data.meetingPoint !== undefined) updateData.meetingPoint = data.meetingPoint || null;
+    if (data.meetingPointPhoto !== undefined) updateData.meetingPointPhoto = data.meetingPointPhoto || null;
+    if (data.lat !== undefined) {
+      const parsedLat = data.lat !== null && data.lat !== "" ? parseFloat(String(data.lat)) : null;
+      updateData.lat = parsedLat !== null && !Number.isNaN(parsedLat) ? parsedLat : null;
+    }
+    if (data.lng !== undefined) {
+      const parsedLng = data.lng !== null && data.lng !== "" ? parseFloat(String(data.lng)) : null;
+      updateData.lng = parsedLng !== null && !Number.isNaN(parsedLng) ? parsedLng : null;
+    }
+    if (data.durationHours !== undefined) updateData.durationHours = Number(data.durationHours) || 4;
+    if (data.maxGroupSize !== undefined) updateData.maxGroupSize = Number(data.maxGroupSize) || 6;
+    if (Array.isArray(data.languages)) updateData.languages = data.languages;
+    if (Array.isArray(data.images)) updateData.images = data.images;
+    if (Array.isArray(data.tags)) updateData.tags = data.tags;
+    if (Array.isArray(data.included)) updateData.included = data.included;
+    if (Array.isArray(data.excluded)) updateData.excluded = data.excluded;
+    if (Array.isArray(data.benefits)) updateData.benefits = data.benefits;
+    if (Array.isArray(data.availableDays) && data.availableDays.length > 0) updateData.availableDays = data.availableDays;
+    if (Array.isArray(data.availableTimes) && data.availableTimes.length > 0) updateData.availableTimes = data.availableTimes;
+    if (data.promos !== undefined) updateData.promos = data.promos;
+    if (data.isActive !== undefined) updateData.isActive = Boolean(data.isActive);
+
+    if (data.guide_price !== undefined || data.priceUSD !== undefined) {
+      const guide_price = Math.round(parseFloat(data.guide_price || data.priceUSD || "0") * 100) / 100;
+      const client_price = Math.round((guide_price * 1.10) * 100) / 100;
+      const platform_fee = Math.round((client_price - guide_price) * 100) / 100;
+      updateData.guide_price = guide_price;
+      updateData.client_price = client_price;
+      updateData.platform_fee = platform_fee;
+      updateData.priceUSD = client_price;
+    }
+
+    if (Array.isArray(data.packages)) {
+      const baseGuidePrice = updateData.guide_price ?? gig.guide_price;
+      updateData.packages = data.packages.map((pkg: any) => {
+        const gPrice = parseFloat(pkg.guide_price || pkg.priceUSD || String(baseGuidePrice));
+        const cPrice = Math.round((gPrice * 1.10) * 100) / 100;
+        const pFee = Math.round((cPrice - gPrice) * 100) / 100;
+        return {
+          ...pkg,
+          guide_price: gPrice,
+          client_price: cPrice,
+          platform_fee: pFee,
+          priceUSD: cPrice,
+        };
+      });
+    }
 
     const updated = await prisma.gig.update({
       where: { id: id },
-      data,
+      data: updateData,
     });
 
     return NextResponse.json(updated);
-  } catch (error) {
+  } catch (error: any) {
     console.error("Gig update error:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ message: error?.message || "Internal server error" }, { status: 500 });
   }
 }
 
@@ -121,21 +193,65 @@ export async function DELETE(
     }
 
     const user = session.user as any;
+    const resolvedUserId = await resolveSessionUserId(user);
     const gig = await prisma.gig.findUnique({ where: { id: id } });
 
     if (!gig) {
       return NextResponse.json({ message: "Gig not found" }, { status: 404 });
     }
 
-    if (gig.guideId !== user.id && user.role !== "ADMIN") {
+    if (gig.guideId !== resolvedUserId && gig.guideId !== user.id && user.role !== "ADMIN") {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
+    // Check if there are active confirmed/paid bookings
+    const activeBookingCount = await prisma.booking.count({
+      where: {
+        gigId: id,
+        status: { in: ["CONFIRMED", "PAID"] },
+      },
+    });
+
+    if (activeBookingCount > 0) {
+      return NextResponse.json(
+        { message: "Cannot delete gig with active confirmed bookings." },
+        { status: 400 }
+      );
+    }
+
+    // Clean up dependent records before deleting the gig
+    const bookings = await prisma.booking.findMany({
+      where: { gigId: id },
+      select: { id: true },
+    });
+    const bookingIds = bookings.map((b) => b.id);
+
+    if (bookingIds.length > 0) {
+      await prisma.paymentAuditLog.deleteMany({ where: { bookingId: { in: bookingIds } } });
+      await prisma.overpaymentRecord.deleteMany({ where: { bookingId: { in: bookingIds } } });
+      await prisma.escrowPayout.deleteMany({ where: { bookingId: { in: bookingIds } } });
+      await prisma.meetSession.deleteMany({ where: { bookingId: { in: bookingIds } } });
+      await prisma.review.deleteMany({ where: { bookingId: { in: bookingIds } } });
+      await prisma.booking.deleteMany({ where: { id: { in: bookingIds } } });
+    }
+
+    const conversations = await prisma.conversation.findMany({
+      where: { gigId: id },
+      select: { id: true },
+    });
+    const convIds = conversations.map((c) => c.id);
+    if (convIds.length > 0) {
+      await prisma.message.deleteMany({ where: { conversationId: { in: convIds } } });
+      await prisma.conversation.deleteMany({ where: { id: { in: convIds } } });
+    }
+
+    await prisma.review.deleteMany({ where: { gigId: id } });
+    await prisma.gigBoost.deleteMany({ where: { gigId: id } });
     await prisma.gig.delete({ where: { id: id } });
 
     return NextResponse.json({ message: "Gig deleted successfully" });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Gig delete error:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ message: error?.message || "Internal server error" }, { status: 500 });
   }
 }

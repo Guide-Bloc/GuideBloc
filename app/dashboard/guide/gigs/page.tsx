@@ -11,6 +11,7 @@ import {
   Loader2,
   Award,
   Trash2,
+  Pencil,
   X,
   ShieldCheck,
   AlertCircle,
@@ -188,11 +189,18 @@ export default function GuideGigsPage() {
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-1.5">
                             <Link
-                              href="/explore"
+                              href={`/gigs/${gig.id}`}
                               className="btn-ghost text-xs p-1.5"
-                              title="View in Explore"
+                              title="View Gig"
                             >
                               <Eye className="w-4 h-4" />
+                            </Link>
+                            <Link
+                              href={`/dashboard/guide/gigs/create?edit=${gig.id}`}
+                              className="btn-ghost text-xs p-1.5 text-primary hover:bg-primary/10 rounded-lg"
+                              title="Edit Gig"
+                            >
+                              <Pencil className="w-4 h-4" />
                             </Link>
                             <button
                               onClick={() => setDeleteTargetId(gig.id)}
