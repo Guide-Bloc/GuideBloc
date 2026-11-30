@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X, User, Wallet, LogOut, LayoutDashboard, MessageSquare } from "lucide-react";
+import { Menu, X, User, Wallet, LogOut, LayoutDashboard, MessageSquare, Compass, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "@/components/theme/ThemeToggle";
@@ -55,59 +55,81 @@ export default function Navbar() {
   const isGuide = user?.role === "GUIDE";
   const isAdmin = user?.role === "ADMIN";
 
-  const navLinks = session
+  // Distinct top navbar formations per role (Guest / Tourist / Tour Guide / Admin)
+  const navLinks = !session
     ? [
-        { label: "Explore", href: "/explore" },
-        {
-          label: "My Booking",
-          href: isGuide ? "/dashboard/guide/bookings" : "/dashboard/tourist/bookings",
-        },
-        {
-          label: "Message",
-          href: isGuide ? "/dashboard/guide/messages" : "/dashboard/tourist/messages",
-        },
-        {
-          label: "Wallet",
-          href: isAdmin ? "/admin/wallet" : isGuide ? "/dashboard/guide/wallet" : "/dashboard/tourist/wallet",
-        },
-      ]
-    : [
         { label: "Explore", href: "/explore" },
         { label: "How It Works", href: "/how-it-works" },
         { label: "About", href: "/about" },
         { label: "For Guides", href: "/freelancer" },
+      ]
+    : isAdmin
+    ? [
+        { label: "Overview", href: "/admin/dashboard" },
+        { label: "Users", href: "/admin/users" },
+        { label: "Revenue", href: "/admin/revenue" },
+        { label: "Wallet", href: "/admin/wallet" },
+        { label: "Deploy", href: "/admin/wallet/deploy" },
+        { label: "Explore", href: "/explore" },
+      ]
+    : isGuide
+    ? [
+        { label: "Overview", href: "/dashboard/guide/overview" },
+        { label: "My Gigs", href: "/dashboard/guide/gigs" },
+        { label: "Create Gig", href: "/dashboard/guide/gigs/create" },
+        { label: "Bookings", href: "/dashboard/guide/bookings" },
+        { label: "Earnings", href: "/dashboard/guide/earnings" },
+        { label: "Messages", href: "/dashboard/guide/messages" },
+        { label: "Wallet", href: "/dashboard/guide/wallet" },
+      ]
+    : [
+        { label: "Explore", href: "/explore" },
+        { label: "My Bookings", href: "/dashboard/tourist/bookings" },
+        { label: "Messages", href: "/dashboard/tourist/messages" },
+        { label: "Wallet", href: "/dashboard/tourist/wallet" },
+        { label: "Profile", href: "/dashboard/tourist/profile" },
       ];
+
+  const isLinkActive = (href: string) => {
+    if (href === "/explore") {
+      return pathname.startsWith("/explore") || pathname.startsWith("/gigs");
+    }
+    if (href === "/dashboard/guide/gigs" || href === "/admin/wallet") {
+      return pathname === href;
+    }
+    return pathname === href || pathname.startsWith(href + "/");
+  };
 
   return (
     <>
       <nav className={cn(
-        "fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 rounded-full border flex items-center justify-between px-6 backdrop-blur-md",
+        "fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 rounded-full border flex items-center justify-between px-5 backdrop-blur-md",
         (scrolled || shouldShowSpacer) 
-          ? "top-3 w-[92%] max-w-5xl bg-dark-950/95 border-white/15 shadow-2xl py-2" 
-          : "top-5 w-[95%] max-w-6xl bg-dark-950/40 border-white/10 shadow-none py-3.5"
+          ? "top-3 w-[94%] max-w-6xl bg-dark-950/95 border-white/15 shadow-2xl py-2" 
+          : "top-5 w-[96%] max-w-7xl bg-dark-950/40 border-white/10 shadow-none py-3.5"
       )}>
         {/* Logo */}
-        <Link href="/" className="flex items-center group py-0.5">
+        <Link href="/" className="flex items-center group py-0.5 flex-shrink-0">
           <Image 
             src="/assets/assemble.webp" 
             alt="GuideBloc. Logo" 
             width={140}
             height={36}
             priority
-            className="h-8 md:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
+            className="h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
           />
         </Link>
 
         {/* Central Menu Links */}
-        <div className="hidden md:flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-full border border-white/5">
+        <div className="hidden lg:flex items-center gap-1 bg-white/5 px-1.5 py-1 rounded-full border border-white/5 overflow-x-auto scrollbar-none">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href || (link.href !== "/" && link.href !== "/explore" && pathname.startsWith(link.href)) || (link.href === "/explore" && pathname.startsWith("/explore"));
+            const isActive = isLinkActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "relative px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300",
+                  "relative px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 whitespace-nowrap",
                   isActive 
                     ? "text-white bg-primary shadow-lg shadow-primary/20" 
                     : "text-white/70 hover:text-white hover:bg-white/5"
@@ -120,30 +142,10 @@ export default function Navbar() {
         </div>
 
         {/* Right Action Menu */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
           <ThemeToggle />
           {session ? (
             <>
-              {isAdmin && (
-                <Link
-                  href="/admin/dashboard"
-                  className="text-white/80 hover:text-white hover:bg-white/10 px-4 py-2 border border-white/5 rounded-full flex items-center gap-2 text-xs font-semibold transition-all"
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
-                  Admin
-                </Link>
-              )}
-
-              {isGuide && (
-                <Link
-                  href="/dashboard/guide/overview"
-                  className="text-white/90 hover:text-white hover:bg-white/10 px-4 py-2 border border-white/5 rounded-full flex items-center gap-2 text-xs font-semibold transition-all"
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
-                  Dashboard
-                </Link>
-              )}
-
               <div className="relative">
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -169,60 +171,94 @@ export default function Navbar() {
                       className="absolute right-0 mt-3 w-56 bg-dark-900/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 py-2 z-50 text-white"
                     >
                       <div className="px-4 py-2.5 border-b border-white/5">
-                        <p className="text-xs font-bold text-white">{user?.name}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-bold text-white truncate">{user?.name}</p>
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/20 text-primary-300 border border-primary/30">
+                            {isAdmin ? "Admin" : isGuide ? "Guide" : "Tourist"}
+                          </span>
+                        </div>
                         <p className="text-[10px] text-white/50 truncate mt-0.5">{user?.email}</p>
                       </div>
-                      
-                      {user?.role === "ADMIN" ? (
-                        <Link
-                          href="/admin/dashboard"
-                          className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
-                          onClick={() => setUserMenuOpen(false)}
-                        >
-                          <LayoutDashboard className="w-4 h-4" /> Admin Dashboard
-                        </Link>
-                      ) : (
+
+                      {isAdmin ? (
                         <>
-                          {isGuide && (
-                            <Link
-                              href="/dashboard/guide/overview"
-                              className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
-                              onClick={() => setUserMenuOpen(false)}
-                            >
-                              <LayoutDashboard className="w-4 h-4" /> Dashboard
-                            </Link>
-                          )}
                           <Link
-                            href={user?.role === "GUIDE" ? "/dashboard/guide/profile" : "/dashboard/tourist/profile"}
+                            href="/admin/dashboard"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <LayoutDashboard className="w-4 h-4" /> Admin Overview
+                          </Link>
+                          <Link
+                            href="/admin/wallet"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <Wallet className="w-4 h-4" /> Treasury Wallet
+                          </Link>
+                        </>
+                      ) : isGuide ? (
+                        <>
+                          <Link
+                            href="/dashboard/guide/profile"
                             className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
                             onClick={() => setUserMenuOpen(false)}
                           >
                             <User className="w-4 h-4" /> Profile
                           </Link>
+                          <Link
+                            href="/dashboard/guide/subscription"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <CreditCard className="w-4 h-4" /> Guide Plans
+                          </Link>
+                          <Link
+                            href="/explore"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <Compass className="w-4 h-4" /> Explore Tours
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <Link
+                            href="/dashboard/tourist/profile"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <User className="w-4 h-4" /> Profile
+                          </Link>
+                          <Link
+                            href="/dashboard/tourist/messages"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <MessageSquare className="w-4 h-4" /> Messages
+                          </Link>
+                          <Link
+                            href="/dashboard/tourist/wallet"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <Wallet className="w-4 h-4" /> Wallet
+                          </Link>
+                          <Link
+                            href="/dashboard/tourist/subscription"
+                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <CreditCard className="w-4 h-4" /> Membership
+                          </Link>
                         </>
                       )}
-                      
-                      <Link
-                        href={user?.role === "GUIDE" ? "/dashboard/guide/messages" : "/dashboard/tourist/messages"}
-                        className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        <MessageSquare className="w-4 h-4" /> Messages
-                      </Link>
-                      
-                      <Link
-                        href={user?.role === "GUIDE" ? "/dashboard/guide/wallet" : "/dashboard/tourist/wallet"}
-                        className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        <Wallet className="w-4 h-4" /> Wallet
-                      </Link>
-                      
+
                       <hr className="my-1.5 border-white/5" />
-                      
+
                       <button
                         onClick={() => signOut({ callbackUrl: "/" })}
-                        className="flex items-center gap-2 px-4 py-2.5 text-xs text-red-400 hover:text-red-300 w-full text-left hover:bg-white/5 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2.5 text-xs text-red-400 hover:text-red-300 w-full text-left hover:bg-white/5 transition-colors cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" /> Sign Out
                       </button>
@@ -250,17 +286,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Action & Toggle Button */}
-        <div className="flex md:hidden items-center gap-2">
-          {session && isGuide && (
-            <Link
-              href="/dashboard/guide/overview"
-              className="p-1.5 rounded-full hover:bg-white/10 text-white transition-colors flex items-center justify-center"
-              title="Dashboard"
-              aria-label="Guide Dashboard"
-            >
-              <LayoutDashboard className="w-4 h-4 text-white" />
-            </Link>
-          )}
+        <div className="flex lg:hidden items-center gap-2">
           <ThemeToggle />
           <button
             className="p-2 rounded-full hover:bg-white/10 text-white transition-colors"
@@ -277,10 +303,10 @@ export default function Navbar() {
               initial={{ opacity: 0, y: -15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
-              className="absolute top-full left-0 right-0 mt-2.5 bg-dark-950/95 backdrop-blur-xl border border-white/10 rounded-2xl p-4 space-y-3 shadow-2xl z-50"
+              className="absolute top-full left-0 right-0 mt-2.5 bg-dark-950/95 backdrop-blur-xl border border-white/10 rounded-2xl p-4 space-y-2 shadow-2xl z-50 max-h-[80vh] overflow-y-auto"
             >
               {navLinks.map((link) => {
-                const isActive = pathname === link.href || (link.href !== "/" && link.href !== "/explore" && pathname.startsWith(link.href)) || (link.href === "/explore" && pathname.startsWith("/explore"));
+                const isActive = isLinkActive(link.href);
                 return (
                   <Link
                     key={link.href}
@@ -300,36 +326,35 @@ export default function Navbar() {
               <hr className="border-white/5" />
               {session ? (
                 <>
-                  {user?.role === "ADMIN" ? (
-                    <Link 
-                      href="/admin/dashboard" 
-                      className="block text-xs font-semibold py-2.5 px-4 rounded-xl text-white hover:bg-white/5"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      Admin Dashboard
-                    </Link>
-                  ) : (
+                  {isGuide && (
                     <>
-                      {isGuide && (
-                        <Link 
-                          href="/dashboard/guide/overview" 
-                          className="flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-xl text-white hover:bg-white/5"
-                          onClick={() => setMobileOpen(false)}
-                        >
-                          <LayoutDashboard className="w-4 h-4" /> Dashboard
-                        </Link>
-                      )}
-                      <Link 
-                        href={user?.role === "GUIDE" ? "/dashboard/guide/profile" : "/dashboard/tourist/profile"} 
-                        className="block text-xs font-semibold py-2.5 px-4 rounded-xl text-white hover:bg-white/5"
+                      <Link
+                        href="/dashboard/guide/profile"
+                        className="block text-xs font-semibold py-2.5 px-4 rounded-xl text-white/80 hover:text-white hover:bg-white/5"
                         onClick={() => setMobileOpen(false)}
                       >
                         Profile
                       </Link>
+                      <Link
+                        href="/dashboard/guide/subscription"
+                        className="block text-xs font-semibold py-2.5 px-4 rounded-xl text-white/80 hover:text-white hover:bg-white/5"
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        Guide Plans
+                      </Link>
                     </>
                   )}
-                  <button 
-                    onClick={() => { signOut({ callbackUrl: "/" }); setMobileOpen(false); }} 
+                  {!isAdmin && !isGuide && (
+                    <Link
+                      href="/dashboard/tourist/subscription"
+                      className="block text-xs font-semibold py-2.5 px-4 rounded-xl text-white/80 hover:text-white hover:bg-white/5"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      Membership
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => { signOut({ callbackUrl: "/" }); setMobileOpen(false); }}
                     className="block w-full text-left text-xs font-semibold py-2.5 px-4 rounded-xl text-red-400 hover:bg-white/5"
                   >
                     Sign Out
