@@ -8,7 +8,7 @@ import {
   Rocket, Info, Image as ImageIcon, MapPin, Camera, DollarSign, Clock, Users, X,
   FileText, Globe, Loader2, AlertCircle, Calendar, CheckCircle, XCircle,
   Languages as LanguagesIcon, Sparkles, Plus, Layers, Percent, Tag, Trash2,
-  CheckCircle2, ArrowRight, ArrowLeft, Eye, Compass, ShieldCheck
+  CheckCircle2, ArrowRight, ArrowLeft, Eye, Compass, ShieldCheck, ExternalLink, Navigation, Upload
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { CONFIG } from "@/lib/config";
@@ -491,6 +491,91 @@ export default function CreateGigPage() {
     });
   };
 
+  const [gmapsInput, setGmapsInput] = useState("");
+  const [locatingGps, setLocatingGps] = useState(false);
+
+  const parseGoogleMapsInput = (raw: string) => {
+    setGmapsInput(raw);
+    const val = raw.trim();
+    if (!val) return;
+
+    const patterns = [
+      /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+      /[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+      /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+      /^\s*(-?\d+\.\d+)\s*[,\s]\s*(-?\d+\.\d+)\s*$/,
+    ];
+
+    for (const regex of patterns) {
+      const match = val.match(regex);
+      if (match) {
+        const lat = parseFloat(match[1]).toFixed(6);
+        const lng = parseFloat(match[2]).toFixed(6);
+        setFormData((prev) => ({
+          ...prev,
+          meetingPointLat: lat,
+          meetingPointLng: lng,
+        }));
+        toast.success(`Pin updated: ${lat}, ${lng}`);
+        return;
+      }
+    }
+  };
+
+  const handleUseCurrentGPS = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error("GPS is not supported on this browser.");
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        setFormData((prev) => ({
+          ...prev,
+          meetingPointLat: lat,
+          meetingPointLng: lng,
+        }));
+        setLocatingGps(false);
+        toast.success(`Current GPS pinned: ${lat}, ${lng}`);
+      },
+      () => {
+        setLocatingGps(false);
+        toast.error("Unable to access GPS. Please allow location permission or paste a Google Maps link.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const handleMeetingPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image exceeds the 10MB size limit.");
+      return;
+    }
+    try {
+      const compressed = await compressImage(file);
+      setFormData((prev) => ({ ...prev, meetingPointPhoto: compressed }));
+      toast.success("Meeting point photo uploaded!");
+    } catch {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === "string") {
+          setFormData((prev) => ({ ...prev, meetingPointPhoto: reader.result as string }));
+          toast.success("Meeting point photo uploaded!");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    e.target.value = "";
+  };
+
   const removeImage = (index: number) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
@@ -793,7 +878,7 @@ export default function CreateGigPage() {
                       Specific Location / City *
                     </label>
                     <input
-                      type="text" 
+                      type="text"
                       className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 font-medium"
                       placeholder="e.g. Kyoto, Japan or Ubud, Bali"
                       value={formData.location}
@@ -801,71 +886,165 @@ export default function CreateGigPage() {
                     />
                   </div>
 
-                  <div className="space-y-4 pt-2 border-t border-dark-100">
+                  <div>
+                    <label className="block text-sm font-bold text-dark-800 mb-1.5 flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-emerald-600" /> Designated Meeting Point (Landmark / Address)
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 font-medium"
+                      placeholder="e.g. In front of Hachiko Statue, Shibuya Exit 8"
+                      value={formData.meetingPoint}
+                      onChange={e => setFormData({...formData, meetingPoint: e.target.value})}
+                    />
+                  </div>
+                </div>
+
+                {/* Meeting Point Pin & Reference Card */}
+                <div className="bg-dark-50/60 border border-dark-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                      <label className="block text-sm font-bold text-dark-800 mb-1.5 flex items-center gap-1.5">
-                        <MapPin className="w-4 h-4 text-emerald-600" /> Designated Meeting Point (Landmark / Address)
+                      <h3 className="text-sm font-bold text-dark-900 flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-primary" /> Google Maps Pin & Reference Photo
+                      </h3>
+                      <p className="text-xs text-dark-500 mt-0.5">
+                        Pin your exact meeting spot via Google Maps so tourists can navigate straight to you.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={
+                          formData.meetingPointLat && formData.meetingPointLng
+                            ? `https://www.google.com/maps/search/?api=1&query=${formData.meetingPointLat},${formData.meetingPointLng}`
+                            : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                [formData.meetingPoint, formData.location, formData.country].filter(Boolean).join(", ") || "Indonesia"
+                              )}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-dark-200 hover:border-primary/50 text-xs font-bold text-dark-800 hover:text-primary transition-all shadow-xs"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        Open Google Maps
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleUseCurrentGPS}
+                        disabled={locatingGps}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-xs font-bold text-primary transition-all cursor-pointer disabled:opacity-50"
+                      >
+                        {locatingGps ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Navigation className="w-3.5 h-3.5" />
+                        )}
+                        Use My GPS
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Paste Google Maps Link or Coordinates */}
+                  <div>
+                    <label className="block text-xs font-bold text-dark-700 mb-1.5">
+                      Paste Google Maps Link or Coordinates (Auto-Fill Pin)
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full p-3 bg-white border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-xs font-medium"
+                      placeholder="Paste Google Maps URL (e.g. https://maps.google.com/?q=-8.5069,115.2625) or -8.5069, 115.2625"
+                      value={gmapsInput}
+                      onChange={(e) => parseGoogleMapsInput(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Aligned Latitude & Longitude Inputs */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-dark-700 mb-1.5">
+                        Latitude (GPS Pin)
                       </label>
                       <input
-                        type="text"
-                        className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 font-medium"
-                        placeholder="e.g. In front of Hachiko Statue, Shibuya Exit 8"
-                        value={formData.meetingPoint}
-                        onChange={e => setFormData({...formData, meetingPoint: e.target.value})}
+                        type="number"
+                        step="any"
+                        className="w-full p-3 bg-white border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-xs font-medium"
+                        placeholder="e.g. 35.6591 or -8.5069"
+                        value={formData.meetingPointLat}
+                        onChange={e => setFormData({...formData, meetingPointLat: e.target.value})}
                       />
-                      <p className="text-[11px] text-dark-400 mt-1">Specific landmark, gate, or building where you will meet your travelers.</p>
                     </div>
-
-                    {/* Precise GPS Pin Coordinates */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold text-dark-700 mb-1">
-                          Meeting Point Latitude (GPS Pin)
-                        </label>
-                        <input
-                          type="number"
-                          step="any"
-                          className="w-full p-3 bg-dark-50/50 border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-xs font-medium"
-                          placeholder="e.g. 35.6591 or -8.5069"
-                          value={formData.meetingPointLat}
-                          onChange={e => setFormData({...formData, meetingPointLat: e.target.value})}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-dark-700 mb-1">
-                          Meeting Point Longitude (GPS Pin)
-                        </label>
-                        <input
-                          type="number"
-                          step="any"
-                          className="w-full p-3 bg-dark-50/50 border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-xs font-medium"
-                          placeholder="e.g. 139.7006 or 115.2625"
-                          value={formData.meetingPointLng}
-                          onChange={e => setFormData({...formData, meetingPointLng: e.target.value})}
-                        />
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-dark-400 -mt-2">Provides an exact pinpoint on Google Maps for both tourist and guide.</p>
-
-                    {/* Meeting Point Reference Photo */}
                     <div>
-                      <label className="block text-xs font-bold text-dark-700 mb-1 flex items-center gap-1.5">
-                        <Camera className="w-3.5 h-3.5 text-primary" /> Meeting Point Reference Photo URL (Optional)
+                      <label className="block text-xs font-bold text-dark-700 mb-1.5">
+                        Longitude (GPS Pin)
+                      </label>
+                      <input
+                        type="number"
+                        step="any"
+                        className="w-full p-3 bg-white border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-xs font-medium"
+                        placeholder="e.g. 139.7006 or 115.2625"
+                        value={formData.meetingPointLng}
+                        onChange={e => setFormData({...formData, meetingPointLng: e.target.value})}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Live Google Maps Embed Preview */}
+                  {(formData.meetingPointLat && formData.meetingPointLng) || formData.meetingPoint || formData.location ? (
+                    <div className="rounded-xl overflow-hidden border border-dark-200 bg-white">
+                      <iframe
+                        title="Meeting Point Google Maps Preview"
+                        className="w-full h-48 border-0"
+                        loading="lazy"
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                          formData.meetingPointLat && formData.meetingPointLng
+                            ? `${formData.meetingPointLat},${formData.meetingPointLng}`
+                            : [formData.meetingPoint, formData.location, formData.country].filter(Boolean).join(", ")
+                        )}&z=15&output=embed`}
+                      />
+                    </div>
+                  ) : null}
+
+                  {/* Meeting Point Reference Photo (Local Upload + Optional URL) */}
+                  <div className="pt-2 border-t border-dark-200/60 space-y-2.5">
+                    <label className="block text-xs font-bold text-dark-700 flex items-center gap-1.5">
+                      <Camera className="w-3.5 h-3.5 text-primary" /> Meeting Point Reference Photo (Optional)
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2.5">
+                      <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-dashed border-primary/50 hover:border-primary hover:bg-primary/5 text-xs font-bold text-primary cursor-pointer transition-all flex-shrink-0">
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload from Device
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleMeetingPhotoUpload}
+                        />
                       </label>
                       <input
                         type="url"
-                        className="w-full p-3 bg-dark-50/50 border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-xs font-medium"
-                        placeholder="https://... photo of meeting gate, signage, or landmark"
-                        value={formData.meetingPointPhoto}
+                        className="flex-1 p-2.5 bg-white border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-xs font-medium"
+                        placeholder="Or paste image URL (https://...)"
+                        value={formData.meetingPointPhoto.startsWith("data:") ? "" : formData.meetingPointPhoto}
                         onChange={e => setFormData({...formData, meetingPointPhoto: e.target.value})}
                       />
-                      <p className="text-[11px] text-dark-400 mt-1">A reference photo of the meeting spot so tourists can recognize it immediately on arrival.</p>
-                      {formData.meetingPointPhoto && (
-                        <div className="mt-2 w-28 h-20 rounded-xl overflow-hidden border border-dark-200 bg-dark-100">
+                    </div>
+                    <p className="text-[11px] text-dark-400">
+                      Upload a photo of the meeting gate, signage, or landmark from your device or paste an image URL.
+                    </p>
+                    {formData.meetingPointPhoto && (
+                      <div className="relative inline-block mt-1">
+                        <div className="w-36 h-24 rounded-xl overflow-hidden border border-dark-200 bg-dark-100 shadow-xs">
                           <img src={formData.meetingPointPhoto} alt="Meeting spot preview" className="w-full h-full object-cover" />
                         </div>
-                      )}
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, meetingPointPhoto: "" }))}
+                          aria-label="Remove reference photo"
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-dark-900 text-white flex items-center justify-center shadow-md hover:bg-red-600 transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
