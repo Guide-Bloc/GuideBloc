@@ -255,15 +255,52 @@ export async function POST(req: Request) {
         })
       : null;
 
+    let guideId = user.id;
+    let dbUser = await prisma.user.findUnique({ where: { id: guideId } });
+    if (!dbUser && user.email) {
+      dbUser = await prisma.user.findFirst({
+        where: { email: { equals: user.email, mode: "insensitive" } }
+      });
+      if (dbUser) {
+        guideId = dbUser.id;
+      }
+    }
+    if (!dbUser) {
+      dbUser = await prisma.user.create({
+        data: {
+          id: guideId,
+          email: user.email || "guide@guidebloc.com",
+          name: user.name || "Guide",
+          role: "GUIDE",
+          avatar: user.avatar,
+        }
+      });
+      guideId = dbUser.id;
+    }
+
     const gig = await prisma.gig.create({
       data: {
-        ...data,
-        packages: formattedPackages ?? data.packages,
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        location: data.location,
+        country: data.country,
+        meetingPoint: data.meetingPoint || null,
+        languages: Array.isArray(data.languages) ? data.languages : [],
+        included: Array.isArray(data.included) ? data.included : [],
+        excluded: Array.isArray(data.excluded) ? data.excluded : [],
+        benefits: Array.isArray(data.benefits) ? data.benefits : [],
+        tags: Array.isArray(data.tags) ? data.tags : [],
+        images: Array.isArray(data.images) ? data.images : [],
+        durationHours: parseInt(String(data.durationHours)) || 1,
+        maxGroupSize: parseInt(String(data.maxGroupSize)) || 1,
+        packages: formattedPackages ?? (data.packages || null),
+        promos: data.promos || null,
         guide_price,
         client_price,
         platform_fee,
-        priceUSD: client_price, // fallback for legacy code
-        guideId: user.id,
+        priceUSD: client_price,
+        guideId: guideId,
         availableDays: Array.isArray(data.availableDays) && data.availableDays.length > 0 
           ? data.availableDays 
           : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -285,8 +322,8 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(updatedGig, { status: 201 });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Gigs POST error:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ message: "Internal server error", detail: error?.message || String(error) }, { status: 500 });
   }
 }

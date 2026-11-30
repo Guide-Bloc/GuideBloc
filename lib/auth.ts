@@ -58,12 +58,31 @@ export const authOptions: NextAuthOptions = {
           if (DUMMY_USERS[cleanEmail]) {
             const dummy = DUMMY_USERS[cleanEmail];
             if (credentials.password === dummy.password || credentials.password === "password123") {
+              try {
+                const dbUser = await prisma.user.findFirst({
+                  where: { email: { equals: cleanEmail, mode: "insensitive" } },
+                });
+                if (dbUser) {
+                  return {
+                    id: dbUser.id,
+                    email: dbUser.email,
+                    name: dbUser.name,
+                    role: dbUser.role,
+                    avatar: dbUser.avatar || dummy.avatar,
+                    walletAddress: dbUser.walletAddress || dummy.walletAddress,
+                  };
+                }
+              } catch (e) {
+                console.warn("Error finding dummy user in DB:", e);
+              }
+
               return {
                 id: dummy.id,
                 email: dummy.email,
                 name: dummy.name,
                 role: dummy.role,
                 avatar: dummy.avatar,
+                walletAddress: dummy.walletAddress,
               };
             } else {
               throw new Error("Password demo salah. Gunakan: password123");
@@ -102,6 +121,7 @@ export const authOptions: NextAuthOptions = {
             name: user.name,
             role: user.role,
             avatar: user.avatar,
+            walletAddress: user.walletAddress,
           };
         } catch (err: any) {
           console.error("Authorize error:", err.message || err);
@@ -127,9 +147,26 @@ export const authOptions: NextAuthOptions = {
         if (session.role !== undefined) token.role = session.role;
         if (session.avatar !== undefined) token.avatar = session.avatar;
       }
-      // Fast return for dummy users
+      // Check dummy users, but use real DB ID if user exists in DB
       if (token.email && DUMMY_USERS[(token.email as string).trim().toLowerCase()]) {
         const dummy = DUMMY_USERS[(token.email as string).trim().toLowerCase()];
+        try {
+          const dbUser = await prisma.user.findFirst({
+            where: { email: { equals: (token.email as string).trim().toLowerCase(), mode: "insensitive" } },
+            select: { id: true, role: true, avatar: true, guideStatus: true, isBlocked: true, walletAddress: true },
+          });
+          if (dbUser) {
+            token.id = dbUser.id;
+            token.role = dbUser.role;
+            token.avatar = dbUser.avatar && dbUser.avatar.startsWith("data:") ? null : dbUser.avatar;
+            token.guideStatus = dbUser.guideStatus;
+            token.isBlocked = dbUser.isBlocked;
+            token.walletAddress = dbUser.walletAddress;
+            return token;
+          }
+        } catch (e) {
+          console.warn("JWT dummy db sync error:", e);
+        }
         token.id = dummy.id;
         token.role = dummy.role;
         token.avatar = dummy.avatar;
