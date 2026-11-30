@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import toast from "react-hot-toast";
@@ -8,7 +8,7 @@ import {
   Rocket, Info, Image as ImageIcon, MapPin, Camera, DollarSign, Clock, Users, X,
   FileText, Globe, Loader2, AlertCircle, Calendar, CheckCircle, XCircle,
   Languages as LanguagesIcon, Sparkles, Plus, Layers, Percent, Tag, Trash2,
-  CheckCircle2, ArrowRight, ArrowLeft, Eye, Compass, ShieldCheck
+  CheckCircle2, ArrowRight, ArrowLeft, Eye, Compass, ShieldCheck, Wallet
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { CONFIG } from "@/lib/config";
@@ -77,9 +77,91 @@ const WIZARD_STEPS = [
 
 export default function CreateGigPage() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, update: updateSession } = useSession();
   const user = session?.user as any;
-  const hasWallet = !!user?.walletAddress;
+  const [walletAddress, setWalletAddress] = useState<string | null>(user?.walletAddress || null);
+  const [isSyncingWallet, setIsSyncingWallet] = useState(false);
+
+  // Auto-sync wallet from session, profile API, or browser extension
+  useEffect(() => {
+    if (user?.walletAddress) {
+      setWalletAddress(user.walletAddress);
+      return;
+    }
+
+    let isMounted = true;
+
+    async function checkWallet() {
+      // 1. Check profile API
+      try {
+        const res = await fetch("/api/users/profile");
+        if (res.ok) {
+          const profile = await res.json();
+          if (profile.walletAddress && isMounted) {
+            setWalletAddress(profile.walletAddress);
+            updateSession?.({ walletAddress: profile.walletAddress });
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn("Failed checking profile wallet:", err);
+      }
+
+      // 2. Check browser wallet (MetaMask, etc) if already connected
+      if (typeof window !== "undefined" && (window as any).ethereum) {
+        try {
+          const accounts = await (window as any).ethereum.request({ method: "eth_accounts" });
+          if (accounts && accounts.length > 0 && isMounted) {
+            const browserAddr = accounts[0];
+            setWalletAddress(browserAddr);
+            fetch("/api/users/profile", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ walletAddress: browserAddr }),
+            }).catch(console.warn);
+            updateSession?.({ walletAddress: browserAddr });
+          }
+        } catch (err) {
+          console.warn("Failed checking browser eth_accounts:", err);
+        }
+      }
+    }
+
+    checkWallet();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.walletAddress, updateSession]);
+
+  const handleQuickConnectWallet = async () => {
+    if (typeof window === "undefined" || !(window as any).ethereum) {
+      toast.error("Please install MetaMask or another Web3 wallet extension.");
+      router.push("/dashboard/guide/wallet");
+      return;
+    }
+    try {
+      setIsSyncingWallet(true);
+      const accounts = await (window as any).ethereum.request({ method: "eth_requestAccounts" });
+      if (accounts && accounts.length > 0) {
+        const addr = accounts[0];
+        setWalletAddress(addr);
+        await fetch("/api/users/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ walletAddress: addr }),
+        });
+        await updateSession?.({ walletAddress: addr });
+        toast.success("Wallet connected and synced successfully!");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to connect wallet.");
+    } finally {
+      setIsSyncingWallet(false);
+    }
+  };
+
+  const hasWallet = !!(walletAddress || user?.walletAddress);
 
   // Wizard Navigation State
   const [currentStep, setCurrentStep] = useState(1);
@@ -557,7 +639,7 @@ export default function CreateGigPage() {
 
       if (!res.ok) {
         const errData = await res.json();
-        throw new Error(errData.message || "Failed to create gig");
+        throw new Error(errData.detail || errData.message || "Failed to create gig");
       }
 
       const newGig = await res.json();
@@ -639,18 +721,29 @@ export default function CreateGigPage() {
         {!hasWallet && (
           <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl flex items-start gap-3 animate-in slide-in-from-top-4 duration-300">
             <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <div>
+            <div className="flex-1">
               <h4 className="font-bold text-amber-900 text-sm">Payout Wallet Required</h4>
               <p className="text-xs text-amber-800 mt-1 leading-relaxed font-semibold">
-                You must connect a Web3 wallet (MetaMask, Coinbase Wallet, or Solflare) in the **Wallet** tab before you can publish gig listings. This ensures you can receive instant escrow payouts upon tour completion.
+                You must connect a Web3 wallet (MetaMask, Coinbase Wallet, or Solflare) before you can publish gig listings. This ensures you can receive instant escrow payouts upon tour completion.
               </p>
-              <button
-                type="button"
-                onClick={() => router.push("/dashboard/guide/wallet")}
-                className="mt-2 text-xs font-bold text-primary hover:underline block cursor-pointer"
-              >
-                Go to Wallet Setup →
-              </button>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleQuickConnectWallet}
+                  disabled={isSyncingWallet}
+                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Wallet className="w-3.5 h-3.5" />
+                  {isSyncingWallet ? "Connecting..." : "Connect / Sync Wallet Now"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard/guide/wallet")}
+                  className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                >
+                  Go to Wallet Setup →
+                </button>
+              </div>
             </div>
           </div>
         )}
