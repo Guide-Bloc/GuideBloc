@@ -16,7 +16,10 @@ export default function TurnstileCaptcha({ onVerify }: { onVerify: (verified: bo
   };
 
   return (
-    <div className="border border-slate-200 bg-slate-50/80 p-3 rounded-xl flex items-center justify-between my-3 select-none transition-all">
+    <div
+      onClick={handleVerify}
+      className="border border-slate-200 bg-slate-50/80 hover:bg-slate-100/80 p-3 rounded-xl flex items-center justify-between my-3 select-none transition-all cursor-pointer"
+    >
       <div className="flex items-center gap-3">
         <button
           type="button"

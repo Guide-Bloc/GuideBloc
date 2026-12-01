@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { formatCurrency, formatDate, getCountryFlag, getCategoryIcon, cn } from "@/lib/utils";
+import { formatCurrency, formatDate, getCountryFlag, cn } from "@/lib/utils";
+import { CategoryIcon } from "@/components/icons/CategoryIcon";
 import ReviewCard from "@/components/reviews/ReviewCard";
 import GuideCalendarPicker from "@/components/booking/GuideCalendarPicker";
 import { initiatePayment, SupportedWalletType } from "@/lib/crypto/payment";
@@ -518,7 +519,7 @@ export default function GigDetailPage() {
                 />
                 <div className="absolute top-4 left-4 z-10">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                    {getCategoryIcon(gig.category)} {gig.category}
+                    <CategoryIcon category={gig.category} className="w-3.5 h-3.5" /> {gig.category}
                   </span>
                 </div>
                 <div className="absolute top-4 right-4 z-10">
@@ -566,7 +567,7 @@ export default function GigDetailPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                  {getCategoryIcon(gig.category)} {gig.category}
+                  <CategoryIcon category={gig.category} className="w-3.5 h-3.5" /> {gig.category}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
                   <img 
