@@ -82,6 +82,15 @@ function CreateGigContent() {
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
   const [isCreating, setIsCreating] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
   const [boostAlgorithm, setBoostAlgorithm] = useState(false);
   const [pendingBoostGigId, setPendingBoostGigId] = useState<string | null>(null);
   const [activatingBoost, setActivatingBoost] = useState(false);
@@ -243,79 +252,77 @@ function CreateGigContent() {
 
   // Step Validation Logic
   const validateStep = (stepNumber: number): boolean => {
+    const errors: Record<string, string> = {};
+
     switch (stepNumber) {
       case 1:
         if (!formData.title.trim()) {
-          toast.error("Please enter a tour title");
-          return false;
+          errors.title = "Tour title is required";
         }
         if (!formData.location.trim()) {
-          toast.error("Please enter the specific location or city");
-          return false;
+          errors.location = "Specific location or city is required";
         }
-        return true;
+        break;
 
-      case 2:
+      case 2: {
         const dur = parseInt(formData.durationHours);
         if (isNaN(dur) || dur < 1) {
-          toast.error("Please enter a valid tour duration (at least 1 hour)");
-          return false;
+          errors.durationHours = "Duration must be at least 1 hour";
         }
         const grp = parseInt(formData.maxGroupSize);
         if (isNaN(grp) || grp < 1) {
-          toast.error("Please enter a valid maximum group size (at least 1 person)");
-          return false;
+          errors.maxGroupSize = "Max group size must be at least 1 person";
         }
         if (availableDays.length === 0) {
-          toast.error("Please select at least 1 available tour day");
-          return false;
+          errors.availableDays = "Select at least 1 available tour day";
         }
         if (availableTimes.length === 0) {
-          toast.error("Please select at least 1 departure time slot");
-          return false;
+          errors.availableTimes = "Select at least 1 departure time slot";
         }
         if (selectedLanguages.length === 0) {
-          toast.error("Please select at least 1 spoken language");
-          return false;
+          errors.languages = "Select at least 1 spoken language";
         }
-        if (!formData.description.trim() || formData.description.trim().length < 20) {
-          toast.error("Please provide a detailed tour description (minimum 20 characters)");
-          return false;
+        const descLen = formData.description.trim().length;
+        if (descLen < 20) {
+          errors.description = `Minimum 20 characters required (${descLen}/20)`;
         }
-        return true;
+        break;
+      }
 
       case 3:
         if (packages.length === 0) {
-          toast.error("Please configure at least 1 tour package");
-          return false;
+          errors.packages = "Configure at least 1 tour package";
         }
         for (let i = 0; i < packages.length; i++) {
           const pkg = packages[i];
           if (!pkg.name.trim()) {
-            toast.error(`Please provide a name for Package #${i + 1}`);
-            return false;
+            errors[`pkg_name_${i}`] = `Package #${i + 1} name is required`;
           }
           const price = parseFloat(String(pkg.priceUSD || 0));
           if (isNaN(price) || price < 0.01) {
-            toast.error(`Package #${i + 1} must have a valid price (min $0.01 USDC)`);
-            return false;
+            errors[`pkg_price_${i}`] = `Min $0.01 USDC required`;
           }
         }
-        return true;
+        break;
 
       case 4:
         if (images.length === 0) {
-          toast.error("Please upload at least 1 photo for your tour");
-          return false;
+          errors.images = "Please upload at least 1 photo for your tour";
         }
-        return true;
+        break;
 
       case 5:
-        return true;
-
       default:
-        return true;
+        break;
     }
+
+    setFieldErrors(errors);
+    const firstError = Object.values(errors)[0];
+    if (firstError) {
+      toast.error(firstError);
+      return false;
+    }
+    return true;
   };
 
   const handleNextStep = () => {
@@ -523,6 +530,7 @@ function CreateGigContent() {
 
   // Image Handlers
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    clearFieldError("images");
     if (e.target.files) {
       const filesArray = Array.from(e.target.files);
       
@@ -882,15 +890,28 @@ function CreateGigContent() {
                   </label>
                   <input
                     type="text"
-                    className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-dark-950 font-semibold text-base transition-all"
+                    className={`w-full p-3.5 rounded-2xl outline-none text-dark-950 font-semibold text-base transition-all border ${
+                      fieldErrors.title
+                        ? "bg-red-50/50 border-red-500 ring-2 ring-red-500/20"
+                        : "bg-dark-50/50 border-dark-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    }`}
                     placeholder="e.g. Kyoto Golden Hour: Secret Bamboo Groves & Tea Tasting"
                     value={formData.title}
-                    onChange={e => setFormData({...formData, title: e.target.value})}
+                    onChange={e => {
+                      setFormData({...formData, title: e.target.value});
+                      clearFieldError("title");
+                    }}
                     autoFocus
                   />
-                  <p className="text-[11px] text-dark-400 mt-1">
-                    Clear, evocative titles attract up to 3x more bookings from international travelers.
-                  </p>
+                  {fieldErrors.title ? (
+                    <p className="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors.title}
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-dark-400 mt-1">
+                      Clear, evocative titles attract up to 3x more bookings from international travelers.
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -967,11 +988,23 @@ function CreateGigContent() {
                     </label>
                     <input
                       type="text"
-                      className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 font-medium"
+                      className={`w-full p-3.5 rounded-2xl outline-none text-dark-950 font-medium border transition-all ${
+                        fieldErrors.location
+                          ? "bg-red-50/50 border-red-500 ring-2 ring-red-500/20"
+                          : "bg-dark-50/50 border-dark-200 focus:border-primary"
+                      }`}
                       placeholder="e.g. Kyoto, Japan or Ubud, Bali"
                       value={formData.location}
-                      onChange={e => setFormData({...formData, location: e.target.value})}
+                      onChange={e => {
+                        setFormData({...formData, location: e.target.value});
+                        clearFieldError("location");
+                      }}
                     />
+                    {fieldErrors.location && (
+                      <p className="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors.location}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -1079,11 +1112,23 @@ function CreateGigContent() {
                     <input 
                       type="number" 
                       min="1"
-                      className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 font-medium"
+                      className={`w-full p-3.5 rounded-2xl outline-none text-dark-950 font-medium border transition-all ${
+                        fieldErrors.durationHours
+                          ? "bg-red-50/50 border-red-500 ring-2 ring-red-500/20"
+                          : "bg-dark-50/50 border-dark-200 focus:border-primary"
+                      }`}
                       placeholder="4"
                       value={formData.durationHours}
-                      onChange={e => setFormData({...formData, durationHours: e.target.value})}
+                      onChange={e => {
+                        setFormData({...formData, durationHours: e.target.value});
+                        clearFieldError("durationHours");
+                      }}
                     />
+                    {fieldErrors.durationHours && (
+                      <p className="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors.durationHours}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -1093,11 +1138,23 @@ function CreateGigContent() {
                     <input 
                       type="number" 
                       min="1"
-                      className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 font-medium"
+                      className={`w-full p-3.5 rounded-2xl outline-none text-dark-950 font-medium border transition-all ${
+                        fieldErrors.maxGroupSize
+                          ? "bg-red-50/50 border-red-500 ring-2 ring-red-500/20"
+                          : "bg-dark-50/50 border-dark-200 focus:border-primary"
+                      }`}
                       placeholder="8"
                       value={formData.maxGroupSize}
-                      onChange={e => setFormData({...formData, maxGroupSize: e.target.value})}
+                      onChange={e => {
+                        setFormData({...formData, maxGroupSize: e.target.value});
+                        clearFieldError("maxGroupSize");
+                      }}
                     />
+                    {fieldErrors.maxGroupSize && (
+                      <p className="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors.maxGroupSize}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -1320,18 +1377,47 @@ function CreateGigContent() {
 
                 {/* Tour Description */}
                 <div className="space-y-2 pt-2 border-t border-dark-100">
-                  <label className="block text-sm font-bold text-dark-800 mb-1">
-                    Tour Description & Highlights *
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="block text-sm font-bold text-dark-800">
+                      Tour Description & Highlights *
+                    </label>
+                    <span
+                      className={`text-xs font-bold ${
+                        formData.description.trim().length >= 20
+                          ? "text-emerald-600"
+                          : fieldErrors.description || formData.description.length > 0
+                          ? "text-red-600"
+                          : "text-dark-400"
+                      }`}
+                    >
+                      {formData.description.trim().length}/20 min characters
+                    </span>
+                  </div>
                   <textarea 
-                    className="w-full p-4 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 text-sm h-36 resize-none leading-relaxed"
+                    className={`w-full p-4 rounded-2xl outline-none text-dark-950 text-sm h-36 resize-none leading-relaxed border transition-all ${
+                      fieldErrors.description
+                        ? "bg-red-50/50 border-red-500 ring-2 ring-red-500/20"
+                        : formData.description.length > 0 && formData.description.trim().length < 20
+                        ? "bg-red-50/30 border-red-400 focus:border-red-500"
+                        : "bg-dark-50/50 border-dark-200 focus:border-primary"
+                    }`}
                     placeholder="Describe the atmosphere, itinerary highlights, secret photo spots, cultural stories, and what travelers should wear or bring along..."
                     value={formData.description}
-                    onChange={e => setFormData({...formData, description: e.target.value})}
+                    onChange={e => {
+                      setFormData({...formData, description: e.target.value});
+                      if (e.target.value.trim().length >= 20) clearFieldError("description");
+                    }}
                   />
-                  <div className="flex justify-between text-[11px] text-dark-400">
-                    <span>Minimum 20 characters</span>
-                    <span>{formData.description.length} characters</span>
+                  <div className="flex justify-between items-center text-xs">
+                    {fieldErrors.description || (formData.description.length > 0 && formData.description.trim().length < 20) ? (
+                      <span className="text-red-600 font-semibold flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5" />
+                        Minimum 20 characters required ({20 - formData.description.trim().length} more needed)
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-dark-400">Minimum 20 characters</span>
+                    )}
+                    <span className="text-[11px] text-dark-400">{formData.description.length} characters</span>
                   </div>
                 </div>
               </div>
@@ -1399,11 +1485,23 @@ function CreateGigContent() {
                         </label>
                         <input
                           type="text"
-                          className="w-full p-3 bg-white border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-sm font-bold"
+                          className={`w-full p-3 rounded-xl outline-none text-dark-950 text-sm font-bold border transition-all ${
+                            fieldErrors[`pkg_name_${idx}`]
+                              ? "bg-red-50/50 border-red-500 ring-2 ring-red-500/20"
+                              : "bg-white border-dark-200 focus:border-primary"
+                          }`}
                           placeholder="e.g. Standard Walking Tour, Private Van VIP Package"
                           value={pkg.name}
-                          onChange={(e) => updatePackageField(idx, "name", e.target.value)}
+                          onChange={(e) => {
+                            updatePackageField(idx, "name", e.target.value);
+                            clearFieldError(`pkg_name_${idx}`);
+                          }}
                         />
+                        {fieldErrors[`pkg_name_${idx}`] && (
+                          <p className="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors[`pkg_name_${idx}`]}
+                          </p>
+                        )}
                       </div>
 
                       <div className="sm:col-span-5 md:col-span-4">
@@ -1416,12 +1514,24 @@ function CreateGigContent() {
                             type="number"
                             step="0.01"
                             min="0.01"
-                            className="w-full pl-8 pr-3 py-3 bg-white border border-dark-200 rounded-xl focus:border-primary outline-none text-dark-950 text-sm font-black"
+                            className={`w-full pl-8 pr-3 py-3 rounded-xl outline-none text-dark-950 text-sm font-black border transition-all ${
+                              fieldErrors[`pkg_price_${idx}`]
+                                ? "bg-red-50/50 border-red-500 ring-2 ring-red-500/20"
+                                : "bg-white border-dark-200 focus:border-primary"
+                            }`}
                             placeholder="45.00"
                             value={pkg.priceUSD !== undefined ? pkg.priceUSD : ""}
-                            onChange={(e) => updatePackageField(idx, "priceUSD", e.target.value)}
+                            onChange={(e) => {
+                              updatePackageField(idx, "priceUSD", e.target.value);
+                              clearFieldError(`pkg_price_${idx}`);
+                            }}
                           />
                         </div>
+                        {fieldErrors[`pkg_price_${idx}`] && (
+                          <p className="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors[`pkg_price_${idx}`]}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -1745,6 +1855,8 @@ function CreateGigContent() {
                     <label className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-3xl transition-all ${
                       images.length >= 5
                         ? "border-dark-200 bg-dark-50 opacity-60 cursor-not-allowed"
+                        : fieldErrors.images
+                        ? "border-red-500 bg-red-50/40 ring-2 ring-red-500/20 cursor-pointer"
                         : "border-primary/40 bg-primary/5 hover:bg-primary/10 cursor-pointer"
                     }`}>
                       <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
@@ -1768,6 +1880,11 @@ function CreateGigContent() {
                       />
                     </label>
                   </div>
+                  {fieldErrors.images && (
+                    <p className="text-xs font-semibold text-red-600 mt-2 flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors.images}
+                    </p>
+                  )}
                 </div>
 
                 {images.length > 0 && (
