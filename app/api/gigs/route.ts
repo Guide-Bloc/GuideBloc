@@ -3,68 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { recalculateGigRankingScore } from "@/lib/ranking";
-import { FALLBACK_GIGS, MockGig } from "@/lib/mockGigs";
 
 let cachedCountries: { data: string[]; timestamp: number } | null = null;
 const COUNTRIES_CACHE_TTL = 60_000;
-
-function filterFallbackGigs(
-  gigs: MockGig[],
-  params: {
-    search?: string;
-    category?: string;
-    country?: string;
-    minPrice?: string | null;
-    maxPrice?: string | null;
-    sortBy?: string;
-  }
-) {
-  let list = [...gigs];
-  const { search, category, country, minPrice, maxPrice, sortBy } = params;
-
-  if (search) {
-    const s = search.toLowerCase();
-    list = list.filter(
-      (g) =>
-        g.title.toLowerCase().includes(s) ||
-        g.location.toLowerCase().includes(s) ||
-        g.description.toLowerCase().includes(s) ||
-        g.country.toLowerCase().includes(s)
-    );
-  }
-
-  if (category && category !== "All") {
-    const c = category.toLowerCase();
-    list = list.filter((g) => g.category.toLowerCase().includes(c));
-  }
-
-  if (country && country !== "All") {
-    const co = country.toLowerCase();
-    list = list.filter((g) => g.country.toLowerCase().includes(co));
-  }
-
-  if (minPrice) {
-    const min = parseFloat(minPrice);
-    if (!isNaN(min)) list = list.filter((g) => g.priceUSD >= min);
-  }
-
-  if (maxPrice) {
-    const max = parseFloat(maxPrice);
-    if (!isNaN(max)) list = list.filter((g) => g.priceUSD <= max);
-  }
-
-  const sortFunctions: Record<string, (a: any, b: any) => number> = {
-    newest: (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    price_asc: (a, b) => a.priceUSD - b.priceUSD,
-    price_desc: (a, b) => b.priceUSD - a.priceUSD,
-    rating: (a, b) => (b.avgRating || 0) - (a.avgRating || 0),
-    popular: (a, b) => (b.booking_count || 0) - (a.booking_count || 0),
-    ranking: (a, b) => (b.ranking_score || 0) - (a.ranking_score || 0) || (b.avgRating || 0) - (a.avgRating || 0),
-  };
-
-  const sortFn = (sortBy && sortFunctions[sortBy]) || sortFunctions.ranking;
-  return list.sort(sortFn);
-}
 
 export async function GET(req: Request) {
   try {
@@ -184,7 +125,7 @@ export async function GET(req: Request) {
     const total = finalGigs.length;
     const paginatedGigs = finalGigs.slice((page - 1) * limit, page * limit);
 
-    const mergedCountries = Array.from(new Set([...(availableCountries || []), "Indonesia", "Japan"]));
+    const mergedCountries = Array.from(new Set(availableCountries || []));
 
     return NextResponse.json({
       gigs: paginatedGigs,
@@ -194,37 +135,8 @@ export async function GET(req: Request) {
       availableCountries: mergedCountries,
     });
   } catch (error) {
-    console.error("Gigs GET error, returning fallback gigs:", error);
-    try {
-      const { searchParams } = new URL(req.url);
-      const search = searchParams.get("search") || "";
-      const category = searchParams.get("category") || "";
-      const country = searchParams.get("country") || "";
-      const minPrice = searchParams.get("minPrice");
-      const maxPrice = searchParams.get("maxPrice");
-      const sortBy = searchParams.get("sortBy") || "ranking";
-      const page = parseInt(searchParams.get("page") || "1");
-      const limit = parseInt(searchParams.get("limit") || "12");
-
-      const filtered = filterFallbackGigs(FALLBACK_GIGS, { search, category, country, minPrice, maxPrice, sortBy });
-      const paginatedGigs = filtered.slice((page - 1) * limit, page * limit);
-
-      return NextResponse.json({
-        gigs: paginatedGigs,
-        total: filtered.length,
-        page,
-        totalPages: Math.ceil(filtered.length / limit) || 1,
-        availableCountries: ["Indonesia", "Japan"],
-      });
-    } catch {
-      return NextResponse.json({
-        gigs: FALLBACK_GIGS,
-        total: FALLBACK_GIGS.length,
-        page: 1,
-        totalPages: 1,
-        availableCountries: ["Indonesia", "Japan"],
-      });
-    }
+    console.error("Gigs GET error:", error);
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
 

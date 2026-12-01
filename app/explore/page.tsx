@@ -8,7 +8,6 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GigCard from "@/components/gigs/GigCard";
 import { TourismSectionDecorations } from "@/components/ui/TourismOrnaments";
-import { FALLBACK_GIGS } from "@/lib/mockGigs";
 
 const categories = [
   "All",
@@ -71,19 +70,13 @@ function ExploreContent() {
 
       const res = await fetch(`/api/gigs?${params}`);
       const data = await res.json();
-      if (Array.isArray(data.gigs) && data.gigs.length > 0) {
-        setGigs(data.gigs);
-      } else {
-        setGigs(FALLBACK_GIGS);
-      setAvailableCountries(["Indonesia", "Japan"]);
-      }
+      setGigs(Array.isArray(data.gigs) ? data.gigs : []);
       setTotalPages(data.totalPages || 1);
       if (data.availableCountries) {
-        setAvailableCountries(data.availableCountries?.length ? data.availableCountries : ["Indonesia", "Japan"]);
+        setAvailableCountries(data.availableCountries || []);
       }
     } catch {
-      setGigs(FALLBACK_GIGS);
-      setAvailableCountries(["Indonesia", "Japan"]);
+      setGigs([]);
     } finally {
       setLoading(false);
     }

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { FALLBACK_GIGS } from "@/lib/mockGigs";
 
 export async function GET(
   req: Request,
@@ -40,15 +39,6 @@ export async function GET(
     });
 
     if (!gig) {
-      const fallback = FALLBACK_GIGS.find((g) => g.id === id);
-      if (fallback) {
-        return NextResponse.json({
-          ...fallback,
-          reviews: fallback.reviews || [],
-          avgRating: fallback.avgRating,
-          reviewCount: fallback.reviewCount,
-        });
-      }
       return NextResponse.json({ message: "Gig not found" }, { status: 404 });
     }
 
@@ -60,15 +50,6 @@ export async function GET(
     return NextResponse.json({ ...gig, avgRating, reviewCount: gig.reviews.length });
   } catch (error) {
     console.error("Gig detail error:", error);
-    const fallback = FALLBACK_GIGS.find((g) => g.id === id);
-    if (fallback) {
-      return NextResponse.json({
-        ...fallback,
-        reviews: fallback.reviews || [],
-        avgRating: fallback.avgRating,
-        reviewCount: fallback.reviewCount,
-      });
-    }
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
