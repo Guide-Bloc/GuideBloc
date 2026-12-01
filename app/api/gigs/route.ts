@@ -157,10 +157,8 @@ export async function GET(req: Request) {
 
     const [availableCountries, allGigs] = await Promise.all([countriesPromise, gigsPromise]);
 
-    // Use fallback gigs if database returns empty
-    const effectiveGigs = (allGigs && allGigs.length > 0)
-      ? allGigs
-      : filterFallbackGigs(FALLBACK_GIGS, { search, category, country, minPrice, maxPrice, sortBy });
+    // Return actual database gigs (empty if no gigs have been created yet)
+    const effectiveGigs = allGigs || [];
 
     // 1. Sort based on criteria
     const sortFunctions: Record<string, (a: any, b: any) => number> = {

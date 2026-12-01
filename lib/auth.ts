@@ -149,8 +149,10 @@ export const authOptions: NextAuthOptions = {
 
       // Always fetch the freshest user role, guideStatus and walletAddress from the database safely
       if (token.email) {
+        const cleanEmail = (token.email as string).trim().toLowerCase();
+        const masterEmail = process.env.MASTER_ACCOUNT_EMAIL?.trim().toLowerCase();
+        token.canSwitchRole = Boolean(masterEmail && cleanEmail === masterEmail);
         try {
-          const cleanEmail = (token.email as string).trim().toLowerCase();
           const dbUser = await prisma.user.findFirst({
             where: {
               email: {
@@ -182,6 +184,7 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).guideStatus = token.guideStatus;
         (session.user as any).isBlocked = token.isBlocked;
         (session.user as any).walletAddress = token.walletAddress;
+        (session.user as any).canSwitchRole = Boolean(token.canSwitchRole);
       }
       return session;
     },

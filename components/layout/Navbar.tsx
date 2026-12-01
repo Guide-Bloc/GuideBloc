@@ -4,20 +4,56 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, User, Wallet, LogOut, LayoutDashboard, MessageSquare, Compass, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import { toast } from "sonner";
 
 export default function Navbar() {
-  const { data: session } = useSession();
+  const { data: session, update } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [switchingRole, setSwitchingRole] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const user = session?.user as any;
   const [avatar, setAvatar] = useState<string | null>(null);
+  const isSuperAccount = Boolean(user?.canSwitchRole);
+
+  const handleSwitchRole = async (targetRole: "ADMIN" | "GUIDE" | "TOURIST") => {
+    if (!isSuperAccount || switchingRole || user?.role === targetRole) return;
+    setSwitchingRole(true);
+    try {
+      const res = await fetch("/api/auth/switch-role", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: targetRole }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to switch role");
+      }
+      await update({ role: targetRole });
+      setUserMenuOpen(false);
+      setMobileOpen(false);
+      toast.success(`Switched mode to ${targetRole}`);
+      const targetUrl =
+        targetRole === "ADMIN"
+          ? "/admin/dashboard"
+          : targetRole === "GUIDE"
+          ? "/dashboard/guide/overview"
+          : "/explore";
+      router.push(targetUrl);
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err.message || "Unable to switch role");
+    } finally {
+      setSwitchingRole(false);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -142,7 +178,33 @@ export default function Navbar() {
         </div>
 
         {/* Right Action Menu */}
-        <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
+        <div className="hidden lg:flex items-center gap-2.5 flex-shrink-0">
+          {session && isSuperAccount && (
+            <div
+              className="flex items-center gap-0.5 bg-white/5 border border-white/10 rounded-full p-0.5"
+              title="Switch Role"
+            >
+              {(["ADMIN", "GUIDE", "TOURIST"] as const).map((r) => {
+                const active = user?.role === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    disabled={switchingRole}
+                    onClick={() => handleSwitchRole(r)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50",
+                      active
+                        ? "bg-primary text-white shadow-sm"
+                        : "text-white/60 hover:text-white hover:bg-white/10"
+                    )}
+                  >
+                    {r === "ADMIN" ? "Admin" : r === "GUIDE" ? "Guide" : "Tourist"}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <ThemeToggle />
           {session ? (
             <>
@@ -326,6 +388,34 @@ export default function Navbar() {
               <hr className="border-white/5" />
               {session ? (
                 <>
+                  {isSuperAccount && (
+                    <div className="px-2 py-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5 px-2">
+                        Switch Role
+                      </p>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {(["ADMIN", "GUIDE", "TOURIST"] as const).map((r) => {
+                          const active = user?.role === r;
+                          return (
+                            <button
+                              key={r}
+                              type="button"
+                              disabled={switchingRole}
+                              onClick={() => handleSwitchRole(r)}
+                              className={cn(
+                                "py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer",
+                                active
+                                  ? "bg-primary text-white"
+                                  : "bg-white/5 text-white/70 hover:text-white hover:bg-white/10"
+                              )}
+                            >
+                              {r === "ADMIN" ? "Admin" : r === "GUIDE" ? "Guide" : "Tourist"}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   {isGuide && (
                     <>
                       <Link
