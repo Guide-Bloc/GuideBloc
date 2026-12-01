@@ -105,7 +105,6 @@ export default function Navbar() {
         { label: "Users", href: "/admin/users" },
         { label: "Revenue", href: "/admin/revenue" },
         { label: "Wallet", href: "/admin/wallet" },
-        { label: "Deploy", href: "/admin/wallet/deploy" },
         { label: "Explore", href: "/explore" },
       ]
     : isGuide

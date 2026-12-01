@@ -40,7 +40,6 @@ const EXACT_TITLES: Record<string, string> = {
   "/admin/users": "User Management | GuideBloc.",
   "/admin/revenue": "Platform Revenue | GuideBloc.",
   "/admin/wallet": "Treasury Wallet | GuideBloc.",
-  "/admin/wallet/deploy": "Deploy Contracts | GuideBloc.",
 };
 
 const PREFIX_TITLES: Array<[string, string]> = [
