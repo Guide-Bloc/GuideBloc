@@ -17,6 +17,13 @@ model User {
   role            Role     @default(TOURIST)
   avatar          String?
   walletAddress   String?
+  smartAccountAddress     String?
+  passkeyCredentialId     String?
+  passkeyPublicKeyX       String?
+  passkeyPublicKeyY       String?
+  recoveryGuardianAddress String?
+  recoveryEmail           String?
+  isSmartAccountDeployed  Boolean  @default(false)
   bio             String?
   country         String?
   language        String[]

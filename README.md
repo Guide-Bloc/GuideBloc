@@ -114,6 +114,16 @@ Production deployments using Vercel run `/api/cron/meet-expiry` every five minut
 
 ---
 
+## 🚀 Latest Updates: Candide Smart Account (Passkey + Recovery)
+
+GuideBloc kini menggunakan **Safe Smart Account (ERC-4337)** via **Candide (`abstractionkit`)** dan **WebAuthn Passkey** — pengguna tidak perlu lagi menginstall **MetaMask** atau ekstensi dompet apa pun:
+- **Passkey 1-Klik & Gasless**: Tanda tangan transaksi escrow cukup dengan Fingerprint / FaceID / Windows Hello / PIN perangkat (`approve` + `deposit` digabung dalam 1 `UserOperation`).
+- **Auto-Provision Smart Account**: Semua akun lama & akun baru otomatis memiliki alamat Safe Smart Account.
+- **Recovery Guardian**: Mendukung Backup Recovery Email & Guardian Wallet Address untuk pemulihan akun jika perangkat hilang/berganti.
+- **Tutorial Pemasangan Lengkap**: Lihat [docs/CANDIDE_SMART_ACCOUNT.md](docs/CANDIDE_SMART_ACCOUNT.md) untuk langkah daftar di `dashboard.candide.dev`, membuat Paymaster Policy, dan setting `.env` / Vercel (`NEXT_PUBLIC_CANDIDE_BUNDLER_URL`, `NEXT_PUBLIC_CANDIDE_PAYMASTER_URL`, `NEXT_PUBLIC_CANDIDE_SPONSORSHIP_POLICY_ID`).
+
+---
+
 ## 🔒 License
 
 ### Proprietary Commercial License (All Rights Reserved)

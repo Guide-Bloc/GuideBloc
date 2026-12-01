@@ -286,7 +286,7 @@ export default function TourVerificationModal({
           {isProcessing ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              {isGuide ? "Submitting Completion..." : "Signing Release in MetaMask..."}
+              {isGuide ? "Submitting Completion..." : "Releasing Escrow via Smart Account..."}
             </>
           ) : isSuccess ? (
             <>
@@ -306,7 +306,7 @@ export default function TourVerificationModal({
           ) : (
             <>
               <ShieldCheck className="w-5 h-5" />
-              Confirm & Release ${guideEarnings.toFixed(2)} USDC via MetaMask
+              Confirm & Release ${guideEarnings.toFixed(2)} USDC to Guide
             </>
           )}
         </button>

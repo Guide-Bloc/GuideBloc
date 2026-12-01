@@ -1,0 +1,356 @@
+import {
+  SafeAccountV0_3_0,
+  CandidePaymaster,
+  SocialRecoveryModuleV2,
+  fromSafeWebauthn,
+  webauthnSignatureFromAssertion,
+  WebauthnDummySignerSignaturePair,
+  type WebauthnPublicKey,
+  type MetaTransaction,
+} from "abstractionkit";
+import { ethers } from "ethers";
+import { getNetworkConfig } from "./networkConfig";
+
+export interface PasskeyRegistrationResult {
+  credentialId: string;
+  publicKeyX: string;
+  publicKeyY: string;
+  smartAccountAddress: string;
+}
+
+export interface SmartAccountState {
+  smartAccountAddress: string | null;
+  walletAddress: string | null;
+  hasPasskey: boolean;
+  passkeyCredentialId: string | null;
+  passkeyPublicKeyX: string | null;
+  passkeyPublicKeyY: string | null;
+  recoveryGuardianAddress: string | null;
+  recoveryEmail: string | null;
+  isSmartAccountDeployed: boolean;
+}
+
+function bufferToBase64Url(buffer: ArrayBuffer | Uint8Array): string {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToUint8Array(base64url: string): Uint8Array {
+  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = base64.length % 4 === 0 ? "" : "=".repeat(4 - (base64.length % 4));
+  const binary = atob(base64 + pad);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function hexToUint8Array(hex: string): Uint8Array {
+  const clean = hex.startsWith("0x") ? hex.slice(2) : hex;
+  const bytes = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(clean.substr(i * 2, 2), 16);
+  }
+  return bytes;
+}
+
+/**
+ * Extracts P-256 (x, y) public key coordinates from a WebAuthn SPKI public key.
+ * Standard uncompressed EC P-256 SPKI ends with 0x04 || X(32 bytes) || Y(32 bytes).
+ */
+function extractP256Coordinates(spkiBuffer: ArrayBuffer): { x: string; y: string } {
+  const bytes = new Uint8Array(spkiBuffer);
+  if (bytes.length < 65) {
+    throw new Error("Invalid WebAuthn public key length.");
+  }
+  const offset = bytes.length - 65;
+  if (bytes[offset] !== 0x04) {
+    throw new Error("Unsupported WebAuthn key format (expected uncompressed P-256).");
+  }
+  const xBytes = bytes.slice(offset + 1, offset + 33);
+  const yBytes = bytes.slice(offset + 33, offset + 65);
+  const xHex = "0x" + Array.from(xBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const yHex = "0x" + Array.from(yBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return {
+    x: BigInt(xHex).toString(),
+    y: BigInt(yHex).toString(),
+  };
+}
+
+/**
+ * Registers a hardware-backed WebAuthn Passkey (FaceID / Fingerprint / Windows Hello / PIN)
+ * and computes the deterministic Safe Smart Account address via Candide AbstractionKit.
+ */
+export async function registerPasskeySmartAccount(
+  userId: string,
+  userEmail: string,
+  userName: string
+): Promise<PasskeyRegistrationResult> {
+  if (typeof window === "undefined" || !window.PublicKeyCredential) {
+    throw new Error("Passkeys (WebAuthn) are not supported on this browser or device.");
+  }
+
+  const challenge = new Uint8Array(32);
+  window.crypto.getRandomValues(challenge);
+
+  const credential = (await navigator.credentials.create({
+    publicKey: {
+      challenge,
+      rp: {
+        name: "GuideBloc.",
+        id: window.location.hostname,
+      },
+      user: {
+        id: new TextEncoder().encode(userId),
+        name: userEmail,
+        displayName: userName || userEmail,
+      },
+      pubKeyCredParams: [{ alg: -7, type: "public-key" }], // ES256 (secp256r1)
+      authenticatorSelection: {
+        residentKey: "preferred",
+        userVerification: "required",
+      },
+      timeout: 60000,
+      attestation: "none",
+    },
+  })) as PublicKeyCredential | null;
+
+  if (!credential) {
+    throw new Error("Passkey registration was cancelled.");
+  }
+
+  const attestationResponse = credential.response as AuthenticatorAttestationResponse;
+  const spki = attestationResponse.getPublicKey?.();
+  if (!spki) {
+    throw new Error("Browser did not return a Passkey public key. Please use a modern browser.");
+  }
+
+  const { x, y } = extractP256Coordinates(spki);
+  const pubKey: WebauthnPublicKey = { x: BigInt(x), y: BigInt(y) };
+  const smartAccountAddress = SafeAccountV0_3_0.createAccountAddress([pubKey]);
+
+  return {
+    credentialId: bufferToBase64Url(credential.rawId),
+    publicKeyX: x,
+    publicKeyY: y,
+    smartAccountAddress,
+  };
+}
+
+/**
+ * Prompts the user's Passkey to sign a 32-byte challenge / EIP-712 hash.
+ */
+export async function signChallengeWithPasskey(
+  credentialId: string,
+  challengeInput: string | Uint8Array
+): Promise<{
+  authenticatorData: ArrayBuffer;
+  clientDataJSON: ArrayBuffer;
+  signature: ArrayBuffer;
+}> {
+  if (typeof window === "undefined" || !window.PublicKeyCredential) {
+    throw new Error("Passkeys are not supported on this browser.");
+  }
+
+  const challengeBytes =
+    typeof challengeInput === "string" ? hexToUint8Array(challengeInput) : challengeInput;
+  const credBytes = base64UrlToUint8Array(credentialId);
+
+  const assertion = (await navigator.credentials.get({
+    publicKey: {
+      challenge: challengeBytes as unknown as BufferSource,
+      rpId: window.location.hostname,
+      allowCredentials: [
+        {
+          id: credBytes as unknown as BufferSource,
+          type: "public-key",
+        },
+      ],
+      userVerification: "required",
+      timeout: 60000,
+    },
+  })) as PublicKeyCredential | null;
+
+  if (!assertion) {
+    throw new Error("Passkey signature was cancelled.");
+  }
+
+  const res = assertion.response as AuthenticatorAssertionResponse;
+  return {
+    authenticatorData: res.authenticatorData,
+    clientDataJSON: res.clientDataJSON,
+    signature: res.signature,
+  };
+}
+
+export function getCandideConfig() {
+  const bundlerUrl = process.env.NEXT_PUBLIC_CANDIDE_BUNDLER_URL || "";
+  const paymasterUrl = process.env.NEXT_PUBLIC_CANDIDE_PAYMASTER_URL || "";
+  const sponsorshipPolicyId = process.env.NEXT_PUBLIC_CANDIDE_SPONSORSHIP_POLICY_ID || "";
+  return {
+    bundlerUrl,
+    paymasterUrl,
+    sponsorshipPolicyId,
+    isConfigured: Boolean(bundlerUrl),
+  };
+}
+
+/**
+ * Executes a 1-click batched ERC-4337 UserOperation (ERC20 approve + Escrow deposit)
+ * signed by the user's Passkey and sponsored by Candide Paymaster.
+ */
+export async function executePasskeyEscrowPayment(params: {
+  bookingId: string;
+  amountUSD: number;
+  token: "USDC" | "USDT";
+  guideAddress: string;
+  smartAccountAddress: string;
+  passkeyCredentialId: string;
+  passkeyPublicKeyX: string;
+  passkeyPublicKeyY: string;
+  isSmartAccountDeployed: boolean;
+}): Promise<{ txHash: string; deployedNow: boolean }> {
+  const cfg = getNetworkConfig();
+  const { bundlerUrl, paymasterUrl, sponsorshipPolicyId } = getCandideConfig();
+
+  const tokenAddress =
+    params.token === "USDT" ? cfg.usdtTokenAddress : cfg.usdcTokenAddress;
+  const escrowAddress = cfg.escrowContractAddress;
+  const resolvedGuide =
+    params.guideAddress && ethers.isAddress(params.guideAddress)
+      ? ethers.getAddress(params.guideAddress)
+      : cfg.treasuryAddress;
+
+  const amountUnits = ethers.parseUnits(params.amountUSD.toFixed(6), 6);
+  const bookingIdBytes32 = ethers.encodeBytes32String(params.bookingId.slice(0, 31));
+
+  const erc20Iface = new ethers.Interface([
+    "function approve(address spender, uint256 amount) returns (bool)",
+  ]);
+  const escrowIface = new ethers.Interface([
+    "function deposit(bytes32 bookingId, address guide, address token, uint256 amount)",
+  ]);
+
+  const txApprove: MetaTransaction = {
+    to: tokenAddress,
+    value: BigInt(0),
+    data: erc20Iface.encodeFunctionData("approve", [escrowAddress, amountUnits]),
+  };
+
+  const txDeposit: MetaTransaction = {
+    to: escrowAddress,
+    value: BigInt(0),
+    data: escrowIface.encodeFunctionData("deposit", [
+      bookingIdBytes32,
+      resolvedGuide,
+      tokenAddress,
+      amountUnits,
+    ]),
+  };
+
+  const pubKey: WebauthnPublicKey = {
+    x: BigInt(params.passkeyPublicKeyX),
+    y: BigInt(params.passkeyPublicKeyY),
+  };
+
+  if (!bundlerUrl) {
+    throw new Error(
+      "Candide Bundler URL (NEXT_PUBLIC_CANDIDE_BUNDLER_URL) is not configured yet. Please complete the Candide setup in README / .env."
+    );
+  }
+
+  const isInit = !params.isSmartAccountDeployed;
+  const safeAccount = isInit
+    ? SafeAccountV0_3_0.initializeNewAccount([pubKey])
+    : new SafeAccountV0_3_0(params.smartAccountAddress);
+
+  let userOperation = await safeAccount.createUserOperation(
+    [txApprove, txDeposit],
+    cfg.rpcUrl,
+    bundlerUrl,
+    {
+      dummySignerSignaturePairs: [WebauthnDummySignerSignaturePair],
+    }
+  );
+
+  if (paymasterUrl) {
+    const paymaster = new CandidePaymaster(paymasterUrl);
+    const sponsoredResult = await paymaster.createSponsorPaymasterUserOperation(
+      safeAccount,
+      userOperation,
+      bundlerUrl,
+      sponsorshipPolicyId || undefined
+    );
+    userOperation = sponsoredResult.userOperation;
+  }
+
+  const webauthnSigner = fromSafeWebauthn({
+    publicKey: pubKey,
+    isInit,
+    accountClass: SafeAccountV0_3_0,
+    getAssertion: async (challenge: Uint8Array) => {
+      const assertion = await signChallengeWithPasskey(params.passkeyCredentialId, challenge);
+      return webauthnSignatureFromAssertion(assertion);
+    },
+  });
+
+  userOperation.signature = await safeAccount.signUserOperationWithSigners(
+    userOperation,
+    [webauthnSigner],
+    BigInt(cfg.chainIdDecimal)
+  );
+
+  const sendResponse = await safeAccount.sendUserOperation(userOperation, bundlerUrl);
+  const inclusionResult = await sendResponse.included();
+
+  if (!inclusionResult || !inclusionResult.receipt?.transactionHash) {
+    throw new Error("Smart Account transaction was submitted but receipt hash was not returned.");
+  }
+
+  return {
+    txHash: inclusionResult.receipt.transactionHash,
+    deployedNow: isInit,
+  };
+}
+
+/**
+ * Fetches live USDC, USDT, and AVAX balances for a Smart Account address.
+ */
+export async function fetchSmartAccountBalances(address: string): Promise<{
+  avax: string;
+  usdc: string;
+  usdt: string;
+}> {
+  const cfg = getNetworkConfig();
+  const provider = new ethers.JsonRpcProvider(cfg.rpcUrl);
+  const erc20Abi = ["function balanceOf(address account) view returns (uint256)"];
+  const usdcContract = new ethers.Contract(cfg.usdcTokenAddress, erc20Abi, provider);
+  const usdtContract = new ethers.Contract(cfg.usdtTokenAddress, erc20Abi, provider);
+
+  const [avaxBal, usdcBal, usdtBal] = await Promise.all([
+    provider.getBalance(address).catch(() => BigInt(0)),
+    usdcContract.balanceOf(address).catch(() => BigInt(0)),
+    usdtContract.balanceOf(address).catch(() => BigInt(0)),
+  ]);
+
+  return {
+    avax: Number(ethers.formatEther(avaxBal)).toFixed(4),
+    usdc: Number(ethers.formatUnits(usdcBal, 6)).toFixed(2),
+    usdt: Number(ethers.formatUnits(usdtBal, 6)).toFixed(2),
+  };
+}
+
+/**
+ * Helper returning SocialRecoveryModuleV2 metadata for guardian configuration.
+ */
+export function getRecoveryModuleInfo() {
+  return {
+    moduleAddress: SocialRecoveryModuleV2.DEFAULT_SOCIAL_RECOVERY_ADDRESS,
+    gracePeriodLabel: "3 Days Grace Period (Safe Social Recovery V2)",
+  };
+}

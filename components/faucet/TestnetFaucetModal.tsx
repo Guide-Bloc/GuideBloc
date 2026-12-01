@@ -263,25 +263,14 @@ export default function TestnetFaucetModal({ isOpen, onClose }: TestnetFaucetMod
           </div>
         )}
 
-        {/* Add to MetaMask Section */}
-        <div className="p-4 rounded-2xl bg-dark-800/60 border border-dark-700/80 space-y-3">
-          <p className="text-xs text-dark-300 font-medium">1-Click Add Tokens to MetaMask (Fuji):</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => handleImportToken("USDC")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs font-medium text-white transition-colors"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-blue-400" />
-              Add USDC to MetaMask
-            </button>
-            <button
-              onClick={() => handleImportToken("USDT")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs font-medium text-white transition-colors"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-emerald-400" />
-              Add USDT to MetaMask
-            </button>
-          </div>
+        {/* Smart Account Info Note */}
+        <div className="p-4 rounded-2xl bg-dark-800/60 border border-dark-700/80 space-y-1.5">
+          <p className="text-xs text-dark-300 font-semibold">
+            Claim directly to your Safe Smart Account address
+          </p>
+          <p className="text-[11px] text-dark-400">
+            Copy your Smart Account address from the Wallet tab and paste it above to receive Fuji Testnet USDC &amp; USDT.
+          </p>
         </div>
 
         {/* Token Addresses Reference */}

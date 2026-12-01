@@ -788,7 +788,7 @@ function CreateGigContent() {
             <div>
               <h4 className="font-bold text-amber-900 text-sm">Payout Wallet Required</h4>
               <p className="text-xs text-amber-800 mt-1 leading-relaxed font-semibold">
-                You must connect a Web3 wallet (MetaMask, Coinbase Wallet, or Solflare) in the **Wallet** tab before you can publish gig listings. This ensures you can receive instant escrow payouts upon tour completion.
+                Your Passkey Smart Account wallet is required before you can publish gig listings. Activate it in the Wallet tab to receive instant escrow payouts upon tour completion.
               </p>
               <button
                 type="button"

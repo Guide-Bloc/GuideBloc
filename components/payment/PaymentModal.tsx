@@ -1,25 +1,28 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { 
-  X, Loader2, CheckCircle2, AlertCircle, ArrowLeft, 
-  ShieldCheck, Copy, AlertTriangle, QrCode, 
-  ChevronRight, RefreshCw, Check, Sparkles, ExternalLink
+import {
+  X,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+  Fingerprint,
+  Sparkles,
+  ExternalLink,
+  Copy,
+  Check,
+  KeyRound,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useSession } from "next-auth/react";
 import DotsLoader from "@/components/ui/DotsLoader";
-import { 
-  fetchConnectedAccountsDetails, 
-  WalletAccountDetails, 
-  SupportedWalletType, 
-  SupportedNetwork,
-  isMobileBrowser, 
-  openMobileWalletDeepLink,
-  getTokenAddress,
-  getEscrowAddress,
-  executeGaslessSponsoredPayment
-} from "@/lib/crypto/payment";
-import { ethers } from "ethers";
+import {
+  registerPasskeySmartAccount,
+  executePasskeyEscrowPayment,
+  fetchSmartAccountBalances,
+  type SmartAccountState,
+} from "@/lib/crypto/smartAccount";
 import { getNetworkConfig, getExplorerTxLink } from "@/lib/crypto/networkConfig";
 
 interface PaymentModalProps {
@@ -34,115 +37,91 @@ interface PaymentModalProps {
   onConfirm?: (txHash: string, network: string) => void;
 }
 
-// Exact USDC & USDT Token Logos
 const USDCLogo = (
-  <img 
-    src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Circle_USDC_Logo.svg/1280px-Circle_USDC_Logo.svg.png" 
-    alt="USDC" 
-    className="w-5 h-5 object-contain flex-shrink-0" 
+  <img
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Circle_USDC_Logo.svg/1280px-Circle_USDC_Logo.svg.png"
+    alt="USDC"
+    className="w-5 h-5 object-contain flex-shrink-0"
   />
 );
 
 const USDTLogo = (
-  <img 
-    src="https://upload.wikimedia.org/wikipedia/commons/0/01/USDT_Logo.png" 
-    alt="USDT" 
-    className="w-5 h-5 object-contain flex-shrink-0" 
+  <img
+    src="https://upload.wikimedia.org/wikipedia/commons/0/01/USDT_Logo.png"
+    alt="USDT"
+    className="w-5 h-5 object-contain flex-shrink-0"
   />
 );
 
-// Official Avalanche C-Chain Network Logo
 const AvaxLogo = (
-  <img 
-    src="https://cryptologos.cc/logos/avalanche-avax-logo.png?v=032" 
-    alt="AVAX" 
-    className="w-4 h-4 object-contain flex-shrink-0" 
+  <img
+    src="https://cryptologos.cc/logos/avalanche-avax-logo.png?v=032"
+    alt="AVAX"
+    className="w-4 h-4 object-contain flex-shrink-0"
   />
 );
-
-const WalletLogos: Record<string, React.ReactNode> = {
-  core: (
-    <img 
-      src="https://play-lh.googleusercontent.com/Cwe9OOsfbzNRZGxhhzGR2TZ3TpVoVToQIa8O4yuse2y9lWsTd4myiBT4T11t-SNwugylLMlgqET8yQviMOvugg=w240-h480-rw" 
-      alt="Core Wallet" 
-      className="w-7 h-7 rounded-xl object-contain flex-shrink-0" 
-    />
-  ),
-  metamask: (
-    <img 
-      src="https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg" 
-      alt="MetaMask" 
-      className="w-7 h-7 flex-shrink-0 object-contain" 
-    />
-  ),
-  coinbase: (
-    <svg className="w-7 h-7 flex-shrink-0" viewBox="0 0 32 32" fill="none">
-      <circle cx="16" cy="16" r="16" fill="#0052FF"/>
-      <rect x="9" y="9" width="14" height="14" rx="3" fill="white"/>
-      <rect x="12" y="12" width="8" height="8" rx="1.5" fill="#0052FF"/>
-    </svg>
-  ),
-};
-
-const WALLET_OPTIONS: {
-  id: SupportedWalletType;
-  name: string;
-  desc: string;
-  badge?: string;
-}[] = [
-  { id: "core", name: "Core Wallet", desc: "Official Avalanche • Free Gas Sponsored", badge: "Recommended" },
-  { id: "metamask", name: "MetaMask", desc: "Popular Web3 Extension & Mobile App", badge: "Popular" },
-  { id: "coinbase", name: "Coinbase Wallet", desc: "Self-Custody Web3 & Mobile Wallet" },
-];
 
 export default function PaymentModal({
   isOpen,
   onClose,
   amount,
-  token: initialToken = "USDC",
+  token = "USDC",
   gigTitle,
   bookingDate,
-  bookingId = "BK_" + Math.floor(100000 + Math.random() * 900000),
+  bookingId,
   guideAddress,
   onConfirm,
 }: PaymentModalProps) {
-  const [selectedNetwork, setSelectedNetwork] = useState<SupportedNetwork>("avalanche");
-  const [selectedToken, setSelectedToken] = useState<"USDT" | "USDC">(initialToken);
-  const [step, setStep] = useState<
-    "select_wallet" | "select_account" | "qr_scan" | "verify_txhash" | "processing" | "success" | "error"
-  >("select_wallet");
+  const { data: session } = useSession();
+  const user = session?.user as any;
 
-  const [selectedWalletType, setSelectedWalletType] = useState<SupportedWalletType>("metamask");
-  const [connecting, setConnecting] = useState(false);
-  const [connectedAccounts, setConnectedAccounts] = useState<WalletAccountDetails[]>([]);
-  const [selectedAccountAddress, setSelectedAccountAddress] = useState<string>("");
-  const [browserProvider, setBrowserProvider] = useState<ethers.BrowserProvider | null>(null);
+  const [selectedToken, setSelectedToken] = useState<"USDT" | "USDC">(token);
+  const [step, setStep] = useState<"pay" | "verifying" | "success" | "error">("pay");
+  const [loadingAccount, setLoadingAccount] = useState(true);
+  const [smartAccount, setSmartAccount] = useState<SmartAccountState | null>(null);
+  const [balances, setBalances] = useState<{ avax: string; usdc: string; usdt: string }>({
+    avax: "0.0000",
+    usdc: "0.00",
+    usdt: "0.00",
+  });
+  const [copied, setCopied] = useState(false);
 
-  // Auto-connect if Web3 wallet is already authorized in browser
-  useEffect(() => {
-    if (isOpen && typeof window !== "undefined" && (window as any).ethereum) {
-      fetchConnectedAccountsDetails(selectedNetwork, amount, "metamask", selectedToken)
-        .then((res) => {
-          if (res.accounts && res.accounts.length > 0) {
-            setConnectedAccounts(res.accounts);
-            setSelectedAccountAddress(res.selectedAddress || res.accounts[0].address);
-            setBrowserProvider(res.provider);
-            setStep("select_account");
-          }
-        })
-        .catch(() => {});
-    }
-  }, [isOpen]);
-
-
+  const [showManual, setShowManual] = useState(false);
   const [inputTxHash, setInputTxHash] = useState("");
-  const [verifying, setVerifying] = useState(false);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [verifyStage, setVerifyStage] = useState<1 | 2 | 3>(1);
 
+  const loadSmartAccount = async () => {
+    setLoadingAccount(true);
+    try {
+      const res = await fetch("/api/wallet/smart-account");
+      if (res.ok) {
+        const data: SmartAccountState = await res.json();
+        setSmartAccount(data);
+        if (data.smartAccountAddress) {
+          fetchSmartAccountBalances(data.smartAccountAddress)
+            .then(setBalances)
+            .catch(() => {});
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load Smart Account:", err);
+    } finally {
+      setLoadingAccount(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      setStep("pay");
+      setError(null);
+      setTxHash(null);
+      loadSmartAccount();
+    }
+  }, [isOpen]);
+
   const handleModalClose = () => {
-    // If closing before payment is completed, clean up unproved pending booking
     if (step !== "success" && bookingId && !bookingId.startsWith("BK_")) {
       fetch(`/api/bookings/${bookingId}`, { method: "DELETE" }).catch(() => {});
     }
@@ -151,159 +130,110 @@ export default function PaymentModal({
 
   if (!isOpen) return null;
 
-  const escrowAddress = getEscrowAddress(selectedNetwork);
-  const cfg = getNetworkConfig();
-  const chainIdNum = selectedNetwork === "avalanche" ? cfg.chainIdDecimal : 8453;
-  const eip681Uri = `ethereum:${escrowAddress}@${chainIdNum}/transfer?address=${escrowAddress}&uint256=${Math.round(amount * 1e6)}`;
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(eip681Uri)}`;
-
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success(`${label} copied!`);
+  const handleCopyAddress = () => {
+    if (!smartAccount?.smartAccountAddress) return;
+    navigator.clipboard.writeText(smartAccount.smartAccountAddress);
+    setCopied(true);
+    toast.success("Smart Account address copied!");
+    setTimeout(() => setCopied(false), 1800);
   };
 
-  const handleConnectWalletType = async (
-    walletType: SupportedWalletType, 
-    tokenOverride?: "USDT" | "USDC",
-    networkOverride?: SupportedNetwork
-  ) => {
-    const activeToken = tokenOverride || selectedToken;
-    const activeNetwork = networkOverride || selectedNetwork;
-    setSelectedWalletType(walletType);
-    setConnecting(true);
-    setError(null);
-    const toastId = toast.loading(`Connecting to ${walletType}...`);
-
-    try {
-      const res = await fetchConnectedAccountsDetails(activeNetwork, amount, walletType, activeToken);
-      toast.dismiss(toastId);
-
-      setConnectedAccounts(res.accounts);
-      setSelectedAccountAddress(res.selectedAddress || res.accounts[0]?.address || "");
-      setBrowserProvider(res.provider);
-      setStep("select_account");
-      toast.success(`Connected to ${walletType}!`);
-    } catch (err: any) {
-      toast.dismiss(toastId);
-      console.error(err);
-      
-      if (isMobileBrowser()) {
-        const redirected = openMobileWalletDeepLink(walletType);
-        if (redirected) {
-          toast.loading(`Opening ${walletType} Mobile App...`);
-          return;
-        }
-      }
-      toast.error(err.message || `Failed to connect to ${walletType}`);
-    } finally {
-      setConnecting(false);
-    }
-  };
-
-  const handleSwitchNetwork = async (newNetwork: SupportedNetwork) => {
-    setSelectedNetwork(newNetwork);
-    if (step === "select_account" && selectedWalletType) {
-      await handleConnectWalletType(selectedWalletType, selectedToken, newNetwork);
-    }
-  };
-
-  const handleSwitchToken = async (newToken: "USDT" | "USDC") => {
-    setSelectedToken(newToken);
-    if (step === "select_account" && selectedWalletType) {
-      await handleConnectWalletType(selectedWalletType, newToken, selectedNetwork);
-    }
-  };
-
-    const handleExecutePayment = async () => {
-    if (!browserProvider || !selectedAccountAddress) {
-      toast.error("Please select a Web3 account first");
-      return;
-    }
-
+  const handlePayWithPasskey = async () => {
     const numAmount = Number(amount) || 0;
-    const safeAmountStr = (Math.round(numAmount * 100) / 100).toFixed(2);
-
-    const currentAcc = connectedAccounts.find(a => a.address.toLowerCase() === selectedAccountAddress.toLowerCase());
-    if (currentAcc && currentAcc.usdcBalance < numAmount) {
-      toast.error(`Insufficient balance. Required: ${safeAmountStr} ${selectedToken}.`);
+    if (numAmount <= 0) {
+      toast.error("Invalid payment amount");
       return;
     }
 
-    setStep("processing");
+    setStep("verifying");
     setVerifyStage(1);
-    const toastId = toast.loading(`Confirming ${selectedToken} Escrow Payment in wallet...`);
+    setError(null);
+    const toastId = toast.loading("Preparing Passkey Smart Account...");
 
     try {
-      let finalTxHash = "";
-      const signer = await browserProvider.getSigner(selectedAccountAddress);
-      const tokenAddress = getTokenAddress(selectedToken, selectedNetwork);
-      const escrowAddress = getEscrowAddress(selectedNetwork);
-      const amountUnits = ethers.parseUnits(safeAmountStr, 6);
+      let activeAccount = smartAccount;
 
-      const resolvedGuide = guideAddress && ethers.isAddress(guideAddress) 
-        ? guideAddress 
-        : process.env.NEXT_PUBLIC_PLATFORM_TREASURY || "0x079D9c349741C27565ee04e31E4174F640F512aE";
+      // Auto-register Passkey if user hasn't created one yet
+      if (
+        !activeAccount?.hasPasskey ||
+        !activeAccount.passkeyCredentialId ||
+        !activeAccount.passkeyPublicKeyX ||
+        !activeAccount.passkeyPublicKeyY ||
+        !activeAccount.smartAccountAddress
+      ) {
+        toast.loading("Create your Passkey (Fingerprint / FaceID / PIN)...", { id: toastId });
+        const reg = await registerPasskeySmartAccount(
+          user?.id || user?.email || "guidebloc-user",
+          user?.email || "user@guidebloc.com",
+          user?.name || "GuideBloc User"
+        );
 
-      const erc20Abi = [
-        "function approve(address spender, uint256 amount) external returns (bool)",
-        "function allowance(address owner, address spender) external view returns (uint256)",
-        "function transfer(address to, uint256 amount) external returns (bool)",
-      ];
+        const saveRes = await fetch("/api/wallet/smart-account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "register_passkey",
+            credentialId: reg.credentialId,
+            publicKeyX: reg.publicKeyX,
+            publicKeyY: reg.publicKeyY,
+            smartAccountAddress: reg.smartAccountAddress,
+          }),
+        });
 
-      const escrowAbi = [
-        "function deposit(bytes32 bookingId, address guide, address token, uint256 amount) external returns (bytes32)",
-        "function release(bytes32 bookingId) external",
-      ];
+        if (!saveRes.ok) {
+          const errData = await saveRes.json();
+          throw new Error(errData.message || "Failed to save Passkey Smart Account.");
+        }
 
-      const tokenContract = new ethers.Contract(tokenAddress, erc20Abi, signer);
-      const escrowContract = new ethers.Contract(escrowAddress, escrowAbi, signer);
-
-      // Check current allowance - if already approved, skip approval popup completely!
-      const currentAllowance = await tokenContract.allowance(selectedAccountAddress, escrowAddress).catch(() => BigInt(0));
-      if (currentAllowance < amountUnits) {
-        setVerifyStage(1);
-        toast.loading(`Step 1/2: Approving ${selectedToken} for Escrow...`, { id: toastId });
-        const approveTx = await tokenContract.approve(escrowAddress, ethers.MaxUint256);
-        await approveTx.wait();
+        activeAccount = {
+          smartAccountAddress: reg.smartAccountAddress,
+          walletAddress: reg.smartAccountAddress,
+          hasPasskey: true,
+          passkeyCredentialId: reg.credentialId,
+          passkeyPublicKeyX: reg.publicKeyX,
+          passkeyPublicKeyY: reg.publicKeyY,
+          recoveryGuardianAddress: activeAccount?.recoveryGuardianAddress || null,
+          recoveryEmail: activeAccount?.recoveryEmail || null,
+          isSmartAccountDeployed: false,
+        };
+        setSmartAccount(activeAccount);
       }
 
       setVerifyStage(2);
-      toast.loading(`Step 2/2: Confirming ${selectedToken} Escrow deposit in wallet...`, { id: toastId });
+      toast.loading(`Confirm ${selectedToken} payment with your Passkey...`, { id: toastId });
 
-      const bookingIdBytes32 = bookingId 
-        ? ethers.encodeBytes32String(bookingId.slice(0, 31)) 
-        : ethers.encodeBytes32String(`BK_${Date.now()}`.slice(0, 31));
+      const result = await executePasskeyEscrowPayment({
+        bookingId: bookingId || `BK_${Date.now()}`,
+        amountUSD: numAmount,
+        token: selectedToken,
+        guideAddress: guideAddress || "",
+        smartAccountAddress: activeAccount.smartAccountAddress!,
+        passkeyCredentialId: activeAccount.passkeyCredentialId!,
+        passkeyPublicKeyX: activeAccount.passkeyPublicKeyX!,
+        passkeyPublicKeyY: activeAccount.passkeyPublicKeyY!,
+        isSmartAccountDeployed: Boolean(activeAccount.isSmartAccountDeployed),
+      });
 
-      try {
-        const tx = await escrowContract.deposit(
-          bookingIdBytes32,
-          resolvedGuide,
-          tokenAddress,
-          amountUnits
-        );
-        const receipt = await tx.wait();
-        if (!receipt || !receipt.hash) {
-          throw new Error("Deposit transaction succeeded but hash is missing.");
-        }
-        finalTxHash = receipt.hash;
-      } catch (escrowErr: any) {
-        console.error("Escrow deposit failed:", escrowErr);
-        throw new Error(escrowErr.reason || escrowErr.message || "Failed to execute escrow deposit on-chain.");
+      if (result.deployedNow) {
+        fetch("/api/wallet/smart-account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "mark_deployed" }),
+        }).catch(() => {});
       }
 
       setVerifyStage(3);
-      setTxHash(finalTxHash);
+      setTxHash(result.txHash);
       toast.dismiss(toastId);
       setStep("success");
-      onConfirm?.(finalTxHash, selectedNetwork);
+      onConfirm?.(result.txHash, "avalanche");
       toast.success(`${selectedToken} payment secured in Escrow!`);
     } catch (payErr: any) {
       toast.dismiss(toastId);
-      console.error("Web3 payment error:", payErr);
-      setError(payErr.message || "Payment transaction was not completed.");
+      console.error("Passkey Smart Account payment error:", payErr);
+      setError(payErr?.message || "Passkey payment was not completed.");
       setStep("error");
 
-      // Clean up unproved pending booking if MetaMask was rejected or failed
       if (bookingId && !bookingId.startsWith("BK_")) {
         fetch(`/api/bookings/${bookingId}`, { method: "DELETE" }).catch(() => {});
       }
@@ -317,14 +247,13 @@ export default function PaymentModal({
       return;
     }
 
-    setVerifying(true);
-    setError(null);
+    setStep("verifying");
     setVerifyStage(1);
-    const toastId = toast.loading(`Verifying transaction...`);
+    setError(null);
+    const toastId = toast.loading("Verifying transaction...");
 
     try {
-      setTimeout(() => setVerifyStage(2), 1200);
-
+      setTimeout(() => setVerifyStage(2), 1000);
       const res = await fetch("/api/payments/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -332,10 +261,9 @@ export default function PaymentModal({
           bookingId,
           txHash: inputTxHash.trim(),
           token: selectedToken,
-          network: selectedNetwork
-        })
+          network: "avalanche",
+        }),
       });
-
       const data = await res.json();
       toast.dismiss(toastId);
 
@@ -343,96 +271,85 @@ export default function PaymentModal({
         setVerifyStage(3);
         setTxHash(inputTxHash.trim());
         setStep("success");
-        onConfirm?.(inputTxHash.trim(), selectedNetwork);
+        onConfirm?.(inputTxHash.trim(), "avalanche");
         toast.success("Payment verified on-chain!");
       } else {
         setError(data.message || "On-chain verification failed.");
         setStep("error");
       }
-    } catch (err: any) {
+    } catch {
       toast.dismiss(toastId);
-      console.error(err);
-      setError("Network error while connecting to RPC. Please try again.");
+      setError("Network error while verifying transaction.");
       setStep("error");
-    } finally {
-      setVerifying(false);
     }
   };
 
-  const selectedAccObj = connectedAccounts.find(a => a.address.toLowerCase() === selectedAccountAddress.toLowerCase());
+  const selectedBalance = selectedToken === "USDT" ? balances.usdt : balances.usdc;
 
   return (
-    <div className="fixed inset-0 bg-dark-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in duration-200">
-      <div className="bg-white text-dark-900 rounded-3xl shadow-2xl w-full max-w-sm sm:max-w-md md:max-w-xl lg:max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-dark-100 transition-all duration-300">
-        
-        {/* Clean Modern Web2 Light Header */}
-        <div className="bg-white border-b border-dark-100 p-5 sm:p-6 flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {step !== "select_wallet" && step !== "success" && step !== "processing" && (
-                <button 
-                  onClick={() => {
-                    setError(null);
-                    setStep("select_wallet");
-                  }}
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-dark-50 border border-dark-200 flex items-center justify-center text-dark-700 hover:bg-dark-100 transition-all cursor-pointer"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </button>
-              )}
-
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider mb-1">
-                  <ShieldCheck className="w-3.5 h-3.5" /> 100% Escrow Protected
-                </div>
-                <h3 className="text-base sm:text-lg font-bold text-dark-900 leading-snug">
-                  Complete Tour Booking
-                </h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-950/75 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto">
+      <div className="bg-white rounded-[28px] max-w-lg w-full shadow-2xl border border-dark-200/80 overflow-hidden animate-in zoom-in-95 duration-200 my-auto">
+        {/* Header */}
+        <div className="p-5 sm:p-6 border-b border-dark-100 bg-white">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider mb-1">
+                <ShieldCheck className="w-3.5 h-3.5" /> 100% Escrow Protected
               </div>
+              <h3 className="text-base sm:text-lg font-bold text-dark-900 leading-snug">
+                Pay with Passkey Smart Account
+              </h3>
             </div>
 
-            <button 
-              onClick={handleModalClose} 
+            <button
+              onClick={handleModalClose}
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-dark-50 border border-dark-200 flex items-center justify-center text-dark-500 hover:text-dark-900 hover:bg-dark-100 transition-all cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Clean Order Summary & Network/Token Switcher */}
+          {/* Order Summary & Token Switcher */}
           <div className="mt-4 p-4 bg-dark-50 rounded-2xl border border-dark-100 space-y-3">
-            
-            {/* Row 1: Network Display */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-dark-500 uppercase tracking-wider">Payment Network:</span>
+              <span className="text-[11px] font-bold text-dark-500 uppercase tracking-wider">
+                Network:
+              </span>
               <div className="bg-white px-3 py-1.5 rounded-xl flex items-center gap-2 border border-dark-200 shadow-sm text-xs font-bold text-dark-900">
                 {AvaxLogo} {getNetworkConfig().badgeLabel}
               </div>
             </div>
 
-            {/* Row 2: Token Switcher & Amount */}
             <div className="pt-3 border-t border-dark-200/60 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold text-dark-400 uppercase tracking-wider">Tour Experience</p>
-                <p className="font-bold text-dark-900 text-sm truncate max-w-[150px] sm:max-w-[240px] mt-0.5">{gigTitle}</p>
+                <p className="text-[11px] font-semibold text-dark-400 uppercase tracking-wider">
+                  Tour Experience
+                </p>
+                <p className="font-bold text-dark-900 text-sm truncate max-w-[150px] sm:max-w-[230px] mt-0.5">
+                  {gigTitle}
+                </p>
               </div>
-              
+
               <div className="flex items-center gap-3">
                 <div className="bg-white p-1 rounded-xl flex items-center gap-1 border border-dark-200 shadow-sm">
                   <button
                     type="button"
-                    onClick={() => handleSwitchToken("USDC")}
+                    onClick={() => setSelectedToken("USDC")}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      selectedToken === "USDC" ? "bg-primary/10 text-primary border border-primary/30" : "text-dark-600 hover:text-dark-900"
+                      selectedToken === "USDC"
+                        ? "bg-primary/10 text-primary border border-primary/30"
+                        : "text-dark-600 hover:text-dark-900"
                     }`}
                   >
                     {USDCLogo} USDC
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleSwitchToken("USDT")}
+                    onClick={() => setSelectedToken("USDT")}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      selectedToken === "USDT" ? "bg-primary/10 text-primary border border-primary/30" : "text-dark-600 hover:text-dark-900"
+                      selectedToken === "USDT"
+                        ? "bg-primary/10 text-primary border border-primary/30"
+                        : "text-dark-600 hover:text-dark-900"
                     }`}
                   >
                     {USDTLogo} USDT
@@ -446,262 +363,154 @@ export default function PaymentModal({
                 </div>
               </div>
             </div>
-
           </div>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-5 sm:p-6 space-y-4 bg-white overflow-y-auto flex-1">
-
-          {/* STEP 1: SELECT WEB3 WALLET */}
-          {step === "select_wallet" && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-dark-700">Choose Payment Method:</span>
-                <span className="text-[10px] text-primary font-bold bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
-                  {selectedNetwork.toUpperCase()} • {selectedToken}
-                </span>
-              </div>
-
-              {/* Wallet Options Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {WALLET_OPTIONS.map((w) => (
-                  <button
-                    key={w.id}
-                    disabled={connecting}
-                    onClick={() => handleConnectWalletType(w.id)}
-                    className="w-full flex items-center gap-3 p-3.5 border border-dark-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all text-left group cursor-pointer bg-white shadow-sm"
-                  >
-                    {WalletLogos[w.id]}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-dark-900 text-sm">{w.name}</span>
-                        {w.badge && (
-                          <span className="text-[9px] bg-primary/10 text-primary font-bold px-1.5 py-0.5 rounded-full border border-primary/20">{w.badge}</span>
-                        )}
-                      </div>
-                      <span className="text-xs text-dark-400 block mt-0.5 truncate">{w.desc}</span>
+        {/* Body */}
+        <div className="p-5 sm:p-6">
+          {step === "pay" && (
+            <div className="space-y-4">
+              {loadingAccount ? (
+                <div className="py-8 flex flex-col items-center justify-center gap-2 text-dark-500">
+                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                  <p className="text-xs font-medium">Loading your Smart Account...</p>
+                </div>
+              ) : (
+                <>
+                  {/* Smart Account Info Card */}
+                  <div className="p-4 rounded-2xl border border-dark-200 bg-dark-50/50 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-dark-800 flex items-center gap-1.5">
+                        <Fingerprint className="w-4 h-4 text-primary" />
+                        Your Safe Smart Account
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          smartAccount?.hasPasskey
+                            ? "bg-emerald-500/10 text-emerald-700"
+                            : "bg-amber-500/10 text-amber-700"
+                        }`}
+                      >
+                        {smartAccount?.hasPasskey ? "Passkey Ready" : "Passkey Setup Needed"}
+                      </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-dark-300 group-hover:text-primary transition-colors flex-shrink-0" />
-                  </button>
-                ))}
-              </div>
 
-              {/* Auxiliary Quick Actions */}
-              <div className="pt-2 flex items-center gap-2">
-                <button
-                  onClick={() => setStep("qr_scan")}
-                  className="flex-1 p-3 border border-dark-200 rounded-xl hover:border-primary text-xs font-bold text-dark-700 flex items-center justify-center gap-2 bg-dark-50 hover:bg-dark-100 transition-colors"
-                >
-                  <QrCode className="w-4 h-4 text-primary" /> {selectedNetwork.toUpperCase()} QR Pay
-                </button>
-                <button
-                  onClick={() => setStep("verify_txhash")}
-                  className="flex-1 p-3 border border-dark-200 rounded-xl hover:border-primary text-xs font-bold text-dark-700 flex items-center justify-center gap-2 bg-dark-50 hover:bg-dark-100 transition-colors"
-                >
-                  Paste TxHash
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: ACCOUNT CHOOSER & BALANCE PREVIEW */}
-          {step === "select_account" && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-dark-700">Select Wallet Account:</span>
-                <button
-                  onClick={() => handleConnectWalletType(selectedWalletType)}
-                  className="text-xs text-primary hover:underline font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  <RefreshCw className="w-3 h-3" /> Switch in Wallet
-                </button>
-              </div>
-
-              {/* Account Cards List */}
-              <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
-                {connectedAccounts.map((acc, index) => {
-                  const isSelected = acc.address.toLowerCase() === selectedAccountAddress.toLowerCase();
-                  return (
-                    <div
-                      key={acc.address}
-                      onClick={() => setSelectedAccountAddress(acc.address)}
-                      className={`p-4 border rounded-2xl transition-all cursor-pointer ${
-                        isSelected 
-                          ? "border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm" 
-                          : "border-dark-200 bg-white hover:bg-dark-50"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? "border-primary bg-primary text-white" : "border-dark-300"}`}>
-                            {isSelected && <Check className="w-3 h-3" />}
-                          </div>
-                          <div>
-                            <span className="font-bold text-dark-900 text-xs block">
-                              Account {index + 1}
-                            </span>
-                            <span className="font-mono text-xs text-dark-500 block mt-0.5">
-                              {acc.address.slice(0, 8)}...{acc.address.slice(-6)}
-                            </span>
-                          </div>
-                        </div>
-
+                    {smartAccount?.smartAccountAddress && (
+                      <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-dark-200">
+                        <span className="font-mono text-xs text-dark-700 truncate">
+                          {smartAccount.smartAccountAddress}
+                        </span>
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            copyToClipboard(acc.address, `Account ${index + 1} Address`);
-                          }}
-                          className="text-dark-400 hover:text-primary p-1"
+                          onClick={handleCopyAddress}
+                          className="ml-2 p-1 text-dark-400 hover:text-primary cursor-pointer"
+                          title="Copy Smart Account Address"
                         >
-                          <Copy className="w-3.5 h-3.5" />
+                          {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
+                    )}
 
-                      {/* Balance Details Pill Bar */}
-                      <div className="mt-3 pt-2.5 border-t border-dark-100 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-1.5">
-                            {selectedToken === "USDC" ? USDCLogo : USDTLogo}
-                            <div>
-                              <span className="text-[10px] text-dark-400 uppercase font-bold block">{selectedToken} ({selectedNetwork.toUpperCase()})</span>
-                              <span className="font-black text-dark-900 font-mono text-sm">{acc.formattedUsdc}</span>
-                            </div>
-                          </div>
-                          <div className="pl-3 border-l border-dark-200">
-                            <span className="text-[10px] text-dark-400 uppercase font-bold block">Gas ({selectedNetwork === "avalanche" ? "AVAX" : "ETH"})</span>
-                            <span className="font-semibold text-dark-700 font-mono text-xs">{acc.ethBalance}</span>
-                          </div>
-                        </div>
-
-                        {acc.hasEnoughBalance ? (
-                          <span className="text-[10px] font-bold bg-green-500/10 text-green-700 px-2 py-0.5 rounded-full flex items-center gap-1 border border-green-500/20">
-                            <CheckCircle2 className="w-3 h-3" /> Sufficient
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-bold bg-amber-500/10 text-amber-700 px-2 py-0.5 rounded-full flex items-center gap-1 border border-amber-500/20">
-                            <AlertCircle className="w-3 h-3" /> Low Balance
-                          </span>
-                        )}
-                      </div>
+                    <div className="flex items-center justify-between text-xs pt-1">
+                      <span className="text-dark-500">
+                        {selectedToken} Balance:{" "}
+                        <strong className="text-dark-900 font-mono">
+                          {selectedBalance} {selectedToken}
+                        </strong>
+                      </span>
+                      <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                        <Sparkles className="w-3 h-3" /> Gasless (No AVAX needed)
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
-
-              {/* Insufficient Balance Alert */}
-              {selectedAccObj && !selectedAccObj.hasEnoughBalance && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 font-medium flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-                  <span>Selected account has <strong>{selectedAccObj.formattedUsdc} {selectedToken}</strong>. Booking total is <strong>{amount.toFixed(2)} {selectedToken}</strong>. Please top up or select another account.</span>
-                </div>
-              )}
-
-              {/* Sponsored Gas Badge */}
-              <div className="p-3 bg-emerald-50/80 border border-emerald-500/20 rounded-2xl flex items-center justify-between text-xs text-emerald-900">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                  <div>
-                    <span className="font-extrabold block text-emerald-950">Sponsored Gas: 100% Free</span>
-                    <span className="text-[11px] text-emerald-700">Verifying Paymaster Active • 0 AVAX Needed</span>
                   </div>
-                </div>
-                <span className="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">
-                  Sponsored
-                </span>
-              </div>
 
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 justify-center">
-                <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                <span>Web3 EIP-712 Agreement Terms + Zero-Gas Escrow Deposit</span>
-              </div>
+                  {/* Primary 1-Click Passkey Pay Button */}
+                  <button
+                    type="button"
+                    onClick={handlePayWithPasskey}
+                    className="w-full py-3.5 px-4 rounded-2xl bg-primary hover:bg-primary-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-primary/25 transition-all cursor-pointer"
+                  >
+                    {smartAccount?.hasPasskey ? (
+                      <>
+                        <Fingerprint className="w-5 h-5" />
+                        Pay ${amount.toFixed(2)} {selectedToken} with Passkey
+                      </>
+                    ) : (
+                      <>
+                        <KeyRound className="w-5 h-5" />
+                        Setup Passkey & Pay ${amount.toFixed(2)} {selectedToken}
+                      </>
+                    )}
+                  </button>
 
-              <button
-                disabled={!selectedAccObj || !selectedAccObj.hasEnoughBalance}
-                onClick={handleExecutePayment}
-                className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-xl shadow-emerald-600/20 disabled:opacity-50 cursor-pointer transition-all"
-              >
-                <ShieldCheck className="w-4 h-4" /> Sign Terms & Pay ${amount.toFixed(2)} {selectedToken} (Zero Gas Fee) ➔
-              </button>
+                  <p className="text-[11px] text-center text-dark-400">
+                    No MetaMask or browser extension required. Sign once with Fingerprint, FaceID, or device PIN.
+                  </p>
+
+                  {/* Optional Manual TxHash Verification Toggle */}
+                  <div className="pt-2 border-t border-dark-100 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowManual((v) => !v)}
+                      className="text-xs font-semibold text-dark-500 hover:text-primary cursor-pointer"
+                    >
+                      {showManual ? "Hide Manual TxHash Verification" : "Already sent from an exchange? Verify TxHash"}
+                    </button>
+
+                    {showManual && (
+                      <form onSubmit={handleVerifyManualTxHash} className="mt-3 flex gap-2">
+                        <input
+                          type="text"
+                          value={inputTxHash}
+                          onChange={(e) => setInputTxHash(e.target.value)}
+                          placeholder="Paste 0x... Transaction Hash"
+                          className="flex-1 px-3 py-2 rounded-xl border border-dark-200 text-xs font-mono outline-none focus:border-primary"
+                        />
+                        <button
+                          type="submit"
+                          className="px-4 py-2 rounded-xl bg-dark-900 text-white text-xs font-bold hover:bg-dark-800 cursor-pointer"
+                        >
+                          Verify
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
 
-          {/* SCAN QR CODE STEP */}
-          {step === "qr_scan" && (
-            <div className="space-y-4 animate-in fade-in duration-200 text-center">
-              <div className="p-4 bg-dark-50 rounded-2xl border border-dark-100 flex flex-col items-center">
-                <div className="bg-white p-3 rounded-2xl shadow-sm border border-dark-200 mb-2">
-                  <img src={qrCodeUrl} alt="Escrow QR Code" className="w-44 h-44 object-contain rounded-lg" />
-                </div>
-                <p className="text-xs text-dark-500 font-medium">
-                  Scan via Mobile Wallet (MetaMask, Core, Coinbase, Trust, Rainbow)
+          {step === "verifying" && (
+            <div className="py-10 flex flex-col items-center justify-center text-center space-y-4">
+              <DotsLoader />
+              <div>
+                <h4 className="font-bold text-dark-900 text-base">
+                  {verifyStage === 1
+                    ? "Preparing Smart Account..."
+                    : verifyStage === 2
+                    ? "Confirming via Candide Bundler..."
+                    : "Finalizing Escrow..."}
+                </h4>
+                <p className="text-xs text-dark-500 mt-1">
+                  Please approve the Passkey prompt on your device.
                 </p>
               </div>
-
-              <div className="p-3 bg-dark-50 rounded-xl border border-dark-100 text-left flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-dark-400 uppercase font-bold block">{selectedNetwork.toUpperCase()} Escrow Address</span>
-                  <span className="text-xs font-mono font-semibold text-dark-900 truncate block">{escrowAddress}</span>
-                </div>
-                <button onClick={() => copyToClipboard(escrowAddress, "Escrow Address")} className="text-primary hover:underline text-xs font-bold p-1">
-                  Copy
-                </button>
-              </div>
-
-              <button onClick={() => setStep("verify_txhash")} className="w-full py-2.5 text-xs font-bold rounded-xl border border-dark-200 text-dark-700 hover:bg-dark-50">
-                Done Payment? Enter TxHash Manually ➔
-              </button>
             </div>
           )}
 
-          {/* VERIFY MANUAL TXHASH STEP */}
-          {step === "verify_txhash" && (
-            <form onSubmit={handleVerifyManualTxHash} className="space-y-4 animate-in fade-in duration-200">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-dark-900 block">Enter {selectedNetwork.toUpperCase()} Transaction Hash (TxHash):</label>
-                <p className="text-[11px] text-dark-500">Paste the 66-character <code>0x...</code> hash from your Web3 wallet transaction receipt.</p>
-              </div>
-
-              <input
-                type="text"
-                value={inputTxHash}
-                onChange={(e) => setInputTxHash(e.target.value)}
-                placeholder="e.g. 0x123abc456def789..."
-                className="w-full p-3.5 border border-dark-200 bg-white rounded-xl focus:border-primary outline-none text-xs font-mono text-dark-900 shadow-sm"
-              />
-
-              <button
-                type="submit"
-                disabled={verifying || !inputTxHash.trim()}
-                className="w-full py-3 bg-primary hover:bg-primary-600 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-primary/20 disabled:opacity-50"
-              >
-                {verifying ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />} Verify On-Chain Payment ➔
-              </button>
-            </form>
-          )}
-
-          {/* PROCESSING STEP */}
-          {step === "processing" && (
-            <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-              <DotsLoader size="lg" />
-              <div>
-                <h4 className="font-bold text-dark-900 text-base">Processing Escrow Payment</h4>
-                <p className="text-xs text-dark-500 mt-1">Confirming block on {selectedNetwork.toUpperCase()} blockchain ({selectedToken})...</p>
-              </div>
-            </div>
-          )}
-
-          {/* SUCCESS STEP */}
           {step === "success" && (
-            <div className="py-8 flex flex-col items-center justify-center text-center space-y-4 animate-in zoom-in-95 duration-300">
-              <div className="w-16 h-16 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-10 h-10" />
+            <div className="py-8 flex flex-col items-center justify-center text-center space-y-4 animate-in fade-in duration-200">
+              <div className="w-14 h-14 bg-emerald-500/10 text-emerald-600 rounded-full flex items-center justify-center">
+                <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
                 <h4 className="font-bold text-dark-900 text-xl">Payment Successfully Verified!</h4>
-                <p className="text-xs text-dark-500 mt-1">Your {selectedToken} funds are safely locked in {selectedNetwork.toUpperCase()} Escrow Smart Contract.</p>
-                <p className="text-xs text-primary font-semibold mt-1">Official PDF receipt has been sent to your email.</p>
+                <p className="text-xs text-dark-500 mt-1">
+                  Your {selectedToken} funds are safely locked in Avalanche Escrow Smart Contract.
+                </p>
+                <p className="text-xs text-primary font-semibold mt-1">
+                  Official PDF receipt has been sent to your email.
+                </p>
               </div>
               {txHash && (
                 <a
@@ -713,24 +522,30 @@ export default function PaymentModal({
                   View on SnowTrace Explorer <ExternalLink className="w-3 h-3" />
                 </a>
               )}
-              <button onClick={onClose} className="w-full py-3 bg-dark-900 hover:bg-dark-800 text-white text-xs font-bold rounded-xl cursor-pointer shadow-md">
-                Done & View Booking Details ➔
+              <button
+                onClick={onClose}
+                className="w-full py-3 bg-dark-900 hover:bg-dark-800 text-white text-xs font-bold rounded-xl cursor-pointer shadow-md"
+              >
+                Done & View Booking Details &rarr;
               </button>
             </div>
           )}
 
-          {/* ERROR STEP */}
           {step === "error" && (
             <div className="py-8 flex flex-col items-center justify-center text-center space-y-4 animate-in fade-in duration-200">
               <div className="w-14 h-14 bg-red-500/10 text-red-600 rounded-full flex items-center justify-center">
                 <AlertCircle className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="font-bold text-dark-900 text-base">Payment Verification Failed</h4>
+                <h4 className="font-bold text-dark-900 text-base">Payment Failed</h4>
                 <p className="text-xs text-red-600 mt-1 max-w-xs mx-auto font-medium">{error}</p>
               </div>
-              <button onClick={() => setStep("select_wallet")} className="w-full py-3 border border-dark-200 text-dark-900 hover:bg-dark-50 text-xs font-bold rounded-xl cursor-pointer">
-                Try Again ➔
+              <button
+                type="button"
+                onClick={() => setStep("pay")}
+                className="px-6 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-600 cursor-pointer"
+              >
+                Try Again
               </button>
             </div>
           )}
