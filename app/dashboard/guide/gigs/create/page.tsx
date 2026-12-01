@@ -15,6 +15,12 @@ import { CONFIG } from "@/lib/config";
 import PaymentModal from "@/components/payment/PaymentModal";
 import { COUNTRIES as countries } from "@/lib/countries";
 import InteractivePinMap from "@/components/map/InteractivePinMap";
+import {
+  PRESET_CATEGORIES,
+  MAX_CATEGORY_LENGTH,
+  dedupeCategories,
+  resolveCanonicalCategory,
+} from "@/lib/category";
 
 interface TourPackageItem {
   id: string;
@@ -32,19 +38,6 @@ interface TourPromoItem {
   daysOfWeek: string[];
   isActive: boolean;
 }
-
-const categories = [
-  "Adventure",
-  "Cultural",
-  "Food",
-  "Nature",
-  "City",
-  "Water",
-  "Historical",
-  "Nightlife",
-  "Photography",
-  "Wellness",
-];
 
 const PRESET_LANGUAGES = [
   "English",
@@ -113,6 +106,47 @@ function CreateGigContent() {
   const [availableTimes, setAvailableTimes] = useState<string[]>(["08:00 AM", "01:00 PM", "06:00 PM"]);
   const [customTimeInput, setCustomTimeInput] = useState("");
   const [loadingEdit, setLoadingEdit] = useState(false);
+
+  const [availableCategories, setAvailableCategories] = useState<string[]>(PRESET_CATEGORIES);
+  const [showCustomCategory, setShowCustomCategory] = useState(false);
+  const [customCategoryInput, setCustomCategoryInput] = useState("");
+
+  useEffect(() => {
+    fetch("/api/gigs?limit=1")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.availableCategories) && data.availableCategories.length > 0) {
+          setAvailableCategories((prev) => dedupeCategories([...prev, ...data.availableCategories]));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleAddCustomCategory = () => {
+    const { category, matchedExisting, wasMerged } = resolveCanonicalCategory(
+      customCategoryInput,
+      availableCategories
+    );
+    if (!category || category.length < 2) {
+      toast.error("Category must be at least 2 characters.");
+      return;
+    }
+
+    if (matchedExisting) {
+      setFormData((prev) => ({ ...prev, category }));
+      toast.success(
+        wasMerged
+          ? `Merged with existing category "${category}" (duplicates prevented)`
+          : `Category "${category}" already exists — selected!`
+      );
+    } else {
+      setAvailableCategories((prev) => dedupeCategories([...prev, category]));
+      setFormData((prev) => ({ ...prev, category }));
+      toast.success(`Custom category "${category}" added!`);
+    }
+    setCustomCategoryInput("");
+    setShowCustomCategory(false);
+  };
 
   // Load existing gig data when editing (?edit=<id>)
   useEffect(() => {
@@ -861,18 +895,53 @@ function CreateGigContent() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-dark-800 mb-1.5 flex items-center gap-1.5">
-                      <Globe className="w-4 h-4 text-primary" /> Category *
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-sm font-bold text-dark-800 flex items-center gap-1.5">
+                        <Globe className="w-4 h-4 text-primary" /> Category *
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowCustomCategory((v) => !v)}
+                        className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        {showCustomCategory ? "Cancel" : "Add Custom"}
+                      </button>
+                    </div>
                     <select
                       className="w-full p-3.5 bg-dark-50/50 border border-dark-200 rounded-2xl focus:border-primary outline-none text-dark-950 font-medium cursor-pointer"
                       value={formData.category}
                       onChange={e => setFormData({...formData, category: e.target.value})}
                     >
-                      {categories.map((cat) => (
+                      {availableCategories.map((cat) => (
                         <option key={cat} value={cat}>{cat}</option>
                       ))}
                     </select>
+                    {showCustomCategory && (
+                      <div className="mt-2 flex gap-2">
+                        <input
+                          type="text"
+                          maxLength={MAX_CATEGORY_LENGTH}
+                          value={customCategoryInput}
+                          onChange={(e) => setCustomCategoryInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleAddCustomCategory();
+                            }
+                          }}
+                          placeholder="e.g. Jungle, Surfing, Street Food..."
+                          className="flex-1 px-3 py-2 bg-white border border-dark-200 rounded-xl text-xs font-medium text-dark-950 focus:border-primary outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddCustomCategory}
+                          className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-600 transition-colors cursor-pointer"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div>

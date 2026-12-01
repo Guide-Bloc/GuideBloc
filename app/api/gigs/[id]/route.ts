@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { PRESET_CATEGORIES, dedupeCategories, resolveCanonicalCategory } from "@/lib/category";
 
 export async function GET(
   req: Request,
@@ -98,7 +99,20 @@ export async function PATCH(
 
     if (data.title !== undefined) updateData.title = data.title;
     if (data.description !== undefined) updateData.description = data.description;
-    if (data.category !== undefined) updateData.category = data.category;
+    if (data.category !== undefined) {
+      const existingRows = await prisma.gig.findMany({
+        select: { category: true },
+        distinct: ["category"],
+      });
+      const known = dedupeCategories([
+        ...PRESET_CATEGORIES,
+        ...existingRows.map((r) => r.category).filter(Boolean),
+      ]);
+      const { category: canonicalCategory } = resolveCanonicalCategory(String(data.category), known);
+      if (canonicalCategory && canonicalCategory.length >= 2) {
+        updateData.category = canonicalCategory;
+      }
+    }
     if (data.country !== undefined) updateData.country = data.country;
     if (data.location !== undefined) updateData.location = data.location;
     if (data.meetingPoint !== undefined) updateData.meetingPoint = data.meetingPoint || null;

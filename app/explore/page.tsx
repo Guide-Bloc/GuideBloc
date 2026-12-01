@@ -8,20 +8,9 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GigCard from "@/components/gigs/GigCard";
 import { TourismSectionDecorations } from "@/components/ui/TourismOrnaments";
+import { PRESET_CATEGORIES, dedupeCategories } from "@/lib/category";
 
-const categories = [
-  "All",
-  "Adventure",
-  "Cultural",
-  "Food",
-  "Nature",
-  "City",
-  "Water",
-  "Historical",
-  "Nightlife",
-  "Photography",
-  "Wellness",
-];
+const defaultCategories = ["All", ...PRESET_CATEGORIES];
 
 function ExploreContent() {
   const searchParams = useSearchParams();
@@ -29,6 +18,7 @@ function ExploreContent() {
 
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "All");
+  const [categories, setCategories] = useState<string[]>(defaultCategories);
   const [country, setCountry] = useState(searchParams.get("country") || "All");
   const [availableCountries, setAvailableCountries] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState("newest");
@@ -74,6 +64,9 @@ function ExploreContent() {
       setTotalPages(data.totalPages || 1);
       if (data.availableCountries) {
         setAvailableCountries(data.availableCountries || []);
+      }
+      if (Array.isArray(data.availableCategories) && data.availableCategories.length > 0) {
+        setCategories(["All", ...dedupeCategories([...PRESET_CATEGORIES, ...data.availableCategories])]);
       }
     } catch {
       setGigs([]);

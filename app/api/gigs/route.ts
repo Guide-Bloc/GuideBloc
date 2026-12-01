@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { recalculateGigRankingScore } from "@/lib/ranking";
+import { PRESET_CATEGORIES, dedupeCategories, resolveCanonicalCategory } from "@/lib/category";
 
 let cachedCountries: { data: string[]; timestamp: number } | null = null;
 const COUNTRIES_CACHE_TTL = 60_000;
@@ -88,6 +89,19 @@ export async function GET(req: Request) {
           return countries;
         });
 
+    const categoriesPromise = prisma.gig
+      .findMany({
+        where: { isActive: true },
+        select: { category: true },
+        distinct: ["category"],
+      })
+      .then((rows) =>
+        dedupeCategories([
+          ...PRESET_CATEGORIES,
+          ...rows.map((r) => r.category).filter(Boolean),
+        ])
+      );
+
     const gigsPromise = prisma.gig.findMany({
       where,
       take: 60,
@@ -96,7 +110,11 @@ export async function GET(req: Request) {
       },
     });
 
-    const [availableCountries, allGigs] = await Promise.all([countriesPromise, gigsPromise]);
+    const [availableCountries, availableCategories, allGigs] = await Promise.all([
+      countriesPromise,
+      categoriesPromise,
+      gigsPromise,
+    ]);
 
     // Return actual database gigs (empty if no gigs have been created yet)
     const effectiveGigs = allGigs || [];
@@ -133,6 +151,7 @@ export async function GET(req: Request) {
       page,
       totalPages: Math.ceil(total / limit) || 1,
       availableCountries: mergedCountries,
+      availableCategories,
     });
   } catch (error) {
     console.error("Gigs GET error:", error);
@@ -194,11 +213,31 @@ export async function POST(req: Request) {
     const parsedLat = data.lat !== undefined && data.lat !== null && data.lat !== "" ? parseFloat(String(data.lat)) : null;
     const parsedLng = data.lng !== undefined && data.lng !== null && data.lng !== "" ? parseFloat(String(data.lng)) : null;
 
+    // Normalize & deduplicate category against existing DB + preset categories
+    const existingCategoryRows = await prisma.gig.findMany({
+      select: { category: true },
+      distinct: ["category"],
+    });
+    const knownCategories = dedupeCategories([
+      ...PRESET_CATEGORIES,
+      ...existingCategoryRows.map((r) => r.category).filter(Boolean),
+    ]);
+    const { category: canonicalCategory } = resolveCanonicalCategory(
+      String(data.category || ""),
+      knownCategories
+    );
+    if (!canonicalCategory || canonicalCategory.length < 2) {
+      return NextResponse.json(
+        { message: "Please provide a valid category (at least 2 characters)." },
+        { status: 400 }
+      );
+    }
+
     const gig = await prisma.gig.create({
       data: {
         title: data.title,
         description: data.description,
-        category: data.category,
+        category: canonicalCategory,
         country: data.country,
         location: data.location,
         meetingPoint: data.meetingPoint || null,
