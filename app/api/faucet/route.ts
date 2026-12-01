@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ethers } from "ethers";
+import { getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 // In-memory rate limiter: Record timestamp of last request per IP or recipient
 const rateLimitMap = new Map<string, number>();
 const RATE_LIMIT_WINDOW_MS = 30 * 1000; // 30 seconds
-
-const FUJI_RPC = "https://api.avax-test.network/ext/bc/C/rpc";
-const MOCK_USDC_ADDRESS = "0x2874C7e0C9B27029455f2a46D2332acE7C749DA9";
-const MOCK_USDT_ADDRESS = "0xad76726fb9de507811c2aa6721a6d23cbffc9f67";
 
 const ERC20_ABI = [
   "function mint(address to, uint256 amount)",
@@ -48,15 +45,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const netCfg = getNetworkConfig();
     const formattedPk = relayerPk.startsWith("0x") ? relayerPk : `0x${relayerPk}`;
-    const provider = new ethers.JsonRpcProvider(FUJI_RPC);
+    const provider = new ethers.JsonRpcProvider(netCfg.rpcUrl);
     const relayerWallet = new ethers.Wallet(formattedPk, provider);
 
     const mintAmount = 100_000_000n; // 100 tokens (6 decimals)
     const txHashes: { token: string; txHash: string }[] = [];
 
-    const usdcContract = new ethers.Contract(MOCK_USDC_ADDRESS, ERC20_ABI, relayerWallet);
-    const usdtContract = new ethers.Contract(MOCK_USDT_ADDRESS, ERC20_ABI, relayerWallet);
+    const usdcContract = new ethers.Contract(netCfg.usdcTokenAddress, ERC20_ABI, relayerWallet);
+    const usdtContract = new ethers.Contract(netCfg.usdtTokenAddress, ERC20_ABI, relayerWallet);
 
     if (token === "USDC" || token === "ALL") {
       const tx = await usdcContract.mint(recipient, mintAmount);

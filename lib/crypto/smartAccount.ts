@@ -190,7 +190,8 @@ export async function signChallengeWithPasskey(
 
 export function getCandideConfig() {
   const bundlerUrl = process.env.NEXT_PUBLIC_CANDIDE_BUNDLER_URL || "";
-  const paymasterUrl = process.env.NEXT_PUBLIC_CANDIDE_PAYMASTER_URL || "";
+  // Candide v3 Unified Endpoint supports both bundler and paymaster on the same URL
+  const paymasterUrl = process.env.NEXT_PUBLIC_CANDIDE_PAYMASTER_URL || bundlerUrl;
   const sponsorshipPolicyId = process.env.NEXT_PUBLIC_CANDIDE_SPONSORSHIP_POLICY_ID || "";
   return {
     bundlerUrl,

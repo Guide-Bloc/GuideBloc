@@ -7,10 +7,32 @@
  * ============================================================================
  */
 
-// >>> TOGGLE HERE TO SWITCH PLATFORM NETWORK: "fuji" | "mainnet" <<<
-export const ACTIVE_NETWORK: "fuji" | "mainnet" = "fuji";
+// >>> TOGGLE HERE TO SWITCH PLATFORM NETWORK: "sepolia" | "fuji" | "mainnet" <<<
+export const ACTIVE_NETWORK: "sepolia" | "fuji" | "mainnet" = "sepolia";
 
 export const NETWORKS = {
+  // ==========================================================================
+  // [TAG: ETHEREUM SEPOLIA TESTNET CONFIGURATION - CHAIN ID 11155111]
+  // ==========================================================================
+  sepolia: {
+    networkKey: "sepolia",
+    name: "Ethereum Sepolia Testnet",
+    shortName: "Sepolia Testnet",
+    badgeLabel: "Ethereum Sepolia Testnet",
+    chainIdDecimal: 11155111,
+    chainIdHex: "0xaa36a7",
+    rpcUrl: "https://ethereum-sepolia-rpc.publicnode.com",
+    explorerUrl: "https://sepolia.etherscan.io",
+    nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+
+    // Sepolia Smart Contract Addresses
+    escrowContractAddress: "0x9533f81A325263E8A9725080E6Dd9D94452038bd",
+    usdcTokenAddress: "0x2D4eC9380218C252F9468078b35F90B559331d19",
+    usdtTokenAddress: "0xAD76726fb9de507811c2Aa6721a6D23CBffc9F67",
+    circleUsdcAddress: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    treasuryAddress: "0x079D9c349741C27565ee04e31E4174F640F512aE",
+  },
+
   // ==========================================================================
   // [TAG: FUJI TESTNET CONFIGURATION - CHAIN ID 43113]
   // ==========================================================================

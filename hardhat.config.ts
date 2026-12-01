@@ -36,6 +36,11 @@ const config: HardhatUserConfig = {
     sources: "./src",
   },
   networks: {
+    sepolia: {
+      url: "https://ethereum-sepolia-rpc.publicnode.com",
+      chainId: 11155111,
+      accounts: accounts,
+    },
     avalanche_fuji: {
       url: "https://api.avax-test.network/ext/bc/C/rpc",
       chainId: 43113,

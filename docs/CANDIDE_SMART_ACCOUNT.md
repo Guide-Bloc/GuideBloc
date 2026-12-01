@@ -18,27 +18,26 @@ GuideBloc menggunakan **ERC-4337 Account Abstraction** melalui **Candide Labs (`
 1. Buka **[https://dashboard.candide.dev](https://dashboard.candide.dev)** dan daftar / login.
 2. Buat project baru (misal: `GuideBloc`).
 
-### Langkah 2: Aktifkan Bundler & Paymaster untuk Avalanche
-1. Di dashboard project Candide, buka menu **Bundler / Networks**.
-2. Aktifkan jaringan:
-   - **Avalanche Fuji Testnet** (`Chain ID: 43113`) untuk testing.
+### Langkah 2: Aktifkan Bundler & Paymaster (Sepolia Testnet & Avalanche Mainnet)
+1. Di dashboard project Candide, buka menu **API Keys → Create API Key**.
+2. Pilih jaringan:
+   - **Ethereum Sepolia Testnet** (`Chain ID: 11155111`) untuk testing.
    - **Avalanche C-Chain Mainnet** (`Chain ID: 43114`) untuk production.
-3. Salin **Bundler RPC URL** untuk Fuji (`https://api.candide.dev/bundler/v3/avalanche-fuji/<API_KEY>` atau URL dari dashboard Candide).
+3. Candide menyediakan **Unified Endpoint** (Bundler + Paymaster dalam 1 URL):
+   - Sepolia: `https://api.candide.dev/api/v3/11155111/<API_KEY>`
+   - Avalanche Mainnet: `https://api.candide.dev/api/v3/43114/<API_KEY>`
 
 ### Langkah 3: Buat Paymaster Sponsorship Policy (Gasless)
-1. Buka menu **Paymaster → Gas Policies** di Candide Dashboard.
-2. Klik **Create Policy**, pilih jaringan **Avalanche Fuji (43113)**, lalu tentukan batas sponsorship harian/per transaksi.
-3. Salin:
-   - **Paymaster RPC URL** (`https://api.candide.dev/paymaster/v3/avalanche-fuji/<API_KEY>`)
-   - **Sponsorship Policy ID**
+1. Di modal API Key, klik **"Set up gas sponsorship"** (atau menu **Gas Policies**).
+2. Buat policy untuk **Sepolia (`11155111`)**, aktifkan sponsorship, lalu salin **Sponsorship Policy ID** (jika ada).
 
 ### Langkah 4: Pasang Environment Variables di `.env` dan Vercel
 Tambahkan variabel berikut ke `.env` lokal dan ke **Settings → Environment Variables** di Vercel:
 
 ```env
-# Candide ERC-4337 Bundler & Paymaster (Avalanche Fuji 43113)
-NEXT_PUBLIC_CANDIDE_BUNDLER_URL="https://api.candide.dev/bundler/v3/avalanche-fuji/YOUR_CANDIDE_API_KEY"
-NEXT_PUBLIC_CANDIDE_PAYMASTER_URL="https://api.candide.dev/paymaster/v3/avalanche-fuji/YOUR_CANDIDE_API_KEY"
+# Candide ERC-4337 Unified Endpoint (Ethereum Sepolia 11155111)
+NEXT_PUBLIC_CANDIDE_BUNDLER_URL="https://api.candide.dev/api/v3/11155111/YOUR_CANDIDE_API_KEY"
+NEXT_PUBLIC_CANDIDE_PAYMASTER_URL="https://api.candide.dev/api/v3/11155111/YOUR_CANDIDE_API_KEY"
 NEXT_PUBLIC_CANDIDE_SPONSORSHIP_POLICY_ID="YOUR_SPONSORSHIP_POLICY_ID"
 ```
 
