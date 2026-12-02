@@ -3,10 +3,10 @@
   <img src="https://www.guidebloc.com/assets/assemble.png" alt="GuideBloc. Logo" width="220" />
 
   # GuideBloc.
-  ### Decentralized P2P travel gig marketplace built on Avalanche for local guide escrow bookings
+  ### Decentralized P2P travel gig marketplace with Passkey Smart Accounts & Web3 Escrow
 
   [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Live-brightgreen?style=for-the-badge&logo=statuspage)](https://guidebloc.com)
-  [![Network](https://img.shields.io/badge/Active%20Chain-Avalanche%20Fuji%20Testnet-E84142?style=for-the-badge&logo=avalanche)](https://testnet.snowtrace.io)
+  [![Network](https://img.shields.io/badge/Active%20Chain-Ethereum%20Sepolia%20Testnet-627EEA?style=for-the-badge&logo=ethereum)](https://sepolia.etherscan.io)
   [![Next.js](https://img.shields.io/badge/Next.js-v15.5.28-black?style=for-the-badge&logo=nextdotjs)](https://nextjs.org)
   [![Database](https://img.shields.io/badge/Database-Neon%20Cloud%20PostgreSQL-00E599?style=for-the-badge&logo=postgresql)](https://neon.tech)
   [![License](https://img.shields.io/badge/License-Proprietary%20All%20Rights%20Reserved-blue?style=for-the-badge)](#-license)
@@ -61,11 +61,12 @@
 
 | Network | Network Type | Contract Address | Explorer Link | Chain ID |
 | :--- | :--- | :--- | :--- | :--- |
-| 🔺 **Avalanche Fuji** | **Testnet (Active)** | `0x94AC43858B9f4595f12bB56A5BB8dB3f3EB0521D` | [SnowTrace Fuji](https://testnet.snowtrace.io/address/0x94AC43858B9f4595f12bB56A5BB8dB3f3EB0521D) | `43113` |
+| ⟠ **Ethereum Sepolia** | **Testnet (Active)** | `0x9533f81A325263E8A9725080E6Dd9D94452038bd` | [Sepolia Etherscan](https://sepolia.etherscan.io/address/0x9533f81A325263E8A9725080E6Dd9D94452038bd) | `11155111` |
 | 🔺 **Avalanche C-Chain** | **Mainnet (Maintenance)** | `0x2D4eC9380218C252F9468078b35F90B559331d19` | [SnowTrace Mainnet](https://snowtrace.io/address/0x2D4eC9380218C252F9468078b35F90B559331d19) | `43114` |
 
-### 🪙 Active Testnet Token & Treasury Addresses (Avalanche Fuji)
-- **Fuji Mock USDC/USDT**: [`0x2874C7e0C9B27029455f2a46D2332acE7C749DA9`](https://testnet.snowtrace.io/address/0x2874C7e0C9B27029455f2a46D2332acE7C749DA9)
+### 🪙 Active Testnet Token & Treasury Addresses (Ethereum Sepolia)
+- **Sepolia MockUSDC**: [`0x2D4eC9380218C252F9468078b35F90B559331d19`](https://sepolia.etherscan.io/address/0x2D4eC9380218C252F9468078b35F90B559331d19)
+- **Sepolia MockUSDT**: [`0xAD76726fb9de507811c2Aa6721a6D23CBffc9F67`](https://sepolia.etherscan.io/address/0xAD76726fb9de507811c2Aa6721a6D23CBffc9F67)
 - **Platform Treasury Address**: `0x079D9c349741C27565ee04e31E4174F640F512aE`
 
 ---
@@ -114,13 +115,25 @@ Production deployments using Vercel run `/api/cron/meet-expiry` every five minut
 
 ---
 
-## 🚀 Latest Updates: Candide Smart Account (Passkey + Recovery)
+## 🚀 Latest Updates: Candide Smart Account (Passkey + Recovery) & Ethereum Sepolia
 
-GuideBloc kini menggunakan **Safe Smart Account (ERC-4337)** via **Candide (`abstractionkit`)** dan **WebAuthn Passkey** — pengguna tidak perlu lagi menginstall **MetaMask** atau ekstensi dompet apa pun:
-- **Passkey 1-Klik & Gasless**: Tanda tangan transaksi escrow cukup dengan Fingerprint / FaceID / Windows Hello / PIN perangkat (`approve` + `deposit` digabung dalam 1 `UserOperation`).
+GuideBloc kini menggunakan **Safe Smart Account (ERC-4337)** via **Candide (`abstractionkit`)** dan **WebAuthn Passkey** di **Ethereum Sepolia Testnet (`11155111`)** — pengguna tidak perlu lagi menginstall **MetaMask** atau ekstensi dompet apa pun:
+- **Passkey 1-Klik & Gasless**: Tanda tangan transaksi escrow cukup dengan Fingerprint / FaceID / Windows Hello / PIN perangkat (`approve` + `deposit` digabung dalam 1 `UserOperation` dengan gas disponsori Paymaster).
 - **Auto-Provision Smart Account**: Semua akun lama & akun baru otomatis memiliki alamat Safe Smart Account.
 - **Recovery Guardian**: Mendukung Backup Recovery Email & Guardian Wallet Address untuk pemulihan akun jika perangkat hilang/berganti.
-- **Tutorial Pemasangan Lengkap**: Lihat [docs/CANDIDE_SMART_ACCOUNT.md](docs/CANDIDE_SMART_ACCOUNT.md) untuk langkah daftar di `dashboard.candide.dev`, membuat Paymaster Policy, dan setting `.env` / Vercel (`NEXT_PUBLIC_CANDIDE_BUNDLER_URL`, `NEXT_PUBLIC_CANDIDE_PAYMASTER_URL`, `NEXT_PUBLIC_CANDIDE_SPONSORSHIP_POLICY_ID`).
+- **Email/Password Register & UX Improvements**: Perbaikan alur register email/password + Turnstile, validasi form gig real-time, ikon kategori SVG, serta pembaruan Privacy Policy & Terms of Service.
+
+---
+
+## 🗺️ Project Milestones
+
+- **Milestone 1 — Core Marketplace & Web3 Escrow V2**: Implementasi marketplace Tourist–Guide, booking calendar, dan smart contract escrow non-custodial.
+- **Milestone 2 — Trust, Verification & Gamification**: Dual Proof-of-Tour photo verification, GPS Meetup Radar (Haversine 50m), QR check-in, sistem XP/Level, dan Leaderboard.
+- **Milestone 3 — Passkey Smart Account (ERC-4337) & Ethereum Sepolia Migration** *(Current)*:
+  - Migrasi penuh dari MetaMask ke **Candide Safe Smart Account + WebAuthn Passkey** (1-click gasless `UserOperation`).
+  - Penambahan fitur **Recovery Email & Guardian Wallet**.
+  - Deployment **GuideBloc V3 Escrow**, **MockUSDC**, dan **MockUSDT** ke **Ethereum Sepolia (`11155111`)** lengkap dengan Faucet Sepolia & pembaruan **Privacy Policy / Terms of Service**.
+- **Milestone 4 — Mainnet Launch & Multi-Chain Expansion** *(Upcoming)*: Aktivasi mainnet dengan paymaster production, audit keamanan lanjutan, dan ekspansi AI Travel Concierge.
 
 ---
 
