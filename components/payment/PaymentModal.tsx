@@ -53,6 +53,17 @@ const USDTLogo = (
   />
 );
 
+const EthLogo = (
+  <svg viewBox="0 0 256 417" className="w-4 h-4 flex-shrink-0" aria-label="ETH">
+    <path fill="#627EEA" d="M127.961 0l-2.795 9.5v275.668l2.795 2.79 127.962-75.638z" />
+    <path fill="#8C8C8C" d="M127.962 0L0 212.32l127.962 75.639V154.158z" />
+    <path fill="#627EEA" d="M127.961 312.187l-1.575 1.92v98.199l1.575 4.601L256 236.587z" />
+    <path fill="#8C8C8C" d="M127.962 416.905v-104.72L0 236.585z" />
+    <path fill="#3C3C3B" d="M127.961 287.958l127.96-75.637-127.96-58.162z" />
+    <path fill="#627EEA" d="M0 212.32l127.96 75.638v-133.8z" />
+  </svg>
+);
+
 const AvaxLogo = (
   <img
     src="https://cryptologos.cc/logos/avalanche-avax-logo.png?v=032"
@@ -60,6 +71,8 @@ const AvaxLogo = (
     className="w-4 h-4 object-contain flex-shrink-0"
   />
 );
+
+const NetworkLogo = getNetworkConfig().networkKey === "sepolia" ? EthLogo : AvaxLogo;
 
 export default function PaymentModal({
   isOpen,
@@ -316,7 +329,7 @@ export default function PaymentModal({
                 Network:
               </span>
               <div className="bg-white px-3 py-1.5 rounded-xl flex items-center gap-2 border border-dark-200 shadow-sm text-xs font-bold text-dark-900">
-                {AvaxLogo} {getNetworkConfig().badgeLabel}
+                {NetworkLogo} {getNetworkConfig().badgeLabel}
               </div>
             </div>
 
@@ -419,7 +432,7 @@ export default function PaymentModal({
                         </strong>
                       </span>
                       <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                        <Sparkles className="w-3 h-3" /> Gasless (No AVAX needed)
+                        <Sparkles className="w-3 h-3" /> Gasless (No {getNetworkConfig().nativeCurrency.symbol} needed)
                       </span>
                     </div>
                   </div>

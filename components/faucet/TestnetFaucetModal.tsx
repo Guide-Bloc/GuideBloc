@@ -75,7 +75,7 @@ export default function TestnetFaucetModal({ isOpen, onClose }: TestnetFaucetMod
 
   const handleClaim = async (tokenChoice: "USDC" | "USDT" | "ALL") => {
     if (!recipient || !recipient.startsWith("0x") || recipient.length !== 42) {
-      toast.error("Please provide a valid Avalanche address (0x...)");
+      toast.error("Please provide a valid EVM address (0x...)");
       return;
     }
 
@@ -152,9 +152,9 @@ export default function TestnetFaucetModal({ isOpen, onClose }: TestnetFaucetMod
             </div>
             <div>
               <h3 className="text-xl font-display font-bold text-white flex items-center gap-2">
-                Fuji Testnet Faucet
+                {cfg.shortName} Faucet
                 <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-                  Chain 43113
+                  Chain {cfg.chainIdDecimal}
                 </span>
               </h3>
               <p className="text-xs text-dark-400">
@@ -251,12 +251,12 @@ export default function TestnetFaucetModal({ isOpen, onClose }: TestnetFaucetMod
               <p className="font-semibold text-emerald-300">{claimedSuccess}</p>
               {lastTxHash && (
                 <a
-                  href={`https://testnet.snowtrace.io/tx/${lastTxHash}`}
+                  href={`${cfg.explorerUrl}/tx/${lastTxHash}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-emerald-400 hover:underline"
                 >
-                  View on Snowtrace Fuji <ExternalLink className="w-3 h-3" />
+                  View on {cfg.networkKey === "sepolia" ? "Sepolia Etherscan" : "Snowtrace"} <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>
@@ -269,13 +269,13 @@ export default function TestnetFaucetModal({ isOpen, onClose }: TestnetFaucetMod
             Claim directly to your Safe Smart Account address
           </p>
           <p className="text-[11px] text-dark-400">
-            Copy your Smart Account address from the Wallet tab and paste it above to receive Fuji Testnet USDC &amp; USDT.
+            Copy your Smart Account address from the Wallet tab and paste it above to receive {cfg.shortName} USDC &amp; USDT.
           </p>
         </div>
 
         {/* Token Addresses Reference */}
         <div className="space-y-2 pt-1 border-t border-dark-800 text-xs">
-          <span className="text-dark-400 font-medium block">Token Contract Addresses (Avalanche Fuji):</span>
+          <span className="text-dark-400 font-medium block">Token Contract Addresses ({cfg.name}):</span>
           
           <div className="space-y-1.5 font-mono text-[11px]">
             {/* USDC */}
@@ -316,15 +316,19 @@ export default function TestnetFaucetModal({ isOpen, onClose }: TestnetFaucetMod
 
         {/* Official External Faucets */}
         <div className="pt-2 border-t border-dark-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-dark-400">
-          <span>Need testnet AVAX for gas or Circle USDC?</span>
+          <span>Need testnet {cfg.nativeCurrency.symbol} for gas or Circle USDC?</span>
           <div className="flex items-center gap-3">
             <a
-              href="https://core.app/tools/testnet-faucet/"
+              href={
+                cfg.networkKey === "sepolia"
+                  ? "https://cloud.google.com/application/web3/faucet/ethereum/sepolia"
+                  : "https://core.app/tools/testnet-faucet/"
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline flex items-center gap-1"
             >
-              AVAX Faucet <ExternalLink className="w-3 h-3" />
+              {cfg.networkKey === "sepolia" ? "Sepolia ETH Faucet" : "AVAX Faucet"} <ExternalLink className="w-3 h-3" />
             </a>
             <span className="text-dark-600">•</span>
             <a

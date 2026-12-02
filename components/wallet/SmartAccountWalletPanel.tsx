@@ -301,7 +301,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
             <p className="text-2xl font-black text-dark-900 font-mono mt-1">${balances.usdt}</p>
           </div>
           <div className="p-4 rounded-2xl bg-dark-50 border border-dark-200">
-            <span className="text-xs font-bold text-dark-500 uppercase tracking-wider">AVAX (Gas Sponsored)</span>
+            <span className="text-xs font-bold text-dark-500 uppercase tracking-wider">{netCfg.nativeCurrency.symbol} (Gas Sponsored)</span>
             <p className="text-2xl font-black text-dark-900 font-mono mt-1">{balances.avax}</p>
           </div>
         </div>
