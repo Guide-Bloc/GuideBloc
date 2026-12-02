@@ -24,22 +24,26 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
   useEffect(() => {
     if (session) {
       fetch("/api/users/profile")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return res.json();
+        })
         .then((data) => {
+          if (!data) return;
           if (data.warnings) {
             setWarnings(data.warnings);
           }
 
           // Check if profile is incomplete (missing country or bio)
+          // Allow visiting profile and wallet pages without redirecting
           if (role !== "admin") {
             const profilePage = role === "guide" ? "/dashboard/guide/profile" : "/dashboard/tourist/profile";
+            const walletPage = role === "guide" ? "/dashboard/guide/wallet" : "/dashboard/tourist/wallet";
             const isIncomplete = !data.country || !data.bio;
 
-            if (isIncomplete) {
-              if (pathname !== profilePage) {
-                toast.error("Please complete your profile details (Country and Bio) first!");
-                router.replace(profilePage);
-              }
+            if (isIncomplete && pathname !== profilePage && pathname !== walletPage) {
+              toast.error("Please complete your profile details (Country and Bio) first!");
+              router.replace(profilePage);
             }
           }
         })
