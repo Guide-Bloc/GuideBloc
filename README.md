@@ -133,7 +133,9 @@ GuideBloc kini menggunakan **Safe Smart Account (ERC-4337)** via **Candide (`abs
   - Migrasi penuh dari MetaMask ke **Candide Safe Smart Account + WebAuthn Passkey** (1-click gasless `UserOperation`).
   - Penambahan fitur **Recovery Email & Guardian Wallet**.
   - Deployment **GuideBloc V3 Escrow**, **MockUSDC**, dan **MockUSDT** ke **Ethereum Sepolia (`11155111`)** lengkap dengan Faucet Sepolia & pembaruan **Privacy Policy / Terms of Service**.
-- **Milestone 4 — Mainnet Launch & Multi-Chain Expansion** *(Upcoming)*: Aktivasi mainnet dengan paymaster production, audit keamanan lanjutan, dan ekspansi AI Travel Concierge.
+- **Milestone 4 — Mainnet Launch (Mid-December 2026)** *(Upcoming)*: Peluncuran ke Mainnet dengan USDC/USDT asli dan Paymaster production.
+- **Milestone 5 — Fiat On-Ramp Integration** *(Upcoming)*: Integrasi On-Ramp agar turis bisa top-up saldo Smart Account langsung menggunakan metode pembayaran fiat.
+- **Milestone 6 — Go Public & Global Rollout** *(Upcoming)*: Peluncuran penuh ke publik secara global dan ekspansi AI Travel Concierge.
 
 ---
 

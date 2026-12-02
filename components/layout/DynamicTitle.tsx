@@ -9,6 +9,7 @@ const EXACT_TITLES: Record<string, string> = {
   "/freelancer": "Freelance Tour Guides | GuideBloc.",
   "/how-it-works": "How It Works | GuideBloc.",
   "/about": "About Us | GuideBloc.",
+  "/milestones": "Milestones & Roadmap | GuideBloc.",
   "/team": "Our Team | GuideBloc.",
   "/safety": "Safety & Escrow Protection | GuideBloc.",
   "/help-center": "Help Center | GuideBloc.",
