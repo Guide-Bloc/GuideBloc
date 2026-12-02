@@ -68,11 +68,11 @@ export default function TermsOfServicePage() {
               Disputed escrow releases are arbitrated by GuideBloc.&apos;s administration and arbitration panel, whose decision is final and binding on both guides and tourists.
             </p>
 
-            <h2 className="text-lg font-bold text-amber-600 dark:text-amber-400 font-display border-b border-dark-100 pb-2 pt-4 flex items-center gap-2">
+            <h2 className="text-lg font-bold text-amber-700 font-display border-b border-dark-100 pb-2 pt-4 flex items-center gap-2">
               6. Marketplace Platform Role & Trip Liability Disclaimer
             </h2>
-            <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-3 text-dark-800 dark:text-dark-200">
-              <p className="font-semibold text-amber-700 dark:text-amber-300">
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-3 text-dark-800">
+              <p className="font-semibold text-amber-900">
                 Important Notice:
               </p>
               <p>
