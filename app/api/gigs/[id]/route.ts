@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { PRESET_CATEGORIES, dedupeCategories, resolveCanonicalCategory } from "@/lib/category";
+import { ethers } from "ethers";
 
 export async function GET(
   req: Request,
@@ -137,6 +138,19 @@ export async function PATCH(
     if (Array.isArray(data.availableTimes) && data.availableTimes.length > 0) updateData.availableTimes = data.availableTimes;
     if (data.promos !== undefined) updateData.promos = data.promos;
     if (data.isActive !== undefined) updateData.isActive = Boolean(data.isActive);
+    if (data.payoutAddress !== undefined) {
+      const rawPayout = data.payoutAddress ? String(data.payoutAddress).trim() : "";
+      if (!rawPayout) {
+        updateData.payoutAddress = null;
+      } else if (!ethers.isAddress(rawPayout)) {
+        return NextResponse.json(
+          { message: "Invalid custom payout wallet address. Must be a valid 0x EVM address." },
+          { status: 400 }
+        );
+      } else {
+        updateData.payoutAddress = ethers.getAddress(rawPayout);
+      }
+    }
 
     if (data.guide_price !== undefined || data.priceUSD !== undefined) {
       const guide_price = Math.round(parseFloat(data.guide_price || data.priceUSD || "0") * 100) / 100;

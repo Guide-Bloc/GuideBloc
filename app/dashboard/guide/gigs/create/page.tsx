@@ -77,6 +77,8 @@ function CreateGigContent() {
   const { data: session } = useSession();
   const user = session?.user as any;
   const [smartAccountAddress, setSmartAccountAddress] = useState<string>("");
+  const [payoutMode, setPayoutMode] = useState<"smart" | "custom">("smart");
+  const [customPayoutAddress, setCustomPayoutAddress] = useState<string>("");
   const [copiedWallet, setCopiedWallet] = useState(false);
 
   useEffect(() => {
@@ -91,8 +93,12 @@ function CreateGigContent() {
       .catch(() => {});
   }, [session]);
 
-  const payoutWallet = smartAccountAddress || user?.walletAddress || "";
-  const hasWallet = !!payoutWallet;
+  const defaultSmartWallet = smartAccountAddress || user?.walletAddress || "";
+  const isCustomAddressValid = /^0x[a-fA-F0-9]{40}$/.test(customPayoutAddress.trim());
+  const payoutWallet =
+    payoutMode === "custom" ? customPayoutAddress.trim() : defaultSmartWallet;
+  const hasWallet =
+    payoutMode === "custom" ? isCustomAddressValid : !!defaultSmartWallet;
 
   // Wizard Navigation State
   const [currentStep, setCurrentStep] = useState(1);
@@ -237,6 +243,10 @@ function CreateGigContent() {
         }
         if (Array.isArray(gig.promos)) {
           setPromos(gig.promos);
+        }
+        if (gig.payoutAddress) {
+          setPayoutMode("custom");
+          setCustomPayoutAddress(gig.payoutAddress);
         }
       })
       .catch(() => toast.error("Failed to load gig details"))
@@ -667,6 +677,11 @@ function CreateGigContent() {
       }
     }
 
+    if (payoutMode === "custom" && !isCustomAddressValid) {
+      toast.error("Please enter a valid 0x... EVM payout wallet address.");
+      return;
+    }
+
     try {
       setIsCreating(true);
       toast.loading(editGigId ? "Saving tour gig changes..." : "Publishing your tour gig...", { id: "create-gig" });
@@ -715,6 +730,7 @@ function CreateGigContent() {
             };
           }),
           promos: promos.filter(p => p.isActive && p.discountPercent > 0),
+          payoutAddress: payoutMode === "custom" ? customPayoutAddress.trim() : null,
         }),
       });
 
@@ -798,28 +814,60 @@ function CreateGigContent() {
           </button>
         </div>
 
-        {/* Payout Wallet Banner (Active or Required) */}
-        {hasWallet ? (
-          <div className="bg-emerald-50/80 border border-emerald-200 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+        {/* Payout Destination Selector (Smart Account Gasless vs Custom Wallet/Exchange) */}
+        <div className="bg-white border border-dark-200 p-4 sm:p-5 rounded-2xl shadow-xs space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center flex-shrink-0">
                 <Wallet className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="font-bold text-emerald-950 text-sm">
-                  Payout Wallet (Safe Smart Account)
+                <h4 className="font-bold text-dark-900 text-sm">
+                  Payout Destination (90% Guide Net Share)
                 </h4>
-                <p className="text-xs text-emerald-800 mt-0.5">
-                  Earnings from this tour (90% guide net share) will be settled automatically to this wallet:
+                <p className="text-[11px] text-dark-500">
+                  Choose where tour earnings from this gig will be settled after completion.
                 </p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
+              </div>
+            </div>
+
+            <div className="inline-flex p-1 rounded-xl bg-dark-100 self-start sm:self-center">
+              <button
+                type="button"
+                onClick={() => setPayoutMode("smart")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  payoutMode === "smart"
+                    ? "bg-white text-emerald-700 shadow-xs"
+                    : "text-dark-600 hover:text-dark-900"
+                }`}
+              >
+                Safe Smart Account (Gasless)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPayoutMode("custom")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  payoutMode === "custom"
+                    ? "bg-white text-primary shadow-xs"
+                    : "text-dark-600 hover:text-dark-900"
+                }`}
+              >
+                Custom Wallet / Exchange
+              </button>
+            </div>
+          </div>
+
+          {payoutMode === "smart" ? (
+            defaultSmartWallet ? (
+              <div className="bg-emerald-50/70 border border-emerald-200 p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <code className="text-xs font-mono font-bold text-dark-900 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 break-all">
-                    {payoutWallet}
+                    {defaultSmartWallet}
                   </code>
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard.writeText(payoutWallet);
+                      navigator.clipboard.writeText(defaultSmartWallet);
                       setCopiedWallet(true);
                       toast.success("Wallet address copied!");
                       setTimeout(() => setCopiedWallet(false), 2000);
@@ -830,34 +878,56 @@ function CreateGigContent() {
                     {copiedWallet ? "Copied" : "Copy"}
                   </button>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard/guide/wallet")}
+                  className="text-xs font-bold text-emerald-800 hover:underline self-start sm:self-center whitespace-nowrap cursor-pointer"
+                >
+                  Manage / Send Gasless →
+                </button>
               </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => router.push("/dashboard/guide/wallet")}
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline self-start sm:self-center whitespace-nowrap cursor-pointer"
-            >
-              Manage Wallet →
-            </button>
-          </div>
-        ) : (
-          <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl flex items-start gap-3 animate-in slide-in-from-top-4 duration-300">
-            <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <h4 className="font-bold text-amber-900 text-sm">Payout Wallet Required</h4>
-              <p className="text-xs text-amber-800 mt-1 leading-relaxed font-semibold">
-                Your Passkey Smart Account wallet is required before you can publish gig listings. Activate it in the Wallet tab to receive instant escrow payouts upon tour completion.
+            ) : (
+              <div className="bg-amber-500/10 border border-amber-500/30 p-3.5 rounded-xl flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div className="text-xs text-amber-900">
+                  Smart Account not provisioned yet.{" "}
+                  <button
+                    type="button"
+                    onClick={() => router.push("/dashboard/guide/wallet")}
+                    className="font-bold text-primary hover:underline cursor-pointer"
+                  >
+                    Go to Wallet Setup →
+                  </button>
+                </div>
+              </div>
+            )
+          ) : (
+            <div className="space-y-2 bg-dark-50 p-3.5 rounded-xl border border-dark-200">
+              <label className="block text-xs font-bold text-dark-700">
+                Custom EVM Wallet or Exchange Deposit Address (0x...)
+              </label>
+              <input
+                type="text"
+                value={customPayoutAddress}
+                onChange={(e) => setCustomPayoutAddress(e.target.value)}
+                placeholder="0x... (Personal EVM wallet or Exchange ERC-20 deposit address)"
+                className={`w-full px-3 py-2.5 bg-white border rounded-xl text-xs font-mono outline-none transition ${
+                  customPayoutAddress.trim() && !isCustomAddressValid
+                    ? "border-red-500 focus:border-red-500"
+                    : "border-dark-200 focus:border-primary"
+                }`}
+              />
+              {customPayoutAddress.trim() && !isCustomAddressValid && (
+                <p className="text-[11px] text-red-600 font-semibold">
+                  Invalid EVM address. Must start with 0x and be 42 characters long.
+                </p>
+              )}
+              <p className="text-[11px] text-dark-500 leading-relaxed">
+                <strong>Important:</strong> Make sure this address supports <strong>USDC/USDT</strong> on the active EVM network (currently Ethereum Sepolia Testnet / ERC-20). Do not use TRC-20, Solana, or non-EVM addresses.
               </p>
-              <button
-                type="button"
-                onClick={() => router.push("/dashboard/guide/wallet")}
-                className="mt-2 text-xs font-bold text-primary hover:underline block cursor-pointer"
-              >
-                Go to Wallet Setup →
-              </button>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* WIZARD STEPPER HEADER */}
         <div className="bg-white rounded-3xl p-5 sm:p-6 border border-dark-100 shadow-sm space-y-4">

@@ -202,14 +202,11 @@ export function getCandideConfig() {
 }
 
 /**
- * Executes a 1-click batched ERC-4337 UserOperation (ERC20 approve + Escrow deposit)
- * signed by the user's Passkey and sponsored by Candide Paymaster.
+ * Shared helper: builds, gas-sponsors via Candide Paymaster, signs via WebAuthn Passkey,
+ * and submits an ERC-4337 UserOperation for one or more MetaTransactions.
  */
-export async function executePasskeyEscrowPayment(params: {
-  bookingId: string;
-  amountUSD: number;
-  token: "USDC" | "USDT";
-  guideAddress: string;
+async function executeSponsoredPasskeyTransactions(params: {
+  transactions: MetaTransaction[];
   smartAccountAddress: string;
   passkeyCredentialId: string;
   passkeyPublicKeyX: string;
@@ -218,41 +215,6 @@ export async function executePasskeyEscrowPayment(params: {
 }): Promise<{ txHash: string; deployedNow: boolean }> {
   const cfg = getNetworkConfig();
   const { bundlerUrl, paymasterUrl, sponsorshipPolicyId } = getCandideConfig();
-
-  const tokenAddress =
-    params.token === "USDT" ? cfg.usdtTokenAddress : cfg.usdcTokenAddress;
-  const escrowAddress = cfg.escrowContractAddress;
-  const resolvedGuide =
-    params.guideAddress && ethers.isAddress(params.guideAddress)
-      ? ethers.getAddress(params.guideAddress)
-      : cfg.treasuryAddress;
-
-  const amountUnits = ethers.parseUnits(params.amountUSD.toFixed(6), 6);
-  const bookingIdBytes32 = ethers.encodeBytes32String(params.bookingId.slice(0, 31));
-
-  const erc20Iface = new ethers.Interface([
-    "function approve(address spender, uint256 amount) returns (bool)",
-  ]);
-  const escrowIface = new ethers.Interface([
-    "function deposit(bytes32 bookingId, address guide, address token, uint256 amount)",
-  ]);
-
-  const txApprove: MetaTransaction = {
-    to: tokenAddress,
-    value: BigInt(0),
-    data: erc20Iface.encodeFunctionData("approve", [escrowAddress, amountUnits]),
-  };
-
-  const txDeposit: MetaTransaction = {
-    to: escrowAddress,
-    value: BigInt(0),
-    data: escrowIface.encodeFunctionData("deposit", [
-      bookingIdBytes32,
-      resolvedGuide,
-      tokenAddress,
-      amountUnits,
-    ]),
-  };
 
   const pubKey: WebauthnPublicKey = {
     x: BigInt(params.passkeyPublicKeyX),
@@ -271,7 +233,7 @@ export async function executePasskeyEscrowPayment(params: {
     : new SafeAccountV0_3_0(params.smartAccountAddress);
 
   let userOperation = await safeAccount.createUserOperation(
-    [txApprove, txDeposit],
+    params.transactions,
     cfg.rpcUrl,
     bundlerUrl,
     {
@@ -322,6 +284,115 @@ export async function executePasskeyEscrowPayment(params: {
     txHash: inclusionResult.receipt.transactionHash,
     deployedNow: isInit,
   };
+}
+
+/**
+ * Executes a 1-click batched ERC-4337 UserOperation (ERC20 approve + Escrow deposit)
+ * signed by the user's Passkey and sponsored by Candide Paymaster.
+ */
+export async function executePasskeyEscrowPayment(params: {
+  bookingId: string;
+  amountUSD: number;
+  token: "USDC" | "USDT";
+  guideAddress: string;
+  smartAccountAddress: string;
+  passkeyCredentialId: string;
+  passkeyPublicKeyX: string;
+  passkeyPublicKeyY: string;
+  isSmartAccountDeployed: boolean;
+}): Promise<{ txHash: string; deployedNow: boolean }> {
+  const cfg = getNetworkConfig();
+
+  const tokenAddress =
+    params.token === "USDT" ? cfg.usdtTokenAddress : cfg.usdcTokenAddress;
+  const escrowAddress = cfg.escrowContractAddress;
+  const resolvedGuide =
+    params.guideAddress && ethers.isAddress(params.guideAddress)
+      ? ethers.getAddress(params.guideAddress)
+      : cfg.treasuryAddress;
+
+  const amountUnits = ethers.parseUnits(params.amountUSD.toFixed(6), 6);
+  const bookingIdBytes32 = ethers.encodeBytes32String(params.bookingId.slice(0, 31));
+
+  const erc20Iface = new ethers.Interface([
+    "function approve(address spender, uint256 amount) returns (bool)",
+  ]);
+  const escrowIface = new ethers.Interface([
+    "function deposit(bytes32 bookingId, address guide, address token, uint256 amount)",
+  ]);
+
+  const txApprove: MetaTransaction = {
+    to: tokenAddress,
+    value: BigInt(0),
+    data: erc20Iface.encodeFunctionData("approve", [escrowAddress, amountUnits]),
+  };
+
+  const txDeposit: MetaTransaction = {
+    to: escrowAddress,
+    value: BigInt(0),
+    data: escrowIface.encodeFunctionData("deposit", [
+      bookingIdBytes32,
+      resolvedGuide,
+      tokenAddress,
+      amountUnits,
+    ]),
+  };
+
+  return executeSponsoredPasskeyTransactions({
+    transactions: [txApprove, txDeposit],
+    smartAccountAddress: params.smartAccountAddress,
+    passkeyCredentialId: params.passkeyCredentialId,
+    passkeyPublicKeyX: params.passkeyPublicKeyX,
+    passkeyPublicKeyY: params.passkeyPublicKeyY,
+    isSmartAccountDeployed: params.isSmartAccountDeployed,
+  });
+}
+
+/**
+ * Sends USDC or USDT from the user's Safe Smart Account to any EVM address
+ * (personal wallet or Exchange deposit address) via gas-sponsored UserOperation.
+ */
+export async function sendTokenWithSmartAccount(params: {
+  toAddress: string;
+  token: "USDC" | "USDT";
+  amountUSD: number;
+  smartAccountAddress: string;
+  passkeyCredentialId: string;
+  passkeyPublicKeyX: string;
+  passkeyPublicKeyY: string;
+  isSmartAccountDeployed: boolean;
+}): Promise<{ txHash: string; deployedNow: boolean }> {
+  if (!ethers.isAddress(params.toAddress)) {
+    throw new Error("Invalid destination EVM address.");
+  }
+  if (!Number.isFinite(params.amountUSD) || params.amountUSD <= 0) {
+    throw new Error("Amount must be greater than 0.");
+  }
+
+  const cfg = getNetworkConfig();
+  const tokenAddress =
+    params.token === "USDT" ? cfg.usdtTokenAddress : cfg.usdcTokenAddress;
+  const recipient = ethers.getAddress(params.toAddress);
+  const amountUnits = ethers.parseUnits(params.amountUSD.toFixed(6), 6);
+
+  const erc20Iface = new ethers.Interface([
+    "function transfer(address to, uint256 amount) returns (bool)",
+  ]);
+
+  const txTransfer: MetaTransaction = {
+    to: tokenAddress,
+    value: BigInt(0),
+    data: erc20Iface.encodeFunctionData("transfer", [recipient, amountUnits]),
+  };
+
+  return executeSponsoredPasskeyTransactions({
+    transactions: [txTransfer],
+    smartAccountAddress: params.smartAccountAddress,
+    passkeyCredentialId: params.passkeyCredentialId,
+    passkeyPublicKeyX: params.passkeyPublicKeyX,
+    passkeyPublicKeyY: params.passkeyPublicKeyY,
+    isSmartAccountDeployed: params.isSmartAccountDeployed,
+  });
 }
 
 /**

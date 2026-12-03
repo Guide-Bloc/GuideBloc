@@ -117,6 +117,7 @@ model Gig {
   packages     Json?    // Custom tier packages (max 5) [{ id, name, priceUSD, description, includes }]
   promos       Json?    // Custom promo discounts [{ id, title, discountPercent, daysOfWeek, isActive }]
   isActive     Boolean  @default(true)
+  payoutAddress String? // Optional custom EVM payout address (defaults to guide.walletAddress)
   guideId      String
   createdAt    DateTime @default(now())
 

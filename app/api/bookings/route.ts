@@ -155,8 +155,8 @@ export async function POST(req: Request) {
       specialRequests: data.specialRequests,
       status: "PENDING" as const,
       expiresAt,
-      // Lock the guide's current wallet address at booking creation time.
-      guideWalletSnapshot: gig.guide.walletAddress || null,
+      // Lock the gig's custom payout address (or guide's default wallet) at booking creation time.
+      guideWalletSnapshot: gig.payoutAddress || gig.guide.walletAddress || null,
     };
 
     let booking;

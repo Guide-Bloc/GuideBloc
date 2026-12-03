@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { recalculateGigRankingScore } from "@/lib/ranking";
 import { PRESET_CATEGORIES, dedupeCategories, resolveCanonicalCategory } from "@/lib/category";
+import { ethers } from "ethers";
 
 let cachedCountries: { data: string[]; timestamp: number } | null = null;
 const COUNTRIES_CACHE_TTL = 60_000;
@@ -233,6 +234,18 @@ export async function POST(req: Request) {
       );
     }
 
+    let resolvedPayoutAddress: string | null = null;
+    if (data.payoutAddress && String(data.payoutAddress).trim() !== "") {
+      const rawPayout = String(data.payoutAddress).trim();
+      if (!ethers.isAddress(rawPayout)) {
+        return NextResponse.json(
+          { message: "Invalid custom payout wallet address. Must be a valid 0x EVM address." },
+          { status: 400 }
+        );
+      }
+      resolvedPayoutAddress = ethers.getAddress(rawPayout);
+    }
+
     const gig = await prisma.gig.create({
       data: {
         title: data.title,
@@ -258,6 +271,7 @@ export async function POST(req: Request) {
         client_price,
         platform_fee,
         priceUSD: client_price,
+        payoutAddress: resolvedPayoutAddress,
         guideId: dbGuide.id,
         availableDays: Array.isArray(data.availableDays) && data.availableDays.length > 0
           ? data.availableDays

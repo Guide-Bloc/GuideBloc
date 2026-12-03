@@ -15,14 +15,16 @@ import {
   Loader2,
   CheckCircle2,
   Sparkles,
+  Send,
 } from "lucide-react";
 import {
   registerPasskeySmartAccount,
   fetchSmartAccountBalances,
+  sendTokenWithSmartAccount,
   getRecoveryModuleInfo,
   type SmartAccountState,
 } from "@/lib/crypto/smartAccount";
-import { getNetworkConfig, getExplorerAddressLink } from "@/lib/crypto/networkConfig";
+import { getNetworkConfig, getExplorerAddressLink, getExplorerTxLink } from "@/lib/crypto/networkConfig";
 
 interface SmartAccountWalletPanelProps {
   roleLabel: "Tourist" | "Tour Guide";
@@ -49,6 +51,13 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
   const [showRecoverForm, setShowRecoverForm] = useState(false);
   const [recoverVerifyInput, setRecoverVerifyInput] = useState("");
   const [recovering, setRecovering] = useState(false);
+
+  // Gasless Send / Withdraw state
+  const [sendToken, setSendToken] = useState<"USDC" | "USDT">("USDC");
+  const [sendToAddress, setSendToAddress] = useState("");
+  const [sendAmount, setSendAmount] = useState("");
+  const [sendingToken, setSendingToken] = useState(false);
+  const [lastSendTxHash, setLastSendTxHash] = useState<string | null>(null);
 
   const netCfg = getNetworkConfig();
   const recoveryInfo = getRecoveryModuleInfo();
@@ -434,6 +443,154 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
             Module: {recoveryInfo.moduleAddress} ({recoveryInfo.gracePeriodLabel})
           </p>
         </div>
+      </div>
+
+      {/* Gasless Send / Withdraw Card */}
+      <div className="card p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-bold text-dark-900 flex items-center gap-2">
+              <Send className="w-5 h-5 text-primary" /> Send / Withdraw Funds (Gasless)
+            </h3>
+            <p className="text-xs text-dark-500 mt-0.5">
+              Transfer USDC or USDT from your Safe Smart Account to any personal EVM wallet or Exchange deposit address with <strong>0 {netCfg.nativeCurrency.symbol} gas fee</strong>.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 text-xs font-bold">
+            <Sparkles className="w-3.5 h-3.5" /> Paymaster Sponsored
+          </span>
+        </div>
+
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!account?.smartAccountAddress || !account.hasPasskey || !account.passkeyCredentialId || !account.passkeyPublicKeyX || !account.passkeyPublicKeyY) {
+              toast.error("Please activate your Passkey Signer first before sending.");
+              return;
+            }
+            const to = sendToAddress.trim();
+            if (!/^0x[a-fA-F0-9]{40}$/.test(to)) {
+              toast.error("Please enter a valid 0x... EVM destination address.");
+              return;
+            }
+            const parsedAmount = parseFloat(sendAmount);
+            const available = parseFloat(sendToken === "USDT" ? balances.usdt : balances.usdc);
+            if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+              toast.error("Please enter an amount greater than 0.");
+              return;
+            }
+            if (parsedAmount > available) {
+              toast.error(`Insufficient ${sendToken} balance.`);
+              return;
+            }
+
+            setSendingToken(true);
+            setLastSendTxHash(null);
+            const toastId = toast.loading(`Confirm with Passkey to send ${parsedAmount} ${sendToken}...`);
+            try {
+              const result = await sendTokenWithSmartAccount({
+                toAddress: to,
+                token: sendToken,
+                amountUSD: parsedAmount,
+                smartAccountAddress: account.smartAccountAddress,
+                passkeyCredentialId: account.passkeyCredentialId,
+                passkeyPublicKeyX: account.passkeyPublicKeyX,
+                passkeyPublicKeyY: account.passkeyPublicKeyY,
+                isSmartAccountDeployed: account.isSmartAccountDeployed,
+              });
+
+              if (result.deployedNow) {
+                await fetch("/api/wallet/smart-account", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "mark_deployed" }),
+                }).catch(() => {});
+              }
+
+              setLastSendTxHash(result.txHash);
+              setSendAmount("");
+              toast.success(`Sent ${parsedAmount} ${sendToken} gaslessly!`, { id: toastId });
+              await loadAccount();
+            } catch (err: any) {
+              toast.error(err?.message || "Failed to send tokens.", { id: toastId });
+            } finally {
+              setSendingToken(false);
+            }
+          }}
+          className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+        >
+          <div className="md:col-span-2">
+            <label className="block text-xs font-bold text-dark-700 mb-1">Token</label>
+            <select
+              value={sendToken}
+              onChange={(e) => setSendToken(e.target.value as "USDC" | "USDT")}
+              className="w-full px-3 py-2.5 bg-dark-50/50 border border-dark-200 rounded-xl text-xs font-bold outline-none focus:border-primary"
+            >
+              <option value="USDC">USDC (${balances.usdc})</option>
+              <option value="USDT">USDT (${balances.usdt})</option>
+            </select>
+          </div>
+
+          <div className="md:col-span-5">
+            <label className="block text-xs font-bold text-dark-700 mb-1">
+              Destination Address (Wallet / Exchange 0x...)
+            </label>
+            <input
+              type="text"
+              value={sendToAddress}
+              onChange={(e) => setSendToAddress(e.target.value)}
+              placeholder="0x... recipient EVM address"
+              className="w-full px-3 py-2.5 bg-dark-50/50 border border-dark-200 rounded-xl text-xs font-mono outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="md:col-span-3">
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-bold text-dark-700">Amount</label>
+              <button
+                type="button"
+                onClick={() => setSendAmount(sendToken === "USDT" ? balances.usdt : balances.usdc)}
+                className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+              >
+                Max
+              </button>
+            </div>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={sendAmount}
+              onChange={(e) => setSendAmount(e.target.value)}
+              placeholder="0.00"
+              className="w-full px-3 py-2.5 bg-dark-50/50 border border-dark-200 rounded-xl text-xs font-mono outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <button
+              type="submit"
+              disabled={sendingToken || !account?.hasPasskey}
+              className="w-full py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              {sendingToken ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+              {sendingToken ? "Sending..." : "Send"}
+            </button>
+          </div>
+        </form>
+
+        {lastSendTxHash && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
+            <span className="font-semibold text-emerald-800">Transfer confirmed on-chain (Gasless)!</span>
+            <a
+              href={getExplorerTxLink(lastSendTxHash)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"
+            >
+              View Tx <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );
