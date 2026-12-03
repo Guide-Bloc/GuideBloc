@@ -1,6 +1,4 @@
 import nodemailer from "nodemailer";
-import fs from "fs";
-import path from "path";
 
 interface EmailPayload {
   to: string;
@@ -14,37 +12,50 @@ interface EmailPayload {
 }
 
 /**
- * Helper to wrap email bodies in a premium, responsive gradient banner layout.
- * Uses CID (Content-ID) inline attachment "cid:guidebloc_logo" so Gmail & mobile mail clients load navbar.png 100% reliably.
+ * Wraps email bodies in a modern, responsive layout with a pure-HTML/CSS
+ * GuideBloc. monogram logo badge that renders 100% reliably across Gmail, Outlook,
+ * and mobile mail clients without external/CID image failures.
  */
 function getEmailLayout(title: string, contentHtml: string): string {
   return `
-    <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; background-color: #ffffff; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
-      <!-- Premium Gradient Banner Header Block -->
-      <div style="background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); padding: 32px 24px; text-align: center;">
-        <img src="cid:guidebloc_logo" alt="GuideBloc. Logo" style="height: 42px; width: auto; max-width: 220px; display: block; margin: 0 auto 8px auto;" />
-        <div style="color: rgba(255, 255, 255, 0.85); font-size: 11px; font-weight: 600; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.1em;">
-          ${title}
+    <div style="background-color: #f1f5f9; padding: 28px 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+      <div style="max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden; background-color: #ffffff; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);">
+        <!-- Header Banner -->
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%); padding: 32px 24px; text-align: center;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto 12px auto;">
+            <tr>
+              <td style="vertical-align: middle; padding-right: 10px;">
+                <div style="width: 38px; height: 38px; line-height: 38px; border-radius: 11px; background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%); color: #ffffff; font-weight: 900; font-size: 20px; text-align: center; box-shadow: 0 4px 10px rgba(56, 189, 248, 0.35);">
+                  G
+                </div>
+              </td>
+              <td style="vertical-align: middle;">
+                <span style="font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">GuideBloc<span style="color: #38bdf8;">.</span></span>
+              </td>
+            </tr>
+          </table>
+          <div style="display: inline-block; padding: 5px 14px; border-radius: 999px; background-color: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); color: #e0f2fe; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;">
+            ${title}
+          </div>
         </div>
-      </div>
-      
-      <!-- Content Area -->
-      <div style="padding: 32px 24px; color: #1f2937; line-height: 1.6; font-size: 14px;">
-        ${contentHtml}
-      </div>
 
-      <!-- Footer -->
-      <div style="padding: 16px 24px; background-color: #f9fafb; border-top: 1px solid #f3f4f6; text-align: center; font-size: 11px; color: #9ca3af;">
-        <div>GuideBloc. Travel & Secure Escrow Platform</div>
-        <div style="margin-top: 4px;">&copy; 2026 GuideBloc. All rights reserved.</div>
+        <!-- Content Area -->
+        <div style="padding: 32px 28px; color: #334155; line-height: 1.65; font-size: 14px;">
+          ${contentHtml}
+        </div>
+
+        <!-- Footer -->
+        <div style="padding: 20px 24px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; text-align: center; font-size: 12px; color: #64748b;">
+          <div style="font-weight: 700; color: #0f172a;">GuideBloc. — Decentralized Travel &amp; Smart Escrow</div>
+          <div style="margin-top: 4px; font-size: 11px; color: #94a3b8;">&copy; 2026 GuideBloc. All rights reserved.</div>
+        </div>
       </div>
     </div>
   `;
 }
 
 /**
- * Core transactional email dispatcher.
- * Uses Resend API if configured, attaching navbar.png as an inline CID image.
+ * Core transactional email dispatcher via Resend API.
  */
 export async function sendTransactionalEmail(payload: EmailPayload): Promise<boolean> {
   try {
@@ -54,26 +65,9 @@ export async function sendTransactionalEmail(payload: EmailPayload): Promise<boo
 
     if (apiKey) {
       console.log(`[Email] Sending real email to ${payload.to} via Resend.com API...`);
-      
-      // Load navbar.png for inline CID embedding in email header
-      let logoBase64 = "";
-      try {
-        const logoPath = path.join(process.cwd(), "public/assets/navbar.png");
-        if (fs.existsSync(logoPath)) {
-          logoBase64 = fs.readFileSync(logoPath).toString("base64");
-        }
-      } catch (err) {
-        console.error("[Email Error] Failed to read navbar.png for CID attachment:", err);
-      }
-
-      const inlineLogoAttachment = logoBase64 ? [{
-        filename: "navbar.png",
-        content: logoBase64,
-        content_id: "guidebloc_logo"
-      }] : [];
 
       // Convert external attachments into base64 for Resend API
-      const userAttachments = payload.attachments?.map((a) => {
+      const finalAttachments = payload.attachments?.map((a) => {
         let base64Content = "";
         if (Buffer.isBuffer(a.content)) {
           base64Content = a.content.toString("base64");
@@ -87,8 +81,6 @@ export async function sendTransactionalEmail(payload: EmailPayload): Promise<boo
           content: base64Content,
         };
       }) || [];
-
-      const finalAttachments = [...inlineLogoAttachment, ...userAttachments];
 
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -190,12 +182,19 @@ export async function triggerBookingSuccessEmail(bookingId: string, recipientEma
 
   const subject = `Booking Confirmed & Funds Escrowed - GuideBloc.`;
   const content = `
-    <h2 style="color: #4f46e5; margin-top: 0; font-size: 20px; font-weight: 700;">Booking Confirmed</h2>
+    <h2 style="color: #0f172a; margin-top: 0; font-size: 22px; font-weight: 800;">Booking Confirmed</h2>
     <p>Hello,</p>
-    <p>Your payment of <strong>$${amount.toFixed(2)} USDC</strong> for the tour <strong>"${gigTitle}"</strong> (Booking ID: ${bookingId}) has been securely deposited into the Avalanche Escrow smart contract.</p>
-    <p>The funds will remain locked in the contract until the tour is completed or marked finished by you.</p>
-    <p>Your official transaction receipt PDF is attached to this email.</p>
-    <p>Thank you for exploring with GuideBloc..</p>
+    <p>Your payment of <strong>$${amount.toFixed(2)} USDC</strong> for <strong>"${gigTitle}"</strong> has been securely locked in the <strong>GuideBloc Smart Escrow</strong> contract.</p>
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; padding: 16px 18px; border-radius: 12px; margin: 20px 0;">
+      <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.7;">
+        <strong>Tour:</strong> ${gigTitle}<br/>
+        <strong>Booking ID:</strong> <span style="font-family: monospace; color: #0f172a;">${bookingId}</span><br/>
+        <strong>Escrowed Amount:</strong> $${amount.toFixed(2)} USDC<br/>
+        <strong>Status:</strong> Funds Locked in Escrow
+      </p>
+    </div>
+    <p>The funds will remain safely locked in escrow until the tour is completed or marked finished by you. Your official transaction receipt PDF is attached to this email.</p>
+    <p style="margin-bottom: 0;">Thank you for exploring with <strong>GuideBloc.</strong>!</p>
   `;
 
   const html = getEmailLayout("Transaction Receipt", content);
@@ -215,11 +214,17 @@ export async function triggerBookingSuccessEmail(bookingId: string, recipientEma
 export async function triggerBookingCompletionEmail(bookingId: string, recipientEmail: string, gigTitle: string, amount: number) {
   const subject = `Payout Released to Wallet - GuideBloc.`;
   const content = `
-    <h2 style="color: #10b981; margin-top: 0; font-size: 20px; font-weight: 700;">Payout Released</h2>
+    <h2 style="color: #059669; margin-top: 0; font-size: 22px; font-weight: 800;">Payout Released</h2>
     <p>Hello,</p>
-    <p>The escrow funds for the tour <strong>"${gigTitle}"</strong> (Booking ID: ${bookingId}) have been successfully released to the Guide's payout address.</p>
-    <p>Amount: <strong>$${amount.toFixed(2)} USDC</strong> (platform commission fee split distributed).</p>
-    <p>Thank you for exploring with GuideBloc..</p>
+    <p>The escrow funds for <strong>"${gigTitle}"</strong> have been successfully released to the Guide&apos;s payout wallet.</p>
+    <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #10b981; padding: 16px 18px; border-radius: 12px; margin: 20px 0;">
+      <p style="margin: 0; font-size: 13px; color: #065f46; line-height: 1.7;">
+        <strong>Tour:</strong> ${gigTitle}<br/>
+        <strong>Booking ID:</strong> <span style="font-family: monospace;">${bookingId}</span><br/>
+        <strong>Amount Released:</strong> $${amount.toFixed(2)} USDC
+      </p>
+    </div>
+    <p style="margin-bottom: 0;">Thank you for exploring with <strong>GuideBloc.</strong>!</p>
   `;
 
   const html = getEmailLayout("Escrow Release", content);

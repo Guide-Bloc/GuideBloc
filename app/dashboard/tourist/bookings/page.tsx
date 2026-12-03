@@ -751,10 +751,30 @@ export default function TouristBookingsPage() {
               <div key={booking.id} className="card p-6 flex flex-col md:flex-row gap-6 justify-between items-start md:items-center !overflow-visible">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-xl font-bold text-dark-900">{booking.tourName}</h3>
+                    {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) ? (
+                      <button
+                        type="button"
+                        onClick={() => router.push(`/dashboard/meeting-point/${booking.id}`)}
+                        className="text-xl font-bold text-dark-900 hover:text-primary transition-colors text-left cursor-pointer"
+                        title="Open Meeting Point & Google Maps Navigation"
+                      >
+                        {booking.tourName}
+                      </button>
+                    ) : (
+                      <h3 className="text-xl font-bold text-dark-900">{booking.tourName}</h3>
+                    )}
                     <span className={`badge text-xs font-bold px-2.5 py-1 rounded-lg ${getStatusBadgeStyle(booking.status)}`}>
                       {booking.status}
                     </span>
+                    {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
+                      <button
+                        type="button"
+                        onClick={() => router.push(`/dashboard/meeting-point/${booking.id}`)}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary bg-primary/10 border border-primary/25 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <MapPin className="w-3.5 h-3.5" /> Meeting Point &amp; Maps →
+                      </button>
+                    )}
                     {booking.bookingSignature ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
                         <FileCheck className="w-3.5 h-3.5 text-emerald-600" /> EIP-712 Signed

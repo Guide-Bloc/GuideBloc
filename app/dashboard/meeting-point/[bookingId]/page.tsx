@@ -626,6 +626,14 @@ export default function MeetingPointPage() {
   const meetingLat = hasExactCoords ? booking.gig.lat : null;
   const meetingLng = hasExactCoords ? booking.gig.lng : null;
   const meetingAddress = booking?.gig?.meetingPoint || booking?.gig?.location || "Designated Tour Meeting Spot";
+  const meetingDestination =
+    hasExactCoords && meetingLat !== null && meetingLng !== null
+      ? `${meetingLat},${meetingLng}`
+      : meetingAddress;
+  const buildGoogleMapsDirUrl = (travelMode?: "driving" | "two-wheeler" | "transit" | "walking") => {
+    const base = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(meetingDestination)}`;
+    return travelMode ? `${base}&travelmode=${travelMode}` : base;
+  };
   const meetingPhoto = booking?.gig?.meetingPointPhoto || booking?.gig?.images?.[0] || "/assets/santorini.jpg";
   const fallbackMapLocations: MapLocation[] = [];
 
@@ -873,6 +881,63 @@ export default function MeetingPointPage() {
                     <Navigation className="w-3 h-3" />
                   </a>
                 </div>
+              </div>
+            </div>
+
+            {/* Direct Google Maps Launchers (Mobile App / Desktop Web, Zero API Key) */}
+            <div className="card p-4 bg-white border border-dark-200/80 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Navigation className="w-4 h-4 text-primary" />
+                  <h3 className="text-xs font-bold text-dark-900 uppercase tracking-wider">
+                    Direct Navigation via Google Maps
+                  </h3>
+                </div>
+                <span className="text-[11px] text-dark-500">
+                  Opens Maps app on phone • Web on PC
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={buildGoogleMapsDirUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-600 text-white text-xs font-bold shadow-xs transition"
+                >
+                  <Navigation className="w-3.5 h-3.5" /> Start Route (Auto)
+                </a>
+                <a
+                  href={buildGoogleMapsDirUrl("driving")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-50 hover:bg-dark-100 border border-dark-200 text-dark-800 text-xs font-semibold transition"
+                >
+                  Car / Taxi <ExternalLink className="w-3 h-3 text-dark-400" />
+                </a>
+                <a
+                  href={buildGoogleMapsDirUrl("two-wheeler")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-50 hover:bg-dark-100 border border-dark-200 text-dark-800 text-xs font-semibold transition"
+                >
+                  Motorbike / Ojek <ExternalLink className="w-3 h-3 text-dark-400" />
+                </a>
+                <a
+                  href={buildGoogleMapsDirUrl("transit")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-50 hover:bg-dark-100 border border-dark-200 text-dark-800 text-xs font-semibold transition"
+                >
+                  Public Transit <ExternalLink className="w-3 h-3 text-dark-400" />
+                </a>
+                <a
+                  href={buildGoogleMapsDirUrl("walking")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-50 hover:bg-dark-100 border border-dark-200 text-dark-800 text-xs font-semibold transition"
+                >
+                  Walking <ExternalLink className="w-3 h-3 text-dark-400" />
+                </a>
               </div>
             </div>
           </div>
