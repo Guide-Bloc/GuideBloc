@@ -280,14 +280,19 @@ export async function executePasskeyEscrowPayment(params: {
   );
 
   if (paymasterUrl) {
-    const paymaster = new CandidePaymaster(paymasterUrl);
-    const sponsoredResult = await paymaster.createSponsorPaymasterUserOperation(
-      safeAccount,
-      userOperation,
-      bundlerUrl,
-      sponsorshipPolicyId || undefined
-    );
-    userOperation = sponsoredResult.userOperation;
+    try {
+      const paymaster = new CandidePaymaster(paymasterUrl);
+      const sponsoredResult = await paymaster.createSponsorPaymasterUserOperation(
+        safeAccount,
+        userOperation,
+        bundlerUrl,
+        sponsorshipPolicyId || undefined
+      );
+      userOperation = sponsoredResult.userOperation;
+    } catch (pmErr: any) {
+      const detail = pmErr?.cause?.message || pmErr?.message || "Paymaster sponsorship failed";
+      throw new Error(`Paymaster error: ${detail}`);
+    }
   }
 
   const webauthnSigner = fromSafeWebauthn({
