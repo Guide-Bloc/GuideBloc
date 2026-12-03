@@ -14,6 +14,7 @@ const statusColors: Record<string, string> = {
   PENDING: "bg-yellow-500/10 text-yellow-600",
   AWAITING_PAYMENT: "bg-orange-500/10 text-orange-600",
   CONFIRMED: "bg-blue-500/10 text-blue-600",
+  IN_PROGRESS: "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30",
   COMPLETED: "bg-green-500/10 text-green-600",
   CANCELLED: "bg-red-500/10 text-red-600",
   DISPUTED: "bg-purple-500/10 text-purple-600",
@@ -260,8 +261,22 @@ export default function GuideBookingsPage() {
                                 </button>
                               </>
                             )}
-                            {(b.status === "CONFIRMED" || b.status === "FUNDED" || b.status === "PAID") && (
+                            {["CONFIRMED", "FUNDED", "PAID", "IN_PROGRESS"].includes(b.status) && (
                               <div className="flex flex-wrap items-center gap-2">
+                                {b.status !== "IN_PROGRESS" ? (
+                                  <button
+                                    onClick={() => handleUpdateStatus(b.id, "IN_PROGRESS")}
+                                    className="btn-ghost text-xs px-2.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-lg font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all whitespace-nowrap"
+                                    title="Mark tour as currently in progress after meeting the tourist"
+                                  >
+                                    <CheckCircle className="w-3.5 h-3.5" /> Start Tour
+                                  </button>
+                                ) : (
+                                  <span className="text-[11px] px-2.5 py-1 bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 rounded-lg font-bold inline-flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                                    Tour Sedang Berlangsung
+                                  </span>
+                                )}
                                 <button
                                   onClick={() => router.push(`/dashboard/meeting-point/${b.id}`)}
                                   className="btn-ghost text-xs px-2.5 py-1.5 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-lg font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all whitespace-nowrap"

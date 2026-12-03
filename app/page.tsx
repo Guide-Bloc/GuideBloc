@@ -450,7 +450,7 @@ export default function HomePage() {
                                     : "bg-white/90 text-primary"
                                 }`}
                               >
-                                {booking.status === "IN_PROGRESS" ? "In Progress" : "Confirmed"}
+                                {booking.status === "IN_PROGRESS" ? "Tour Sedang Berlangsung" : "Confirmed"}
                               </span>
                             </div>
                           </div>

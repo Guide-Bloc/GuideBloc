@@ -91,6 +91,23 @@ export async function PATCH(
       return NextResponse.json({ message: "Booking not found" }, { status: 404 });
     }
 
+    // ─── IN_PROGRESS: Only the assigned Guide can mark tour as started ──────
+    if (status === "IN_PROGRESS") {
+      const user = session.user as any;
+      if (booking.gig.guide.id !== user.id && user.role !== "ADMIN") {
+        return NextResponse.json(
+          { message: "Only the assigned Tour Guide can start the tour." },
+          { status: 403 }
+        );
+      }
+      if (!["CONFIRMED", "PAID", "IN_PROGRESS"].includes(booking.status)) {
+        return NextResponse.json(
+          { message: "Tour can only be started after booking is confirmed." },
+          { status: 400 }
+        );
+      }
+    }
+
     // ─── CONFIRMED: Verify payment before accepting ─────────────────────────
     if (status === "CONFIRMED") {
       if (!txHash || txHash === "N/A") {
@@ -197,6 +214,7 @@ export async function PATCH(
       where: { id: id },
       data: {
         status,
+        ...(status === "IN_PROGRESS" && !booking.startedAt && { startedAt: new Date() }),
         ...(txHash && { txHash }),
         ...(paymentNetwork && { paymentNetwork }),
         ...(proofPhoto && { proofPhoto }),

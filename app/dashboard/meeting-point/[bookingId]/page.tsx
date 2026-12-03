@@ -723,11 +723,17 @@ export default function MeetingPointPage() {
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold text-dark-900 tracking-tight">Meeting Point Helper</h1>
                 <span className="badge text-[10px] bg-primary/10 text-primary font-semibold">
                   Live Radar
                 </span>
+                {booking.status === "IN_PROGRESS" && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 text-[11px] font-bold">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                    Tour Sedang Berlangsung
+                  </span>
+                )}
               </div>
               <p className="text-xs text-dark-500 line-clamp-1 mt-0.5">
                 {booking.gig?.title || "Tour Destination"}
@@ -735,12 +741,41 @@ export default function MeetingPointPage() {
             </div>
           </div>
 
-          {countdown && (
-            <div className="flex items-center gap-2 bg-dark-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-medium self-start sm:self-auto shadow-sm">
-              <Clock className="w-3.5 h-3.5 text-primary" />
-              <span>{countdown}</span>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {dashRole === "guide" && ["CONFIRMED", "PAID", "FUNDED"].includes(booking.status) && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const toastId = toast.loading("Starting tour...");
+                  try {
+                    const res = await fetch(`/api/bookings/${booking.id}`, {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ status: "IN_PROGRESS" }),
+                    });
+                    if (!res.ok) {
+                      const err = await res.json().catch(() => ({}));
+                      throw new Error(err.message || "Failed to start tour");
+                    }
+                    setBooking((prev: any) => (prev ? { ...prev, status: "IN_PROGRESS", startedAt: new Date().toISOString() } : prev));
+                    toast.success("Tour Sedang Berlangsung!", { id: toastId });
+                  } catch (err: any) {
+                    toast.error(err?.message || "Could not start tour", { id: toastId });
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer"
+              >
+                <CheckCircle className="w-3.5 h-3.5" /> Start Tour (Sedang Berlangsung)
+              </button>
+            )}
+
+            {countdown && (
+              <div className="flex items-center gap-2 bg-dark-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-medium shadow-sm">
+                <Clock className="w-3.5 h-3.5 text-primary" />
+                <span>{countdown}</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Responsive Grid: Map + Right Action Panel */}

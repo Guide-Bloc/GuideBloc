@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
-  ShieldCheck, X, Loader2, CheckCircle2, Camera, Upload, Info, Check, ExternalLink, Image as ImageIcon
+  ShieldCheck, X, Loader2, CheckCircle2, Camera, Upload, Info, Check, ExternalLink, Image as ImageIcon, MapPin, Lock, Clock
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
@@ -27,6 +27,61 @@ export default function TourVerificationModal({
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [confirmedTxHash, setConfirmedTxHash] = useState<string | null>(null);
+
+  // Geofence & Time-Window Lock state
+  const [geofenceStatus, setGeofenceStatus] = useState<"checking" | "verified" | "outside" | "denied" | "no_coords">("checking");
+  const [distanceKm, setDistanceKm] = useState<number | null>(null);
+
+  const gigLat = typeof booking?.gig?.lat === "number" ? booking.gig.lat : null;
+  const gigLng = typeof booking?.gig?.lng === "number" ? booking.gig.lng : null;
+  const hasGigCoords = gigLat !== null && gigLng !== null && Number.isFinite(gigLat) && Number.isFinite(gigLng);
+
+  // Time-Window Lock: Tour must be IN_PROGRESS (started by Guide) or already completion-requested
+  const isTourStarted = booking?.status === "IN_PROGRESS" || Boolean(booking?.startedAt) || Boolean(booking?.completionRequestedAt);
+  const bookingDateObj = booking?.bookingDate ? new Date(booking.bookingDate) : null;
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const bookingDayStart = bookingDateObj ? new Date(bookingDateObj) : null;
+  if (bookingDayStart) bookingDayStart.setHours(0, 0, 0, 0);
+  const isTourDayReached = !bookingDayStart || todayStart.getTime() >= bookingDayStart.getTime();
+  const isTimeWindowOpen = isTourStarted && isTourDayReached;
+
+  const verifyGeofence = React.useCallback(() => {
+    if (!hasGigCoords || booking?.meetSession?.proximityDetected) {
+      setGeofenceStatus(booking?.meetSession?.proximityDetected ? "verified" : "no_coords");
+      return;
+    }
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeofenceStatus("denied");
+      return;
+    }
+    setGeofenceStatus("checking");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const R = 6371;
+        const dLat = ((gigLat! - pos.coords.latitude) * Math.PI) / 180;
+        const dLon = ((gigLng! - pos.coords.longitude) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos((pos.coords.latitude * Math.PI) / 180) *
+            Math.cos((gigLat! * Math.PI) / 180) *
+            Math.sin(dLon / 2) ** 2;
+        const distKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        setDistanceKm(distKm);
+        setGeofenceStatus(distKm <= 10 ? "verified" : "outside");
+      },
+      () => {
+        setGeofenceStatus("denied");
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }, [hasGigCoords, gigLat, gigLng, booking?.meetSession?.proximityDetected]);
+
+  useEffect(() => {
+    verifyGeofence();
+  }, [verifyGeofence]);
+
+  const isUploadLocked = !isTimeWindowOpen || geofenceStatus === "outside";
 
   // Financial calculations
   const totalPrice = Number(booking?.totalPriceUSD ?? booking?.amountUSD ?? 0);
@@ -203,20 +258,90 @@ export default function TourVerificationModal({
           </div>
         </div>
 
-        {/* Optional Proof Photo Upload Section */}
-        <div className="space-y-2">
+        {/* Geofence & Time-Window Lock Proof Photo Section */}
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-dark-800 uppercase tracking-wider flex items-center gap-1.5">
               <Camera className="w-3.5 h-3.5 text-primary" />
-              Tour Photo (Dispute Evidence)
+              Proof of Tour Photo
             </label>
-            <span className="text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
-              Optional
+            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <MapPin className="w-3 h-3" /> Geofence + Time Lock
             </span>
           </div>
 
-          <div className="border-2 border-dashed border-dark-200 hover:border-primary/60 rounded-2xl p-4 text-center transition-all bg-dark-50/50 relative overflow-hidden">
-            {photoUrl ? (
+          {/* Lock Status Indicators */}
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${
+              isTimeWindowOpen
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "bg-amber-50 border-amber-200 text-amber-800"
+            }`}>
+              {isTimeWindowOpen ? <Clock className="w-3.5 h-3.5 flex-shrink-0" /> : <Lock className="w-3.5 h-3.5 flex-shrink-0" />}
+              <span className="font-semibold leading-tight">
+                {!isTourStarted
+                  ? "Menunggu Guide klik Start Tour"
+                  : !isTourDayReached
+                  ? "Terbuka di hari jadwal tour"
+                  : "Tour In Progress (Unlocked)"}
+              </span>
+            </div>
+
+            <div className={`p-2.5 rounded-xl border flex items-center justify-between gap-1.5 ${
+              geofenceStatus === "verified" || geofenceStatus === "no_coords"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                : geofenceStatus === "outside"
+                ? "bg-rose-50 border-rose-200 text-rose-800"
+                : "bg-slate-50 border-slate-200 text-slate-700"
+            }`}>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                <span className="font-semibold truncate">
+                  {geofenceStatus === "checking"
+                    ? "Checking GPS..."
+                    : geofenceStatus === "verified"
+                    ? "GPS Area Verified"
+                    : geofenceStatus === "no_coords"
+                    ? "Area Check Ready"
+                    : geofenceStatus === "outside"
+                    ? `Outside (${distanceKm?.toFixed(1)} km)`
+                    : "GPS Permission Needed"}
+                </span>
+              </div>
+              {(geofenceStatus === "outside" || geofenceStatus === "denied") && (
+                <button
+                  type="button"
+                  onClick={verifyGeofence}
+                  className="text-[10px] font-bold underline flex-shrink-0 cursor-pointer"
+                >
+                  Retry
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className={`border-2 border-dashed rounded-2xl p-4 text-center transition-all relative overflow-hidden ${
+            isUploadLocked
+              ? "border-dark-200 bg-dark-100/70 opacity-75"
+              : "border-dark-200 hover:border-primary/60 bg-dark-50/50"
+          }`}>
+            {isUploadLocked ? (
+              <div className="py-5 space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center mx-auto">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <p className="text-xs font-bold text-dark-800">
+                  Upload Proof of Photo Terkunci
+                </p>
+                <p className="text-[11px] text-dark-500 max-w-xs mx-auto">
+                  {!isTourStarted
+                    ? "Guide harus menekan tombol 'Start Tour' saat bertemu di lokasi terlebih dahulu."
+                    : !isTourDayReached
+                    ? "Upload hanya terbuka pada tanggal jadwal tour berlangsung."
+                    : `Posisi GPS kamu (${distanceKm?.toFixed(1)} km) berada di luar area lokasi tour (maks 10 km).`}
+                </p>
+              </div>
+            ) : photoUrl ? (
               <div className="space-y-3">
                 <div className="relative rounded-xl overflow-hidden border border-dark-200 max-h-48 bg-black/5 flex items-center justify-center">
                   <img 
@@ -233,6 +358,7 @@ export default function TourVerificationModal({
                   <input 
                     type="file" 
                     accept="image/*" 
+                    capture="environment"
                     onChange={handlePhotoUpload} 
                     className="hidden" 
                   />
@@ -244,14 +370,15 @@ export default function TourVerificationModal({
                   <Upload className="w-6 h-6" />
                 </div>
                 <span className="text-xs font-bold text-dark-800">
-                  Upload Photo of Tourist & Tour Guide Together
+                  Capture / Upload Photo of Tourist &amp; Tour Guide Together
                 </span>
                 <span className="text-[10px] text-dark-400 mt-1">
-                  JPG, PNG, or WEBP (Max 5MB)
+                  JPG, PNG, or WEBP (Max 5MB) • Camera Ready
                 </span>
                 <input 
                   type="file" 
                   accept="image/*" 
+                  capture="environment"
                   onChange={handlePhotoUpload} 
                   className="hidden" 
                   required

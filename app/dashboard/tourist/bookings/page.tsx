@@ -69,7 +69,6 @@ export default function TouristBookingsPage() {
   const [tipBooking, setTipBooking] = useState<any | null>(null);
 
   const [hiddenBookingIds, setHiddenBookingIds] = useState<string[]>([]);
-  const [signingBookingId, setSigningBookingId] = useState<string | null>(null);
 
   // Dispute modal states (optional photo evidence per specification)
   const [disputeBooking, setDisputeBooking] = useState<any | null>(null);
@@ -91,62 +90,6 @@ export default function TouristBookingsPage() {
       }
     }
   }, []);
-
-  const handleSignAgreement = async (booking: any) => {
-    if (typeof window === "undefined" || !(window as any).ethereum) {
-      toast.error("Please install MetaMask or a Web3 wallet to sign the agreement terms.");
-      return;
-    }
-    setSigningBookingId(booking.id);
-    const toastId = toast.loading("Requesting EIP-712 agreement signature in wallet...");
-    try {
-      const { ethers } = await import("ethers");
-      const provider = new ethers.BrowserProvider((window as any).ethereum);
-      const accounts = await provider.send("eth_requestAccounts", []);
-      const signerAddress = accounts[0];
-
-      const { buildBookingAgreementTypedData } = await import("@/lib/crypto/eip712");
-      const typedData = buildBookingAgreementTypedData({
-        bookingId: booking.id,
-        gigTitle: booking.tourName || booking.gig?.title || "Tour Experience",
-        totalPriceUSD: booking.amountUSD || booking.totalPriceUSD || 0,
-        bookingDate: booking.bookingDate || new Date().toISOString(),
-        touristAddress: signerAddress,
-        nonce: Date.now(),
-      });
-
-      const signature = await provider.send("eth_signTypedData_v4", [
-        signerAddress.toLowerCase(),
-        JSON.stringify(typedData),
-      ]);
-
-      if (signature) {
-        const signRes = await fetch(`/api/bookings/${booking.id}/sign`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            signature,
-            touristAddress: signerAddress,
-            nonce: typedData.message.nonce,
-          }),
-        });
-
-        if (!signRes.ok) {
-          throw new Error("Failed to record signature on server");
-        }
-
-        toast.dismiss(toastId);
-        toast.success("Agreement terms signed via EIP-712!");
-        fetchBookings();
-      }
-    } catch (err: any) {
-      toast.dismiss(toastId);
-      console.error("Sign agreement error:", err);
-      toast.error(err.message || "Could not complete EIP-712 signature.");
-    } finally {
-      setSigningBookingId(null);
-    }
-  };
 
   const handleOpenDispute = async (bookingId: string) => {
     if (!disputeReason.trim()) {
@@ -679,6 +622,8 @@ export default function TouristBookingsPage() {
     switch (status) {
       case "COMPLETED":
         return "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20";
+      case "IN_PROGRESS":
+        return "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30";
       case "CANCELLED":
       case "REJECTED":
         return "bg-rose-500/10 text-rose-600 border border-rose-500/20";
@@ -763,8 +708,11 @@ export default function TouristBookingsPage() {
                     ) : (
                       <h3 className="text-xl font-bold text-dark-900">{booking.tourName}</h3>
                     )}
-                    <span className={`badge text-xs font-bold px-2.5 py-1 rounded-lg ${getStatusBadgeStyle(booking.status)}`}>
-                      {booking.status}
+                    <span className={`badge text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 ${getStatusBadgeStyle(booking.status)}`}>
+                      {booking.status === "IN_PROGRESS" && (
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                      )}
+                      {booking.status === "IN_PROGRESS" ? "Tour Sedang Berlangsung" : booking.status}
                     </span>
                     {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
                       <button
@@ -775,21 +723,6 @@ export default function TouristBookingsPage() {
                         <MapPin className="w-3.5 h-3.5" /> Meeting Point &amp; Maps →
                       </button>
                     )}
-                    {booking.bookingSignature ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
-                        <FileCheck className="w-3.5 h-3.5 text-emerald-600" /> EIP-712 Signed
-                      </span>
-                    ) : ["PENDING", "CONFIRMED", "PAID", "FUNDED"].includes(booking.status) ? (
-                      <button
-                        onClick={() => handleSignAgreement(booking)}
-                        disabled={signingBookingId === booking.id}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                        title="Sign pre-trip booking agreement terms using EIP-712 typed data"
-                      >
-                        <FileCheck className="w-3.5 h-3.5 text-indigo-600" />
-                        {signingBookingId === booking.id ? "Signing..." : "Sign Agreement (EIP-712)"}
-                      </button>
-                    ) : null}
                     {booking.status === "PENDING" && (
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 rounded-lg">
                         <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
@@ -797,7 +730,7 @@ export default function TouristBookingsPage() {
                       </span>
                     )}
                   </div>
-                  {booking.completionRequestedAt && (booking.status === "CONFIRMED" || booking.status === "PAID" || booking.status === "FUNDED") && (
+                  {booking.completionRequestedAt && ["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
                     <div className="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-950 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
                         <QrCode className="w-4 h-4 text-indigo-600 flex-shrink-0" />
@@ -856,7 +789,7 @@ export default function TouristBookingsPage() {
                     )}
 
                     {/* Primary Complete Tour Action */}
-                    {(booking.status === "FUNDED" || booking.status === "CONFIRMED" || booking.status === "PAID") && (
+                    {["FUNDED", "CONFIRMED", "PAID", "IN_PROGRESS"].includes(booking.status) && (
                       <button 
                         onClick={() => setVerificationBookingModal(booking)}
                         className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3.5 rounded-xl text-xs whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all active:scale-95 duration-200 hover:-translate-y-0.5"
@@ -936,7 +869,7 @@ export default function TouristBookingsPage() {
                                 <MessageSquare className="w-3.5 h-3.5 text-dark-400" /> Chat with Guide
                               </button>
 
-                              {["CONFIRMED", "PAID", "FUNDED"].includes(booking.status) && (
+                              {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
                                 <button
                                   onClick={() => {
                                     router.push(`/dashboard/meeting-point/${booking.id}`);
@@ -948,7 +881,7 @@ export default function TouristBookingsPage() {
                                 </button>
                               )}
 
-                              {["CONFIRMED", "PAID", "FUNDED"].includes(booking.status) && (
+                              {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
                                 <button
                                   onClick={() => {
                                     setDisputeBooking(booking);
