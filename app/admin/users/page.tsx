@@ -431,105 +431,148 @@ export default function AdminUsersPage() {
         {/* Review Identity Modal */}
         {selectedIdentityUser && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-900/60 backdrop-blur-sm p-4">
-            <div className="card max-w-lg w-full bg-white p-6 rounded-2xl shadow-2xl relative">
-              <button 
-                onClick={() => {
-                  setSelectedIdentityUser(null);
-                  setShowRejectForm(false);
-                  setRejectReasonText("");
-                }} 
-                className="absolute top-4 right-4 text-dark-400 hover:text-dark-600 text-lg cursor-pointer"
-              >
-                &times;
-              </button>
-              <div className="flex items-center gap-3 border-b border-dark-100 pb-4 mb-4">
-                <Shield className="w-6 h-6 text-primary" />
-                <div>
-                  <h3 className="font-display font-bold text-dark-900 text-lg">Identity Verification Review</h3>
-                  <p className="text-xs text-dark-400">{selectedIdentityUser.name} &bull; {selectedIdentityUser.email}</p>
+            <div className="card max-w-3xl w-full max-h-[90vh] flex flex-col bg-white rounded-2xl shadow-2xl relative overflow-hidden">
+              {/* Modal Header */}
+              <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-dark-100 flex-shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                    <Shield className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-bold text-dark-900 text-base sm:text-lg leading-tight">
+                      Identity Verification Review
+                    </h3>
+                    <p className="text-xs text-dark-500">
+                      {selectedIdentityUser.name} &bull; {selectedIdentityUser.email}
+                    </p>
+                  </div>
                 </div>
+                <button
+                  onClick={() => {
+                    setSelectedIdentityUser(null);
+                    setShowRejectForm(false);
+                    setRejectReasonText("");
+                  }}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-dark-400 hover:text-dark-700 hover:bg-dark-100 text-xl transition cursor-pointer"
+                  aria-label="Close modal"
+                >
+                  &times;
+                </button>
               </div>
 
-              <div className="space-y-4">
-                {/* ID card info */}
-                {selectedIdentityUser.idCardNumber && (
-                  <div className="bg-dark-50 p-4 rounded-xl border border-dark-100 space-y-2">
-                    <p className="text-xs font-bold text-dark-500 uppercase tracking-wider">Government ID / Passport Number</p>
-                    <p className="text-sm font-bold text-dark-900 font-mono bg-white px-2.5 py-1.5 rounded-lg border border-dark-150 inline-block">{selectedIdentityUser.idCardNumber}</p>
-                    
-                    {selectedIdentityUser.idCardPhoto ? (
-                      <div className="mt-2.5 space-y-2">
-                        <p className="text-xs font-bold text-dark-500 uppercase tracking-wider">Identity Document Photograph</p>
-                        <div className="relative w-full max-h-60 overflow-hidden rounded-xl border border-dark-200 bg-white flex items-center justify-center p-2">
-                          <img 
-                            src={selectedIdentityUser.idCardPhoto} 
-                            alt="Identity Document" 
-                            className="max-w-full max-h-56 object-contain rounded-lg"
-                          />
+              {/* Scrollable Content */}
+              <div className="p-6 overflow-y-auto space-y-5 flex-1">
+                <div
+                  className={`grid gap-4 ${
+                    selectedIdentityUser.idCardNumber && selectedIdentityUser.passportNumber
+                      ? "grid-cols-1 md:grid-cols-2"
+                      : "grid-cols-1"
+                  }`}
+                >
+                  {/* ID card info */}
+                  {selectedIdentityUser.idCardNumber && (
+                    <div className="bg-dark-50 p-4 rounded-xl border border-dark-100 flex flex-col justify-between gap-3">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-[11px] font-bold text-dark-500 uppercase tracking-wider">
+                            Government ID / NIK
+                          </p>
+                          <span className="text-xs font-bold text-dark-900 font-mono bg-white px-2.5 py-1 rounded-lg border border-dark-200">
+                            {selectedIdentityUser.idCardNumber}
+                          </span>
                         </div>
-                        <div className="flex gap-2">
+
+                        {selectedIdentityUser.idCardPhoto ? (
+                          <div className="space-y-2 pt-1">
+                            <div className="relative w-full h-56 overflow-hidden rounded-xl border border-dark-200 bg-dark-100/70 flex items-center justify-center p-2">
+                              <img
+                                src={selectedIdentityUser.idCardPhoto}
+                                alt="Identity Document"
+                                className="max-w-full max-h-full object-contain rounded-lg shadow-xs"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="h-56 rounded-xl border border-dashed border-dark-200 bg-white flex items-center justify-center">
+                            <p className="text-xs text-dark-400 italic">No identity photograph uploaded.</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {selectedIdentityUser.idCardPhoto && (
+                        <div className="flex gap-2 pt-1">
                           <a
                             href={selectedIdentityUser.idCardPhoto}
                             download={`${selectedIdentityUser.name.replace(/\s+/g, "_")}_id.png`}
-                            className="flex-1 text-center bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 rounded-lg text-[10px] font-semibold transition cursor-pointer"
+                            className="flex-1 text-center bg-primary/10 text-primary hover:bg-primary/20 px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
                           >
-                            Download Document
+                            Download
                           </a>
                           <a
                             href={selectedIdentityUser.idCardPhoto}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 text-center bg-dark-100 text-dark-700 hover:bg-dark-200 px-3 py-1.5 rounded-lg text-[10px] font-semibold transition cursor-pointer"
+                            className="flex-1 text-center bg-white border border-dark-200 text-dark-700 hover:bg-dark-100 px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
                           >
                             Open Full View
                           </a>
                         </div>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-dark-400 italic">No identity photograph uploaded.</p>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
 
-                {/* Passport info */}
-                {selectedIdentityUser.passportNumber && (
-                  <div className="bg-dark-50 p-4 rounded-xl border border-dark-100 space-y-2">
-                    <p className="text-xs font-bold text-dark-500 uppercase tracking-wider">Passport Number</p>
-                    <p className="text-sm font-bold text-dark-900 font-mono bg-white px-2.5 py-1.5 rounded-lg border border-dark-150 inline-block">{selectedIdentityUser.passportNumber}</p>
-                    
-                    {selectedIdentityUser.passportPhoto ? (
-                      <div className="mt-2.5 space-y-2">
-                        <p className="text-xs font-bold text-dark-500 uppercase tracking-wider">Passport Photograph</p>
-                        <div className="relative w-full max-h-60 overflow-hidden rounded-xl border border-dark-200 bg-white flex items-center justify-center p-2">
-                          <img 
-                            src={selectedIdentityUser.passportPhoto} 
-                            alt="Passport Document" 
-                            className="max-w-full max-h-56 object-contain rounded-lg"
-                          />
+                  {/* Passport info */}
+                  {selectedIdentityUser.passportNumber && (
+                    <div className="bg-dark-50 p-4 rounded-xl border border-dark-100 flex flex-col justify-between gap-3">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-[11px] font-bold text-dark-500 uppercase tracking-wider">
+                            Passport Number
+                          </p>
+                          <span className="text-xs font-bold text-dark-900 font-mono bg-white px-2.5 py-1 rounded-lg border border-dark-200">
+                            {selectedIdentityUser.passportNumber}
+                          </span>
                         </div>
-                        <div className="flex gap-2">
+
+                        {selectedIdentityUser.passportPhoto ? (
+                          <div className="space-y-2 pt-1">
+                            <div className="relative w-full h-56 overflow-hidden rounded-xl border border-dark-200 bg-dark-100/70 flex items-center justify-center p-2">
+                              <img
+                                src={selectedIdentityUser.passportPhoto}
+                                alt="Passport Document"
+                                className="max-w-full max-h-full object-contain rounded-lg shadow-xs"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="h-56 rounded-xl border border-dashed border-dark-200 bg-white flex items-center justify-center">
+                            <p className="text-xs text-dark-400 italic">No passport photograph uploaded.</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {selectedIdentityUser.passportPhoto && (
+                        <div className="flex gap-2 pt-1">
                           <a
                             href={selectedIdentityUser.passportPhoto}
                             download={`${selectedIdentityUser.name.replace(/\s+/g, "_")}_passport.png`}
-                            className="flex-1 text-center bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 rounded-lg text-[10px] font-semibold transition cursor-pointer"
+                            className="flex-1 text-center bg-primary/10 text-primary hover:bg-primary/20 px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
                           >
-                            Download Passport
+                            Download
                           </a>
                           <a
                             href={selectedIdentityUser.passportPhoto}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 text-center bg-dark-100 text-dark-700 hover:bg-dark-200 px-3 py-1.5 rounded-lg text-[10px] font-semibold transition cursor-pointer"
+                            className="flex-1 text-center bg-white border border-dark-200 text-dark-700 hover:bg-dark-100 px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
                           >
                             Open Full View
                           </a>
                         </div>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-dark-400 italic">No passport photograph uploaded.</p>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {showRejectForm ? (
                   <div className="space-y-3 pt-3 border-t border-dark-100">

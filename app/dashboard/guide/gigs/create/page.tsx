@@ -8,7 +8,8 @@ import {
   Rocket, Info, Image as ImageIcon, MapPin, Camera, DollarSign, Clock, Users, X,
   FileText, Globe, Loader2, AlertCircle, Calendar, CheckCircle, XCircle,
   Languages as LanguagesIcon, Sparkles, Plus, Layers, Percent, Tag, Trash2,
-  CheckCircle2, ArrowRight, ArrowLeft, Eye, Compass, ShieldCheck, Upload
+  CheckCircle2, ArrowRight, ArrowLeft, Eye, Compass, ShieldCheck, Upload,
+  Wallet, Copy, Check
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CONFIG } from "@/lib/config";
@@ -75,7 +76,23 @@ function CreateGigContent() {
   const editGigId = searchParams.get("edit");
   const { data: session } = useSession();
   const user = session?.user as any;
-  const hasWallet = !!user?.walletAddress;
+  const [smartAccountAddress, setSmartAccountAddress] = useState<string>("");
+  const [copiedWallet, setCopiedWallet] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    fetch("/api/wallet/smart-account")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.smartAccountAddress) {
+          setSmartAccountAddress(data.smartAccountAddress);
+        }
+      })
+      .catch(() => {});
+  }, [session]);
+
+  const payoutWallet = smartAccountAddress || user?.walletAddress || "";
+  const hasWallet = !!payoutWallet;
 
   // Wizard Navigation State
   const [currentStep, setCurrentStep] = useState(1);
@@ -781,8 +798,49 @@ function CreateGigContent() {
           </button>
         </div>
 
-        {/* Payout Wallet Warning Banner */}
-        {!hasWallet && (
+        {/* Payout Wallet Banner (Active or Required) */}
+        {hasWallet ? (
+          <div className="bg-emerald-50/80 border border-emerald-200 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Wallet className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="font-bold text-emerald-950 text-sm">
+                  Payout Wallet (Safe Smart Account)
+                </h4>
+                <p className="text-xs text-emerald-800 mt-0.5">
+                  Earnings from this tour (90% guide net share) will be settled automatically to this wallet:
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <code className="text-xs font-mono font-bold text-dark-900 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 break-all">
+                    {payoutWallet}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(payoutWallet);
+                      setCopiedWallet(true);
+                      toast.success("Wallet address copied!");
+                      setTimeout(() => setCopiedWallet(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[11px] font-semibold text-emerald-800 transition cursor-pointer"
+                  >
+                    {copiedWallet ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    {copiedWallet ? "Copied" : "Copy"}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard/guide/wallet")}
+              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline self-start sm:self-center whitespace-nowrap cursor-pointer"
+            >
+              Manage Wallet →
+            </button>
+          </div>
+        ) : (
           <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl flex items-start gap-3 animate-in slide-in-from-top-4 duration-300">
             <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
