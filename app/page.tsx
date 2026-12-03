@@ -26,6 +26,8 @@ import {
   Lock,
   UserCheck,
   Coins,
+  Clock,
+  Navigation,
 } from "lucide-react";
 import {
   LightningBoltIcon,
@@ -156,6 +158,7 @@ export default function HomePage() {
   const [searchInput, setSearchInput] = useState("");
   const [experiences, setExperiences] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
+  const [upcomingTours, setUpcomingTours] = useState<any[]>([]);
   const [activeBgIndex, setActiveBgIndex] = useState(0);
 
   // Auto transition hero background every 6.5 seconds
@@ -185,6 +188,41 @@ export default function HomePage() {
       })
       .catch((err) => console.error("Error fetching reviews:", err));
   }, []);
+
+  // Fetch upcoming confirmed/in-progress tours for logged-in Tourist
+  useEffect(() => {
+    const userRole = (session?.user as any)?.role;
+    if (!session || userRole === "ADMIN") {
+      setUpcomingTours([]);
+      return;
+    }
+
+    fetch("/api/bookings")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((bookings) => {
+        if (!Array.isArray(bookings)) return;
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+
+        const active = bookings
+          .filter((b: any) => {
+            const isActiveStatus =
+              b.status === "CONFIRMED" ||
+              b.status === "IN_PROGRESS" ||
+              (b.status === "PENDING" && Boolean(b.txHash));
+            if (!isActiveStatus || !b.bookingDate) return false;
+            return new Date(b.bookingDate).getTime() >= startOfToday.getTime();
+          })
+          .sort(
+            (a: any, b: any) =>
+              new Date(a.bookingDate).getTime() - new Date(b.bookingDate).getTime()
+          )
+          .slice(0, 3);
+
+        setUpcomingTours(active);
+      })
+      .catch(() => {});
+  }, [session]);
 
   const handleSearch = () => {
     const q = searchInput.trim();
@@ -342,6 +380,121 @@ export default function HomePage() {
         <div className="absolute top-[25%] -right-32 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-[55%] left-10 w-96 h-96 bg-sky-100/50 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-[10%] right-10 w-96 h-96 bg-primary-100/30 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Upcoming Tours Section (Logged-in Tourist with active upcoming bookings) */}
+        {upcomingTours.length > 0 && (
+          <section className="pt-14 pb-4 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-primary/20 shadow-xl shadow-primary/5 p-6 sm:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-1.5 border border-emerald-500/20">
+                      <Clock className="w-3.5 h-3.5" /> Upcoming Tours
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-black text-dark-900">
+                      Your Next Adventures
+                    </h2>
+                    <p className="text-xs sm:text-sm text-dark-500 mt-0.5">
+                      Click any tour below to open your live meeting point &amp; navigation.
+                    </p>
+                  </div>
+                  <Link
+                    href="/dashboard/tourist/bookings"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline self-start sm:self-center"
+                  >
+                    View All Bookings <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  {upcomingTours.map((booking: any) => {
+                    const tourDate = new Date(booking.bookingDate);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const tourDay = new Date(tourDate);
+                    tourDay.setHours(0, 0, 0, 0);
+                    const diffDays = Math.round(
+                      (tourDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+                    );
+                    const countdownLabel =
+                      diffDays === 0
+                        ? "Today"
+                        : diffDays === 1
+                        ? "Tomorrow"
+                        : `In ${diffDays} days`;
+                    const coverImg =
+                      booking.gig?.images?.[0] ||
+                      "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800";
+
+                    return (
+                      <Link
+                        key={booking.id}
+                        href={`/dashboard/meeting-point/${booking.id}`}
+                        className="group rounded-2xl border border-dark-100 bg-dark-50/60 hover:bg-white hover:border-primary/40 hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className="relative h-36 w-full overflow-hidden bg-dark-200">
+                            <img
+                              src={coverImg}
+                              alt={booking.gig?.title || "Upcoming Tour"}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                            <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                              <span className="px-2.5 py-1 rounded-full bg-dark-900/80 backdrop-blur-xs text-white text-[11px] font-bold">
+                                {countdownLabel}
+                              </span>
+                              <span
+                                className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                                  booking.status === "IN_PROGRESS"
+                                    ? "bg-emerald-500 text-white"
+                                    : "bg-white/90 text-primary"
+                                }`}
+                              >
+                                {booking.status === "IN_PROGRESS" ? "In Progress" : "Confirmed"}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="p-4 space-y-2">
+                            <h3 className="font-display font-bold text-dark-900 text-base line-clamp-1 group-hover:text-primary transition-colors">
+                              {booking.gig?.title || "Tour Experience"}
+                            </h3>
+
+                            <div className="flex items-center gap-1.5 text-xs text-dark-600">
+                              <Calendar className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                              <span>
+                                {tourDate.toLocaleDateString("en-US", {
+                                  weekday: "short",
+                                  month: "short",
+                                  day: "numeric",
+                                })}
+                                {booking.startTime ? ` • ${booking.startTime}` : ""}
+                              </span>
+                            </div>
+
+                            <div className="flex items-start gap-1.5 text-xs text-dark-600">
+                              <MapPin className="w-3.5 h-3.5 text-rose-500 flex-shrink-0 mt-0.5" />
+                              <span className="line-clamp-1">
+                                {booking.gig?.meetingPoint || booking.gig?.location || "Meeting Point"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="px-4 pb-4 pt-2 border-t border-dark-100/80 flex items-center justify-between text-xs font-bold text-primary">
+                          <span className="flex items-center gap-1.5">
+                            <Navigation className="w-3.5 h-3.5" /> Open Meeting Point
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Safe Escrow Travel Protocol Section */}
         <section className="py-24 relative overflow-hidden">
