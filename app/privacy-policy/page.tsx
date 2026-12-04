@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
               5. Cookies, Security &amp; Third-Party Infrastructure
             </h2>
             <p>
-              We use functional session cookies (via NextAuth) to keep you authenticated, Cloudflare Turnstile to protect registration and login from automated abuse, Cloudinary for media storage, and Candide ERC-4337 Bundler/Paymaster services to relay gasless Smart Account transactions. Detailed cookie usage is explained in our Cookie Policy.
+              We use functional session cookies (via NextAuth) to keep you authenticated, Cloudflare Turnstile to protect registration and login from automated abuse, Cloudinary for media storage, and ERC-4337 Account Abstraction Bundler/Paymaster infrastructure to relay gasless Smart Account transactions. Detailed cookie usage is explained in our Cookie Policy.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">

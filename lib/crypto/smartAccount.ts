@@ -223,7 +223,7 @@ async function executeSponsoredPasskeyTransactions(params: {
 
   if (!bundlerUrl) {
     throw new Error(
-      "Candide Bundler URL (NEXT_PUBLIC_CANDIDE_BUNDLER_URL) is not configured yet. Please complete the Candide setup in README / .env."
+      "Smart Account Bundler service is not configured yet. Please check your environment configuration."
     );
   }
 

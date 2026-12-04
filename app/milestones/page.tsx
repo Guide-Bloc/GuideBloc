@@ -66,7 +66,7 @@ const MILESTONES: MilestoneItem[] = [
     statusLabel: "Active Now",
     icon: Fingerprint,
     summary:
-      "Eliminated browser wallet friction by replacing MetaMask with Candide Safe Smart Accounts controlled via device biometrics and gasless UserOperations.",
+      "Eliminated browser wallet friction by replacing MetaMask with Passkey Safe Smart Accounts controlled via device biometrics and gasless UserOperations.",
     highlights: [
       "1-click gasless escrow payments signed with Fingerprint, FaceID, Windows Hello, or device PIN.",
       "Auto-provisioned Safe Smart Accounts with Backup Recovery Email & Guardian Wallet support.",

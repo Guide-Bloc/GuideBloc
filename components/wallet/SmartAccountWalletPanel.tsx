@@ -231,7 +231,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
         <div>
           <h1 className="text-2xl font-bold text-dark-900">{roleLabel} Smart Account</h1>
           <p className="text-sm text-dark-500">
-            Powered by Candide ERC-4337 &amp; Passkey Biometrics — 100% no MetaMask or browser extensions required.
+            Powered by GuideBloc ERC-4337 &amp; Passkey Biometrics — 100% no MetaMask or browser extensions required.
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold self-start sm:self-auto">

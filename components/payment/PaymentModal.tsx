@@ -501,7 +501,7 @@ export default function PaymentModal({
                   {verifyStage === 1
                     ? "Preparing Smart Account..."
                     : verifyStage === 2
-                    ? "Confirming via Candide Bundler..."
+                    ? "Confirming via Smart Account Relayer..."
                     : "Finalizing Escrow..."}
                 </h4>
                 <p className="text-xs text-dark-500 mt-1">
