@@ -731,7 +731,7 @@ export default function MeetingPointPage() {
                 {booking.status === "IN_PROGRESS" && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 text-[11px] font-bold">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                    Tour Sedang Berlangsung
+                    Tour In Progress
                   </span>
                 )}
               </div>
@@ -758,14 +758,14 @@ export default function MeetingPointPage() {
                       throw new Error(err.message || "Failed to start tour");
                     }
                     setBooking((prev: any) => (prev ? { ...prev, status: "IN_PROGRESS", startedAt: new Date().toISOString() } : prev));
-                    toast.success("Tour Sedang Berlangsung!", { id: toastId });
+                    toast.success("Tour is now In Progress!", { id: toastId });
                   } catch (err: any) {
                     toast.error(err?.message || "Could not start tour", { id: toastId });
                   }
                 }}
                 className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer"
               >
-                <CheckCircle className="w-3.5 h-3.5" /> Start Tour (Sedang Berlangsung)
+                <CheckCircle className="w-3.5 h-3.5" /> Start Tour
               </button>
             )}
 

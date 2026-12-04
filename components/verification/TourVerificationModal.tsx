@@ -280,9 +280,9 @@ export default function TourVerificationModal({
               {isTimeWindowOpen ? <Clock className="w-3.5 h-3.5 flex-shrink-0" /> : <Lock className="w-3.5 h-3.5 flex-shrink-0" />}
               <span className="font-semibold leading-tight">
                 {!isTourStarted
-                  ? "Menunggu Guide klik Start Tour"
+                  ? "Waiting for Guide to Start Tour"
                   : !isTourDayReached
-                  ? "Terbuka di hari jadwal tour"
+                  ? "Unlocks on scheduled tour date"
                   : "Tour In Progress (Unlocked)"}
               </span>
             </div>
@@ -331,14 +331,14 @@ export default function TourVerificationModal({
                   <Lock className="w-5 h-5" />
                 </div>
                 <p className="text-xs font-bold text-dark-800">
-                  Upload Proof of Photo Terkunci
+                  Proof of Photo Upload Locked
                 </p>
                 <p className="text-[11px] text-dark-500 max-w-xs mx-auto">
                   {!isTourStarted
-                    ? "Guide harus menekan tombol 'Start Tour' saat bertemu di lokasi terlebih dahulu."
+                    ? "The Tour Guide must press 'Start Tour' after meeting at the location first."
                     : !isTourDayReached
-                    ? "Upload hanya terbuka pada tanggal jadwal tour berlangsung."
-                    : `Posisi GPS kamu (${distanceKm?.toFixed(1)} km) berada di luar area lokasi tour (maks 10 km).`}
+                    ? "Upload is only unlocked on the scheduled tour date."
+                    : `Your GPS location (${distanceKm?.toFixed(1)} km) is outside the tour area (max 10 km).`}
                 </p>
               </div>
             ) : photoUrl ? (

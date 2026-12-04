@@ -712,7 +712,7 @@ export default function TouristBookingsPage() {
                       {booking.status === "IN_PROGRESS" && (
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                       )}
-                      {booking.status === "IN_PROGRESS" ? "Tour Sedang Berlangsung" : booking.status}
+                      {booking.status === "IN_PROGRESS" ? "Tour In Progress" : booking.status}
                     </span>
                     {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
                       <button

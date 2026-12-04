@@ -274,7 +274,7 @@ export default function GuideBookingsPage() {
                                 ) : (
                                   <span className="text-[11px] px-2.5 py-1 bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 rounded-lg font-bold inline-flex items-center gap-1.5">
                                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                                    Tour Sedang Berlangsung
+                                    Tour In Progress
                                   </span>
                                 )}
                                 <button
