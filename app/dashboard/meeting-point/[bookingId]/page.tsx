@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import DotsLoader from "@/components/ui/DotsLoader";
+import { getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 // Calculate Haversine distance in meters
 function getDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -768,6 +769,77 @@ export default function MeetingPointPage() {
                 <CheckCircle className="w-3.5 h-3.5" /> Start Tour
               </button>
             )}
+
+            {/* Testnet Quick Tour Completion Flow: Guide Finish -> Tourist Agree -> Release Escrow */}
+            {getNetworkConfig().networkKey !== "mainnet" &&
+              dashRole === "guide" &&
+              ["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) &&
+              (!booking.completionRequestedAt ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const toastId = toast.loading("Requesting tour completion...");
+                    try {
+                      const res = await fetch(`/api/bookings/${booking.id}/complete-request`, {
+                        method: "POST",
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) {
+                        throw new Error(data.message || "Failed to request completion");
+                      }
+                      setBooking((prev: any) =>
+                        prev ? { ...prev, completionRequestedAt: new Date().toISOString() } : prev
+                      );
+                      toast.success("Tour finish requested! Waiting for Tourist approval.", {
+                        id: toastId,
+                      });
+                    } catch (err: any) {
+                      toast.error(err?.message || "Could not request completion", { id: toastId });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" /> Finish Tour (Testnet)
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 text-xs font-bold">
+                  <Clock className="w-3.5 h-3.5" /> Awaiting Tourist Approval
+                </span>
+              ))}
+
+            {getNetworkConfig().networkKey !== "mainnet" &&
+              dashRole === "tourist" &&
+              booking.completionRequestedAt &&
+              ["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const toastId = toast.loading("Releasing escrow to Guide...");
+                    try {
+                      const res = await fetch("/api/bookings/verify", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          bookingId: booking.id,
+                          action: "TOURIST_RELEASE",
+                          proofPhoto: booking.proofPhoto || "TESTNET_AGREED_BY_TOURIST",
+                        }),
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) {
+                        throw new Error(data.message || "Failed to release escrow");
+                      }
+                      setBooking((prev: any) => (prev ? { ...prev, status: "COMPLETED" } : prev));
+                      toast.success("Tour agreed! Escrow released to Guide.", { id: toastId });
+                    } catch (err: any) {
+                      toast.error(err?.message || "Could not release escrow", { id: toastId });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer animate-pulse"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" /> Agree &amp; Release Escrow
+                </button>
+              )}
 
             {countdown && (
               <div className="flex items-center gap-2 bg-dark-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-medium shadow-sm">

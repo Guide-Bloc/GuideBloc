@@ -50,7 +50,7 @@ export async function POST(
       return NextResponse.json({ message: "Forbidden: only the guide can request completion" }, { status: 403 });
     }
 
-    const allowedStatuses = ["CONFIRMED", "PAID"];
+    const allowedStatuses = ["CONFIRMED", "PAID", "IN_PROGRESS"];
     if (!allowedStatuses.includes(booking.status)) {
       return NextResponse.json(
         { message: "Booking must be CONFIRMED or PAID to request completion. Current status: " + booking.status },

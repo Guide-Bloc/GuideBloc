@@ -177,7 +177,7 @@ export default function TourVerificationModal({
 
         setIsSuccess(true);
         toast.dismiss(toastId);
-        toast.success(`Escrow released! $${guideEarnings.toFixed(2)} USDC sent to Guide on Avalanche.`);
+        toast.success(`Escrow released! $${guideEarnings.toFixed(2)} USDC sent to Guide on ${getNetworkConfig().shortName}.`);
 
         setTimeout(() => {
           onSuccess();
