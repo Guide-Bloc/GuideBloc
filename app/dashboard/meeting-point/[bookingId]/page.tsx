@@ -712,7 +712,7 @@ export default function MeetingPointPage() {
 
   return (
     <DashboardLayout role={dashRole}>
-      <div className="space-y-4 pb-8 max-w-7xl mx-auto">
+      <div className="space-y-4 pb-24 sm:pb-8 max-w-7xl mx-auto">
         {/* Navigation & Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-dark-100 pb-4">
           <div className="flex items-center gap-3">
@@ -946,46 +946,48 @@ export default function MeetingPointPage() {
 
               {/* Bottom Meeting Point Details Card inside Map */}
               <div className="absolute bottom-3 left-3 right-3 pointer-events-auto">
-                <div className="bg-white/95 dark:bg-dark-900/95 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-dark-200/80 dark:border-dark-800 flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden border border-dark-200 flex-shrink-0 bg-dark-100">
-                    <img
-                      src={meetingPhoto}
-                      alt="Meeting point reference"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-rose-500">
-                        <MapPin className="w-3.5 h-3.5 flex-shrink-0" /> Designated Meeting Point
-                      </span>
-                      {hasExactCoords ? (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                          Verified GPS Pin
-                        </span>
-                      ) : (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 border border-amber-500/20">
-                          Address Reference
-                        </span>
-                      )}
+                <div className="bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-xl border border-dark-200/80 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border border-dark-200 flex-shrink-0 bg-dark-100">
+                      <img
+                        src={meetingPhoto}
+                        alt="Meeting point reference"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <p className="text-xs font-semibold text-dark-900 truncate mt-0.5">
-                      {meetingAddress}
-                    </p>
-                    <p className="text-[11px] text-dark-500 truncate mt-0.5">
-                      {booking.gig?.country || "Meeting coordinate locked"}
-                    </p>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-500">
+                          <MapPin className="w-3.5 h-3.5 flex-shrink-0" /> Meeting Point
+                        </span>
+                        {hasExactCoords ? (
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 whitespace-nowrap">
+                            Verified GPS Pin
+                          </span>
+                        ) : (
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-700 border border-amber-500/20 whitespace-nowrap">
+                            Address Reference
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs font-bold text-dark-900 truncate mt-0.5">
+                        {meetingAddress}
+                      </p>
+                      <p className="text-[11px] text-dark-500 truncate mt-0.5">
+                        {booking.gig?.country || "Meeting coordinate locked"}
+                      </p>
+                    </div>
                   </div>
 
                   <a
                     href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-shrink-0 bg-primary hover:bg-primary-600 text-white font-semibold py-2 px-3 rounded-xl text-xs flex items-center gap-1 shadow-sm transition-all"
+                    className="w-full sm:w-auto flex-shrink-0 bg-primary hover:bg-primary-600 text-white font-semibold py-2 px-3.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
                   >
                     <span>Navigate</span>
-                    <Navigation className="w-3 h-3" />
+                    <Navigation className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>

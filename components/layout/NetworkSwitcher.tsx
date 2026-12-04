@@ -3,31 +3,33 @@
 import { useState } from "react";
 import { Globe, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 /**
- * Floating bottom-corner network switch between Testnet (Avalanche Fuji)
- * and Mainnet (Avalanche C-Chain — Coming Soon).
+ * Floating bottom-corner network switch between active Testnet
+ * and Mainnet (Coming Soon).
  */
 export default function NetworkSwitcher() {
   const [selectedView, setSelectedView] = useState<"testnet" | "mainnet">("testnet");
+  const netCfg = getNetworkConfig();
 
   const handleToggle = (target: "testnet" | "mainnet") => {
     if (target === "mainnet") {
       setSelectedView("mainnet");
-      toast.info("Avalanche Mainnet is Coming Soon! Platform is currently live on Fuji Testnet.");
+      toast.info(`Mainnet is Coming Soon! Platform is currently live on ${netCfg.shortName}.`);
       return;
     }
     setSelectedView("testnet");
-    toast.success("Switched to Avalanche Fuji Testnet (Active)");
+    toast.success(`Switched to ${netCfg.shortName} (Active)`);
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 select-none">
+    <div className="fixed bottom-2.5 right-2.5 sm:bottom-4 sm:right-4 scale-90 origin-bottom-right sm:scale-100 z-50 flex flex-col items-end gap-2 select-none">
       {selectedView === "mainnet" && (
         <div className="bg-dark-900/95 backdrop-blur-md text-white border border-amber-400/40 rounded-xl px-3.5 py-2 shadow-xl text-xs flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
           <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
           <span>
-            <strong className="text-amber-300">Mainnet Coming Soon</strong> — Smart contracts are currently active on Fuji Testnet.
+            <strong className="text-amber-300">Mainnet Coming Soon</strong> — Smart contracts are currently active on {netCfg.shortName}.
           </span>
           <button
             type="button"

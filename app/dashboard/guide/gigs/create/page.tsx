@@ -1699,10 +1699,10 @@ function CreateGigContent() {
                           </span>
                         </div>
 
-                        <div className="flex gap-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
                           <input
                             type="text"
-                            className="flex-grow p-2 px-3 bg-white border border-dark-200 rounded-xl focus:border-emerald-500 outline-none text-dark-950 text-xs"
+                            className="min-w-0 flex-1 w-full p-2 px-3 bg-white border border-dark-200 rounded-xl focus:border-emerald-500 outline-none text-dark-950 text-xs"
                             placeholder="Type inclusion & press Enter..."
                             value={packagePerkInput[idx] || ""}
                             onChange={(e) => setPackagePerkInput({ ...packagePerkInput, [idx]: e.target.value })}
@@ -1781,10 +1781,10 @@ function CreateGigContent() {
                           </span>
                         </div>
 
-                        <div className="flex gap-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
                           <input
                             type="text"
-                            className="flex-grow p-2 px-3 bg-white border border-dark-200 rounded-xl focus:border-red-500 outline-none text-dark-950 text-xs"
+                            className="min-w-0 flex-1 w-full p-2 px-3 bg-white border border-dark-200 rounded-xl focus:border-red-500 outline-none text-dark-950 text-xs"
                             placeholder="Type exclusion & press Enter..."
                             value={packageExcludeInput[idx] || ""}
                             onChange={(e) => setPackageExcludeInput({ ...packageExcludeInput, [idx]: e.target.value })}
@@ -2140,20 +2140,20 @@ function CreateGigContent() {
                 </div>
 
                 {/* Algorithmic Boost Card */}
-                <div className="p-5 rounded-3xl border-2 border-secondary/30 bg-secondary/5 relative overflow-hidden space-y-3">
-                  <div className="flex justify-between items-start">
-                    <div className="pr-4">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Rocket className="w-5 h-5 text-secondary" />
-                        <h3 className="text-base font-black text-dark-900">
+                <div className="p-4 sm:p-5 rounded-3xl border-2 border-secondary/30 bg-secondary/5 relative overflow-hidden space-y-3">
+                  <div className="flex justify-between items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                        <Rocket className="w-5 h-5 text-secondary shrink-0" />
+                        <h3 className="text-sm sm:text-base font-black text-dark-900">
                           Algorithmic Boost (Featured Ranking)
                         </h3>
-                        <span className="text-[10px] font-black uppercase tracking-wider bg-secondary/20 text-secondary px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-black uppercase tracking-wider bg-secondary/20 text-secondary px-2 py-0.5 rounded-full whitespace-nowrap">
                           Recommended
                         </span>
                       </div>
                       <p className="text-xs text-dark-600 leading-relaxed">
-                        Pay a one-time <strong>{CONFIG.FEATURED_GIG_PRICE} USDC</strong> Web3 network fee to boost your gig to the top of the search & explore results for 7 days.
+                        Pay a one-time <strong>{CONFIG.FEATURED_GIG_PRICE} USDC</strong> Web3 network fee to boost your gig to the top of the search &amp; explore results for 7 days.
                       </p>
                     </div>
 
@@ -2184,7 +2184,7 @@ function CreateGigContent() {
         </div>
 
         {/* STICKY BOTTOM NAVIGATION BAR */}
-        <div className="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md p-4 rounded-3xl border border-dark-200 shadow-xl flex items-center justify-between gap-4">
+        <div className="sticky bottom-16 sm:bottom-4 z-30 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-3xl border border-dark-200 shadow-xl flex items-center justify-between gap-3 sm:gap-4">
           <button
             type="button"
             onClick={handlePrevStep}
