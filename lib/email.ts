@@ -22,18 +22,11 @@ function getEmailLayout(title: string, contentHtml: string): string {
       <div style="max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden; background-color: #ffffff; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);">
         <!-- Header Banner -->
         <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%); padding: 32px 24px; text-align: center;">
-          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto 12px auto;">
-            <tr>
-              <td style="vertical-align: middle; padding-right: 10px;">
-                <div style="width: 38px; height: 38px; line-height: 38px; border-radius: 11px; background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%); color: #ffffff; font-weight: 900; font-size: 20px; text-align: center; box-shadow: 0 4px 10px rgba(56, 189, 248, 0.35);">
-                  G
-                </div>
-              </td>
-              <td style="vertical-align: middle;">
-                <span style="font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">GuideBloc<span style="color: #38bdf8;">.</span></span>
-              </td>
-            </tr>
-          </table>
+          <img
+            src="https://www.guidebloc.com/assets/assemble.png"
+            alt="GuideBloc."
+            style="height: 44px; width: auto; max-width: 220px; display: block; margin: 0 auto 12px auto;"
+          />
           <div style="display: inline-block; padding: 5px 14px; border-radius: 999px; background-color: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); color: #e0f2fe; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;">
             ${title}
           </div>
