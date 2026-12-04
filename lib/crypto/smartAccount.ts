@@ -227,19 +227,34 @@ async function executeSponsoredPasskeyTransactions(params: {
     );
   }
 
-  const isInit = !params.isSmartAccountDeployed;
+  const provider = new ethers.JsonRpcProvider(cfg.rpcUrl);
+  const deployedCode = await provider.getCode(params.smartAccountAddress).catch(() => "0x");
+  const isActuallyDeployed = deployedCode !== "0x" && deployedCode.length > 2;
+  const isInit = !isActuallyDeployed;
+
   const safeAccount = isInit
     ? SafeAccountV0_3_0.initializeNewAccount([pubKey])
     : new SafeAccountV0_3_0(params.smartAccountAddress);
 
-  let userOperation = await safeAccount.createUserOperation(
-    params.transactions,
-    cfg.rpcUrl,
-    bundlerUrl,
-    {
-      dummySignerSignaturePairs: [WebauthnDummySignerSignaturePair],
-    }
-  );
+  let userOperation;
+  try {
+    userOperation = await safeAccount.createUserOperation(
+      params.transactions,
+      cfg.rpcUrl,
+      bundlerUrl,
+      {
+        dummySignerSignaturePairs: [WebauthnDummySignerSignaturePair],
+      }
+    );
+  } catch (estErr: any) {
+    const rawDetail =
+      estErr?.cause?.cause?.message ||
+      estErr?.cause?.message ||
+      estErr?.aaCode ||
+      estErr?.message ||
+      "Gas estimation failed";
+    throw new Error(`Smart Account simulation failed: ${rawDetail}`);
+  }
 
   if (paymasterUrl) {
     try {
@@ -310,6 +325,12 @@ export async function executePasskeyEscrowPayment(params: {
     params.guideAddress && ethers.isAddress(params.guideAddress)
       ? ethers.getAddress(params.guideAddress)
       : cfg.treasuryAddress;
+
+  if (resolvedGuide.toLowerCase() === params.smartAccountAddress.toLowerCase()) {
+    throw new Error(
+      "Cannot book & pay using the same Smart Account address as the Tour Guide payout wallet."
+    );
+  }
 
   const amountUnits = ethers.parseUnits(params.amountUSD.toFixed(6), 6);
   const bookingIdBytes32 = ethers.encodeBytes32String(params.bookingId.slice(0, 31));
