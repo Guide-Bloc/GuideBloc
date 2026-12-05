@@ -213,15 +213,31 @@ export async function PATCH(
     let onChainRefundTxHash: string | null = null;
     let resolvedCancellationTier: string | null = null;
     let cancellationLabel = "100% Full Refund";
+    let cancelledByGuide = false;
 
     if (status === "CANCELLED") {
+      const caller = session.user as any;
+      const isTourist = caller.id === booking.touristId;
+      const isGuide = caller.id === booking.gig.guide.id;
+      const isAdmin = caller.role === "ADMIN";
+
+      if (!isTourist && !isGuide && !isAdmin) {
+        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+      }
+
       if (booking.status === "IN_PROGRESS" || booking.status === "COMPLETED") {
         return NextResponse.json(
           { message: "Cannot cancel a tour that is already in progress or completed. Please open a dispute instead." },
           { status: 400 }
         );
       }
-      const tier = computeCancellationTier(booking.bookingDate);
+
+      cancelledByGuide = isGuide && !isTourist;
+      const tier = computeCancellationTier(
+        booking.bookingDate,
+        undefined,
+        cancelledByGuide ? "GUIDE" : "TOURIST"
+      );
       resolvedCancellationTier = tier.tier;
       cancellationLabel = tier.label;
 
@@ -383,8 +399,51 @@ export async function PATCH(
       }
     }
 
-    // ─── CANCELLED: Refund record update ──────────────────────────────────
+    // ─── CANCELLED: Refund record update & Guide penalty (if guide cancelled) ──
     if (status === "CANCELLED") {
+      let guidePenaltySummary = "";
+      if (cancelledByGuide) {
+        try {
+          const guide = await prisma.user.findUnique({
+            where: { id: booking.gig.guide.id },
+            select: { id: true, xp: true, level: true },
+          });
+          const guideCancelCount = await prisma.booking.count({
+            where: {
+              gig: { guideId: booking.gig.guide.id },
+              cancellationTier: "GUIDE_CANCELLED_100",
+            },
+          });
+
+          const xpPenalty = 50;
+          const newXp = Math.max(0, (guide?.xp || 0) - xpPenalty);
+          const newLevel = Math.floor(newXp / 1000) + 1;
+          const shouldSuspend = guideCancelCount >= 3;
+
+          await prisma.user.update({
+            where: { id: booking.gig.guide.id },
+            data: {
+              xp: newXp,
+              level: newLevel,
+              ...(shouldSuspend && { isBlocked: true }),
+            },
+          });
+
+          await prisma.warning.create({
+            data: {
+              userId: booking.gig.guide.id,
+              adminId: "SYSTEM",
+              reason: "Guide-Initiated Booking Cancellation",
+              details: `You cancelled "${booking.gig.title}". The tourist received a 100% refund, -${xpPenalty} XP was deducted (${guideCancelCount}/3 cancellations).${shouldSuspend ? " Your account has been suspended due to reaching 3 guide cancellations." : ""}`,
+            },
+          });
+
+          guidePenaltySummary = `\n\nPenalty applied: -${xpPenalty} XP (${guideCancelCount}/3 guide cancellations recorded).${shouldSuspend ? " Account suspended for exceeding the 3-cancellation limit." : ""}`;
+        } catch (penaltyErr) {
+          console.error("Failed to apply guide cancellation penalty:", penaltyErr);
+        }
+      }
+
       // Notifications for both parties
       try {
         await prisma.mail.create({
@@ -397,8 +456,8 @@ export async function PATCH(
         await prisma.mail.create({
           data: {
             recipientId: booking.gig.guideId,
-            subject: "Booking Cancelled",
-            body: `The booking for your tour "${booking.gig.title}" has been cancelled (${cancellationLabel}).`,
+            subject: cancelledByGuide ? "Booking Cancelled (Guide Penalty Applied)" : "Booking Cancelled",
+            body: `The booking for your tour "${booking.gig.title}" has been cancelled (${cancellationLabel}).${guidePenaltySummary}`,
           },
         });
       } catch (mailErr) {

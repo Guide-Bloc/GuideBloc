@@ -2,7 +2,7 @@ import { ethers } from "ethers";
 import { getNetworkConfig } from "./networkConfig";
 
 export interface CancellationTierResult {
-  tier: "FULL_100" | "PARTIAL_70_30" | "PARTIAL_50_50" | "TOURIST_NOSHOW_0" | "GUIDE_NOSHOW_100";
+  tier: "FULL_100" | "PARTIAL_70_30" | "PARTIAL_50_50" | "TOURIST_NOSHOW_0" | "GUIDE_NOSHOW_100" | "GUIDE_CANCELLED_100";
   touristBps: number;
   touristPct: number;
   guidePct: number;
@@ -10,13 +10,23 @@ export interface CancellationTierResult {
 }
 
 /**
- * Computes the 4-tier cancellation split based on hours remaining before tour start
- * or an explicit No-Show determination.
+ * Computes the 4-tier cancellation split based on hours remaining before tour start,
+ * guide-initiated cancellation (always 100% refund to tourist), or an explicit No-Show determination.
  */
 export function computeCancellationTier(
   bookingDate: Date | string,
-  noShowRole?: "TOURIST" | "GUIDE"
+  noShowRole?: "TOURIST" | "GUIDE",
+  cancelledBy?: "TOURIST" | "GUIDE" | "ADMIN"
 ): CancellationTierResult {
+  if (cancelledBy === "GUIDE") {
+    return {
+      tier: "GUIDE_CANCELLED_100",
+      touristBps: 10000,
+      touristPct: 100,
+      guidePct: 0,
+      label: "100% Full Refund (Cancelled by Guide)",
+    };
+  }
   if (noShowRole === "GUIDE") {
     return {
       tier: "GUIDE_NOSHOW_100",
