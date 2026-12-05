@@ -97,6 +97,7 @@ export default function Navbar() {
         { label: "Explore", href: "/explore" },
         { label: "How It Works", href: "/how-it-works" },
         { label: "About", href: "/about" },
+        { label: "Milestones", href: "/milestones" },
         { label: "For Guides", href: "/freelancer" },
       ]
     : isAdmin
