@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { 
   Sparkles, Code2, Coins, TrendingUp, Terminal, 
-  Bot, CheckCircle2, Mail, ShieldCheck, ArrowRight
+  Bot, CheckCircle2, Mail, ShieldCheck, ArrowRight,
+  Palette, Compass, Shield
 } from "lucide-react";
 
 export const metadata = {
@@ -56,7 +57,7 @@ export default function TeamPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           
           {/* Founder & CEO */}
           <div className="bg-white rounded-3xl p-8 border border-dark-200 shadow-lg hover:shadow-2xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
@@ -156,6 +157,138 @@ export default function TeamPage() {
             </div>
           </div>
 
+          {/* Rafi */}
+          <div className="bg-white rounded-3xl p-8 border border-dark-200 shadow-lg hover:shadow-2xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform" />
+            <div>
+              <div className="flex items-center gap-5 mb-6">
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-emerald-500/30 shadow-md flex-shrink-0 bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center text-white">
+                  <Compass className="w-9 h-9" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full uppercase tracking-wider inline-block mb-1">
+                    Operations &amp; Growth
+                  </span>
+                  <h3 className="text-2xl font-black text-dark-900 font-display">
+                    Rafi
+                  </h3>
+                  <p className="text-xs text-dark-500 font-medium">
+                    Product &amp; Community Operations
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-dark-600 text-sm leading-relaxed mb-6">
+                Driving local guide onboarding, destination partnerships, and marketplace operations to ensure seamless real-world travel experiences for both travelers and guides.
+              </p>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {["Guide Onboarding", "Operations", "Community Growth", "Partnerships"].map((tag) => (
+                  <span key={tag} className="text-xs font-semibold bg-dark-50 border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-dark-100 flex items-center justify-between">
+              <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4" /> Core Team
+              </span>
+              <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                GuideBloc Ops
+              </span>
+            </div>
+          </div>
+
+          {/* Pbyan */}
+          <div className="bg-white rounded-3xl p-8 border border-dark-200 shadow-lg hover:shadow-2xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-sky-500/10 rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform" />
+            <div>
+              <div className="flex items-center gap-5 mb-6">
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-sky-500/30 shadow-md flex-shrink-0 bg-gradient-to-br from-sky-600 to-blue-800 flex items-center justify-center text-white">
+                  <Palette className="w-9 h-9" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full uppercase tracking-wider inline-block mb-1">
+                    Product Design &amp; UI
+                  </span>
+                  <h3 className="text-2xl font-black text-dark-900 font-display">
+                    Pbyan
+                  </h3>
+                  <p className="text-xs text-dark-500 font-medium">
+                    UI/UX &amp; Frontend Experience
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-dark-600 text-sm leading-relaxed mb-6">
+                Crafting intuitive travel booking flows, responsive Web3 interfaces, and frictionless Passkey Smart Account experiences across desktop and mobile.
+              </p>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {["UI/UX Design", "Frontend Systems", "Design Language", "Mobile UX"].map((tag) => (
+                  <span key={tag} className="text-xs font-semibold bg-dark-50 border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-dark-100 flex items-center justify-between">
+              <span className="text-xs font-semibold text-sky-600 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4" /> Core Team
+              </span>
+              <span className="text-xs font-mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">
+                Design &amp; Frontend
+              </span>
+            </div>
+          </div>
+
+          {/* Joan */}
+          <div className="bg-white rounded-3xl p-8 border border-dark-200 shadow-lg hover:shadow-2xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform" />
+            <div>
+              <div className="flex items-center gap-5 mb-6">
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-md flex-shrink-0 bg-gradient-to-br from-amber-600 to-orange-800 flex items-center justify-center text-white">
+                  <Shield className="w-9 h-9" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full uppercase tracking-wider inline-block mb-1">
+                    Security &amp; QA
+                  </span>
+                  <h3 className="text-2xl font-black text-dark-900 font-display">
+                    Joan
+                  </h3>
+                  <p className="text-xs text-dark-500 font-medium">
+                    Protocol Security &amp; Risk Research
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-dark-600 text-sm leading-relaxed mb-6">
+                Auditing escrow refund rules, dispute-window safeguards, and traveler safety mechanisms to keep on-chain settlements reliable and tamper-resistant.
+              </p>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {["Escrow Security", "QA & Testing", "Dispute Rules", "Risk Control"].map((tag) => (
+                  <span key={tag} className="text-xs font-semibold bg-dark-50 border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-dark-100 flex items-center justify-between">
+              <span className="text-xs font-semibold text-amber-600 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4" /> Core Team
+              </span>
+              <span className="text-xs font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+                Security &amp; QA
+              </span>
+            </div>
+          </div>
+
         </div>
       </section>
 
@@ -174,7 +307,7 @@ export default function TeamPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             
             {/* AI CFO */}
             <div className="bg-dark-900/90 border border-dark-800 rounded-3xl p-8 hover:border-emerald-500/50 shadow-2xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
