@@ -91,6 +91,15 @@ export async function POST(req: Request) {
 
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
+      include: {
+        gig: {
+          select: {
+            title: true,
+            guide: { select: { name: true } },
+          },
+        },
+        tourist: { select: { name: true } },
+      },
     });
 
     if (!booking) {
@@ -129,6 +138,26 @@ export async function POST(req: Request) {
         emergencyContactEmail: emergencyContactEmail ? String(emergencyContactEmail).trim() : null,
       },
     });
+
+    // Notify Admin accounts so Admin receives the temporary live safety link
+    try {
+      const admins = await prisma.user.findMany({
+        where: { role: "ADMIN" },
+        select: { id: true },
+      });
+      if (admins.length > 0) {
+        const sharePath = `/safety/live/${token}`;
+        await prisma.mail.createMany({
+          data: admins.map((a) => ({
+            recipientId: a.id,
+            subject: `Live Safety Share Active: ${booking.gig.title}`,
+            body: `Tourist ${booking.tourist.name || "Traveler"} enabled temporary live tour location sharing (Guide: ${booking.gig.guide.name || "Guide"}). Live link: ${sharePath}${emergencyContactName ? ` | Emergency Contact: ${emergencyContactName}` : ""}`,
+          })),
+        });
+      }
+    } catch (mailErr) {
+      console.error("[Safety Share Admin Notify Error]:", mailErr);
+    }
 
     return NextResponse.json({
       active: true,

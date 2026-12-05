@@ -327,6 +327,12 @@ export default function HomePage() {
             >
               <Users className="w-4 h-4" /> Become a Tour Guide
             </Link>
+            <Link
+              href="/verify"
+              className="border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 font-bold text-sm px-6 py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 w-full sm:w-auto text-center cursor-pointer"
+            >
+              <ShieldCheck className="w-4 h-4" /> Verify On-Chain Proof
+            </Link>
           </motion.div>
 
           {/* Destination Switcher / Indicator Tag */}

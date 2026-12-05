@@ -1,5 +1,6 @@
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { Users, FileText, Calendar, DollarSign, ShieldAlert, Activity, CreditCard, ExternalLink, ArrowRightLeft, Star } from "lucide-react";
+import Link from "next/link";
+import { Users, FileText, Calendar, DollarSign, ShieldAlert, ShieldCheck, Activity, CreditCard, ExternalLink, ArrowRightLeft, Star } from "lucide-react";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -62,7 +63,28 @@ export default async function AdminDashboardPage() {
     take: 5,
   });
 
-  // 4. Fetch Platform Reviews
+  // 4. Fetch Active Tourist Safety Live Shares
+  const liveSafetyShares = await prisma.booking.findMany({
+    where: {
+      safetyShareActive: true,
+      safetyShareToken: { not: null },
+      status: { in: ["CONFIRMED", "PAID", "IN_PROGRESS"] },
+    },
+    include: {
+      gig: {
+        select: {
+          title: true,
+          location: true,
+          guide: { select: { name: true } },
+        },
+      },
+      tourist: { select: { name: true, email: true } },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
+
+  // 5. Fetch Platform Reviews
   const platformReviewsList = await prisma.platformReview.findMany({
     include: {
       reviewer: { select: { name: true, email: true, avatar: true } },
@@ -281,8 +303,64 @@ export default async function AdminDashboardPage() {
 
         {/* Disputes & Platform Alerts */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Dispute Center & Platform Feedback Reviews Feed (2 Cols) */}
+          {/* Dispute Center, Live Safety Shares & Platform Feedback Reviews Feed (2 Cols) */}
           <div className="space-y-6 lg:col-span-2">
+            {/* Active Tourist Safety Live Shares */}
+            <div className="card p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-dark-100 pb-3">
+                <div>
+                  <h3 className="font-display font-bold text-dark-900 text-lg flex items-center gap-2">
+                    <ShieldCheck className="w-5 h-5 text-emerald-600" /> Active Tourist Safety Live Shares
+                  </h3>
+                  <p className="text-xs text-dark-400">Temporary live GPS tracking links shared by tourists during active tours</p>
+                </div>
+                <span className="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-bold font-mono">
+                  {liveSafetyShares.length} Active
+                </span>
+              </div>
+
+              {liveSafetyShares.length === 0 ? (
+                <div className="text-center py-6 text-dark-400 text-sm">
+                  No active tourist safety live shares at the moment.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {liveSafetyShares.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/70"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm text-dark-900">{s.gig.title}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase">
+                            {s.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-dark-500">
+                          Tourist: <span className="font-medium text-dark-700">{s.tourist.name}</span> · Guide:{" "}
+                          <span className="font-medium text-dark-700">{s.gig.guide.name}</span> · Location:{" "}
+                          <span className="font-medium text-dark-700">{s.gig.location}</span>
+                        </p>
+                        {s.emergencyContactName && (
+                          <p className="text-[11px] text-dark-400">
+                            Emergency Contact: {s.emergencyContactName} ({s.emergencyContactEmail || "N/A"})
+                          </p>
+                        )}
+                      </div>
+                      <Link
+                        href={`/safety/live/${s.safetyShareToken}`}
+                        target="_blank"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors shrink-0"
+                      >
+                        View Live Map <ExternalLink className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-dark-100 pb-3">
                 <div>
