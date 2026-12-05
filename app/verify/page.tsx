@@ -58,47 +58,91 @@ function VerifyContent() {
       <div>
         <Navbar />
 
-        <section className="bg-gradient-to-br from-dark-900 via-dark-800 to-primary/20 pt-28 pb-16 text-center relative">
-          <div className="relative max-w-4xl mx-auto px-4 z-10 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/30">
-              <ShieldCheck className="w-6 h-6" />
+        {/* Header matching /explore */}
+        <div className="relative bg-dark-950 overflow-hidden pt-36 pb-20">
+          <div
+            className="absolute inset-0 bg-cover bg-center opacity-25"
+            style={{
+              backgroundImage:
+                "url('https://www.adlibhotels.co/wp-content/uploads/2026/06/Bangkok-Nightlife-1.jpg')",
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/60 to-transparent" />
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+            <div className="flex items-center gap-2.5 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5" /> On-Chain Transparency
+              </span>
             </div>
-            <h1 className="font-display text-4xl md:text-5xl font-black text-white">
+            <h1 className="text-3xl font-bold text-white mb-2">
               Public On-Chain Proof Verifier
             </h1>
-            <p className="text-dark-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+            <p className="text-dark-300 text-sm max-w-2xl mb-6">
               Enter any GuideBloc Booking ID or blockchain transaction hash (0x...) to independently verify escrow status, tour completion proof, and block explorer records.
             </p>
-          </div>
-        </section>
 
-        <section className="max-w-3xl mx-auto px-4 py-12 space-y-6">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              runLookup(query);
-            }}
-            className="card p-4 sm:p-5 flex flex-col sm:flex-row gap-3"
-          >
-            <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-dark-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Paste Booking ID (e.g. cmx...) or Tx Hash (0x...)"
-                className="w-full pl-10 pr-4 py-3 bg-dark-50 border border-dark-200 rounded-xl text-xs sm:text-sm font-mono outline-none focus:border-primary"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading || !query.trim()}
-              className="btn-primary px-6 py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            {/* Search Bar matching /explore */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                runLookup(query);
+              }}
+              className="flex flex-col sm:flex-row gap-3"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-              Verify Proof
-            </button>
-          </form>
+              <div className="flex-1 relative">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-dark-400" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="input-dark pl-11 text-sm font-mono"
+                  placeholder="Paste Booking ID (e.g. cmx...) or Tx Hash (0x...)"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading || !query.trim()}
+                className="btn-primary px-8 py-3 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+                Verify Proof
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+          {!result && !error && !loading && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="card p-6 space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-dark-900 text-sm">Escrow Status</h3>
+                <p className="text-xs text-dark-500 leading-relaxed">
+                  Confirm whether tour funds are locked in smart-contract escrow, released to the guide, or refunded under tiered cancellation rules.
+                </p>
+              </div>
+              <div className="card p-6 space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                  <Camera className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-dark-900 text-sm">Tour & Guide Proof</h3>
+                <p className="text-xs text-dark-500 leading-relaxed">
+                  Inspect verified tour metadata, GPS check-in completion proof, and official local guide license credentials.
+                </p>
+              </div>
+              <div className="card p-6 space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center">
+                  <ExternalLink className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-dark-900 text-sm">Block Explorer Audit</h3>
+                <p className="text-xs text-dark-500 leading-relaxed">
+                  Jump directly to the immutable on-chain funding, payout, or refund transaction on the public block explorer.
+                </p>
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="card p-5 border-rose-200 bg-rose-50 text-rose-800 flex items-center gap-3 text-sm font-semibold">
