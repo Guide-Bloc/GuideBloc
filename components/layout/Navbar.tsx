@@ -85,7 +85,7 @@ export default function Navbar() {
     }
   }, [session, user?.avatar]);
 
-  const bleedPages = ["/", "/about", "/how-it-works", "/explore", "/freelancer", "/team", "/help-center", "/safety", "/terms-of-service", "/privacy-policy", "/cookie-policy"];
+  const bleedPages = ["/", "/about", "/how-it-works", "/explore", "/verify", "/milestones", "/freelancer", "/team", "/help-center", "/safety", "/terms-of-service", "/privacy-policy", "/cookie-policy"];
   const shouldShowSpacer = !bleedPages.includes(pathname);
 
   const isGuide = user?.role === "GUIDE";

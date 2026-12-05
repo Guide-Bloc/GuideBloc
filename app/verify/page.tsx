@@ -59,7 +59,7 @@ function VerifyContent() {
         <Navbar />
 
         {/* Header matching /explore */}
-        <div className="relative bg-dark-950 overflow-hidden pt-36 pb-20">
+        <div className="relative bg-dark-950 overflow-hidden pt-36 pb-28">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-25"
             style={{
@@ -109,9 +109,17 @@ function VerifyContent() {
               </button>
             </form>
           </div>
+
+          {/* Seamless Pure White Wave Divider */}
+          <div className="absolute -bottom-px left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none">
+            <svg className="relative block w-full h-[45px] sm:h-[60px] md:h-[75px]" viewBox="0 0 1440 100" preserveAspectRatio="none">
+              <path d="M0,35 C320,75 520,15 760,50 C1000,85 1200,20 1440,40 L1440,100 L0,100 Z" fill="#FFFFFF" />
+            </svg>
+          </div>
         </div>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+        <div className="relative bg-gradient-to-b from-white via-blue-50/70 via-35% to-blue-100/90 overflow-hidden">
+          <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6 z-10">
           {!result && !error && !loading && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="card p-6 space-y-2">
@@ -287,7 +295,8 @@ function VerifyContent() {
               </div>
             </div>
           )}
-        </section>
+          </section>
+        </div>
       </div>
 
       <Footer />

@@ -126,9 +126,10 @@ export default function MilestonesPage() {
       <div>
         <Navbar />
 
-        {/* Hero */}
-        <section className="bg-gradient-to-br from-dark-900 via-dark-800 to-primary/20 pt-28 pb-16 text-center relative">
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200')] bg-cover bg-center opacity-10" />
+        {/* Hero matching /explore */}
+        <section className="relative bg-dark-950 overflow-hidden pt-36 pb-28 text-center">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200')] bg-cover bg-center opacity-20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/60 to-transparent" />
           <div className="relative max-w-4xl mx-auto px-4 z-10 space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-primary/20 text-primary flex items-center justify-center mx-auto mb-2 border border-primary-500/20">
               <Flag className="w-6 h-6" />
@@ -140,10 +141,18 @@ export default function MilestonesPage() {
               From our first decentralized escrow prototype to Passkey Smart Accounts on Ethereum Sepolia—and our upcoming path to Mainnet, Fiat On-Ramp, and Going Public.
             </p>
           </div>
+
+          {/* Seamless Pure White Wave Divider */}
+          <div className="absolute -bottom-px left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none">
+            <svg className="relative block w-full h-[45px] sm:h-[60px] md:h-[75px]" viewBox="0 0 1440 100" preserveAspectRatio="none">
+              <path d="M0,35 C320,75 520,15 760,50 C1000,85 1200,20 1440,40 L1440,100 L0,100 Z" fill="#FFFFFF" />
+            </svg>
+          </div>
         </section>
 
         {/* Timeline */}
-        <section className="max-w-4xl mx-auto px-4 py-16">
+        <div className="relative bg-gradient-to-b from-white via-blue-50/70 via-35% to-blue-100/90 overflow-hidden">
+          <section className="relative max-w-4xl mx-auto px-4 py-16 z-10">
           <div className="relative space-y-8">
             {/* Vertical connector line */}
             <div className="hidden sm:block absolute left-6 top-6 bottom-6 w-0.5 bg-gradient-to-b from-emerald-400 via-primary to-dark-200" />
@@ -253,7 +262,8 @@ export default function MilestonesPage() {
               Explore Tours <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </section>
+          </section>
+        </div>
       </div>
 
       <Footer />
