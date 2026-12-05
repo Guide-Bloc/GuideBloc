@@ -154,6 +154,10 @@ export default function MeetingPointPage() {
   const [mapMode, setMapMode] = useState<"interactive" | "embed">("embed");
   const [startingChat, setStartingChat] = useState(false);
   const [expiryCountdown, setExpiryCountdown] = useState<string>("");
+  const [emergencyName, setEmergencyName] = useState("");
+  const [emergencyEmail, setEmergencyEmail] = useState("");
+  const [safetyShareUrl, setSafetyShareUrl] = useState<string | null>(null);
+  const [savingSafety, setSavingSafety] = useState(false);
 
   const watchIdRef = useRef<number | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -1049,6 +1053,121 @@ export default function MeetingPointPage() {
                 </a>
               </div>
             </div>
+
+            {/* Tourist Safety: Temporary Emergency Contact Location Sharing */}
+            {dashRole === "tourist" && ["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
+              <div className="card p-4 bg-white border border-dark-200/80 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <h3 className="text-xs font-bold text-dark-900 uppercase tracking-wider">
+                      Emergency Contact Live Share (Tour Duration Only)
+                    </h3>
+                  </div>
+                  {(booking.safetyShareActive || safetyShareUrl) && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700">
+                      Active
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-dark-500 leading-relaxed">
+                  Share a temporary live tour link with one trusted contact. Location data is automatically deleted once this tour completes or is cancelled.
+                </p>
+
+                {booking.safetyShareActive || safetyShareUrl ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                      <code className="flex-1 truncate font-mono text-emerald-900">
+                        {typeof window !== "undefined"
+                          ? `${window.location.origin}${safetyShareUrl || `/safety/live/${booking.safetyShareToken}`}`
+                          : safetyShareUrl || `/safety/live/${booking.safetyShareToken}`}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const fullUrl = `${window.location.origin}${safetyShareUrl || `/safety/live/${booking.safetyShareToken}`}`;
+                          navigator.clipboard.writeText(fullUrl);
+                          toast.success("Temporary safety link copied!");
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        Copy Link
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={savingSafety}
+                      onClick={async () => {
+                        setSavingSafety(true);
+                        try {
+                          await fetch("/api/safety/share", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ bookingId: booking.id, active: false }),
+                          });
+                          setSafetyShareUrl(null);
+                          setBooking((p: any) => (p ? { ...p, safetyShareActive: false, safetyShareToken: null } : p));
+                          toast.success("Safety location sharing stopped & cleared.");
+                        } finally {
+                          setSavingSafety(false);
+                        }
+                      }}
+                      className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Stop Sharing &amp; Wipe Link
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={emergencyName}
+                      onChange={(e) => setEmergencyName(e.target.value)}
+                      placeholder="Emergency contact name"
+                      className="min-w-0 flex-1 px-3 py-2 bg-dark-50 border border-dark-200 rounded-xl text-xs outline-none focus:border-primary"
+                    />
+                    <input
+                      type="email"
+                      value={emergencyEmail}
+                      onChange={(e) => setEmergencyEmail(e.target.value)}
+                      placeholder="Contact email (optional)"
+                      className="min-w-0 flex-1 px-3 py-2 bg-dark-50 border border-dark-200 rounded-xl text-xs outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      disabled={savingSafety}
+                      onClick={async () => {
+                        setSavingSafety(true);
+                        try {
+                          const res = await fetch("/api/safety/share", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              bookingId: booking.id,
+                              active: true,
+                              emergencyContactName: emergencyName,
+                              emergencyContactEmail: emergencyEmail,
+                            }),
+                          });
+                          const d = await res.json();
+                          if (!res.ok) throw new Error(d.message || "Failed to enable safety link");
+                          setSafetyShareUrl(d.shareUrl);
+                          setBooking((p: any) => (p ? { ...p, safetyShareActive: true, safetyShareToken: d.token } : p));
+                          toast.success("Temporary safety link created!");
+                        } catch (err: any) {
+                          toast.error(err?.message || "Failed to create safety link");
+                        } finally {
+                          setSavingSafety(false);
+                        }
+                      }}
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    >
+                      {savingSafety ? "Enabling..." : "Share Live Tour"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Column: Radar, Proximity, & Live Controls (5 Cols) */}

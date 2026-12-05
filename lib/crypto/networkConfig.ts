@@ -26,7 +26,7 @@ export const NETWORKS = {
     nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
 
     // Sepolia Smart Contract Addresses
-    escrowContractAddress: "0x9533f81A325263E8A9725080E6Dd9D94452038bd",
+    escrowContractAddress: "0xD9fCEf304A5C5b59F7e85a25bc3321C0212Ac4D6",
     usdcTokenAddress: "0x2D4eC9380218C252F9468078b35F90B559331d19",
     usdtTokenAddress: "0xAD76726fb9de507811c2Aa6721a6D23CBffc9F67",
     circleUsdcAddress: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",

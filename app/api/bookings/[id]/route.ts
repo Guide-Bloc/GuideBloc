@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { recalculateGigRankingScore } from "@/lib/ranking";
 import { getNetworkConfig } from "@/lib/crypto/networkConfig";
+import { computeCancellationTier, executeOnChainRefund } from "@/lib/crypto/escrowRefund";
 
 // Helper: returns true if a txHash represents a real on-chain transaction
 function isRealTxHash(hash: string | null | undefined): boolean {
@@ -209,6 +210,34 @@ export async function PATCH(
       }
     }
 
+    let onChainRefundTxHash: string | null = null;
+    let resolvedCancellationTier: string | null = null;
+    let cancellationLabel = "100% Full Refund";
+
+    if (status === "CANCELLED") {
+      if (booking.status === "IN_PROGRESS" || booking.status === "COMPLETED") {
+        return NextResponse.json(
+          { message: "Cannot cancel a tour that is already in progress or completed. Please open a dispute instead." },
+          { status: 400 }
+        );
+      }
+      const tier = computeCancellationTier(booking.bookingDate);
+      resolvedCancellationTier = tier.tier;
+      cancellationLabel = tier.label;
+
+      if (["CONFIRMED", "PAID"].includes(booking.status) && isRealTxHash(booking.txHash)) {
+        try {
+          onChainRefundTxHash = await executeOnChainRefund(booking.id, tier.touristBps);
+        } catch (refundErr: any) {
+          console.error("[Escrow Refund Error]:", refundErr);
+          return NextResponse.json(
+            { message: refundErr?.reason || refundErr?.message || "On-chain escrow refund failed. Cancellation aborted." },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     // ─── Update booking status and optional payment fields ───────────────────
     const updatedBooking = await prisma.booking.update({
       where: { id: id },
@@ -218,8 +247,29 @@ export async function PATCH(
         ...(txHash && { txHash }),
         ...(paymentNetwork && { paymentNetwork }),
         ...(proofPhoto && { proofPhoto }),
+        ...(onChainRefundTxHash && { refundTxHash: onChainRefundTxHash }),
+        ...(resolvedCancellationTier && { cancellationTier: resolvedCancellationTier }),
+        ...(["COMPLETED", "CANCELLED"].includes(status) && {
+          safetyShareToken: null,
+          safetyShareActive: false,
+        }),
       },
     });
+
+    // Privacy cleanup: wipe temporary live GPS coordinates after tour ends or cancels
+    if (["COMPLETED", "CANCELLED"].includes(status)) {
+      await prisma.meetSession
+        .updateMany({
+          where: { bookingId: id },
+          data: {
+            touristLat: null,
+            touristLng: null,
+            guideLat: null,
+            guideLng: null,
+          },
+        })
+        .catch(() => {});
+    }
 
     if (status === "CONFIRMED" && booking.status !== "CONFIRMED" && booking.status !== "PAID") {
       // Execute receipt generation and notifications asynchronously in the background
@@ -335,28 +385,20 @@ export async function PATCH(
 
     // ─── CANCELLED: Refund record update ──────────────────────────────────
     if (status === "CANCELLED") {
-      const refundHash = isRealTxHash(txHash) ? txHash : booking.txHash;
-      if (refundHash) {
-        await prisma.booking.update({
-          where: { id: booking.id },
-          data: { txHash: refundHash },
-        });
-      }
-
       // Notifications for both parties
       try {
         await prisma.mail.create({
           data: {
             recipientId: booking.touristId,
-            subject: "Booking Cancelled & Escrow Refunded",
-            body: `Your booking for "${booking.gig.title}" has been cancelled. The locked contract balance of ${booking.totalPriceUSD} USDC has been refunded to your wallet address.`,
+            subject: "Booking Cancelled & Escrow Settled",
+            body: `Your booking for "${booking.gig.title}" has been cancelled (${cancellationLabel}).${onChainRefundTxHash ? ` Refund Tx: ${onChainRefundTxHash}` : ""}`,
           },
         });
         await prisma.mail.create({
           data: {
             recipientId: booking.gig.guideId,
             subject: "Booking Cancelled",
-            body: `The booking for your tour "${booking.gig.title}" has been cancelled. The escrow balance has been returned to the tourist.`,
+            body: `The booking for your tour "${booking.gig.title}" has been cancelled (${cancellationLabel}).`,
           },
         });
       } catch (mailErr) {

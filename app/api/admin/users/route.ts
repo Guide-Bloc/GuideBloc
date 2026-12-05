@@ -27,6 +27,9 @@ export async function GET() {
         isBlocked: true,
         verificationStatus: true,
         verificationRejectReason: true,
+        localLicenseStatus: true,
+        localLicenseNumber: true,
+        localLicenseLabel: true,
         idCardNumber: true,
         idCardPhoto: true,
         passportNumber: true,
@@ -52,6 +55,9 @@ export async function GET() {
       isBlocked: user.isBlocked,
       verificationStatus: user.verificationStatus,
       verificationRejectReason: user.verificationRejectReason,
+      localLicenseStatus: user.localLicenseStatus,
+      localLicenseNumber: user.localLicenseNumber,
+      localLicenseLabel: user.localLicenseLabel,
       idCardNumber: user.idCardNumber,
       idCardPhoto: user.idCardPhoto,
       passportNumber: user.passportNumber,
@@ -126,6 +132,18 @@ export async function PUT(req: Request) {
         }
       });
       return NextResponse.json({ message: "User identity verification rejected" });
+    } else if (action === "APPROVE_LICENSE") {
+      await prisma.user.update({
+        where: { id: userId },
+        data: { localLicenseStatus: "APPROVED" },
+      });
+      return NextResponse.json({ message: "Local guide license approved" });
+    } else if (action === "REJECT_LICENSE") {
+      await prisma.user.update({
+        where: { id: userId },
+        data: { localLicenseStatus: "REJECTED" },
+      });
+      return NextResponse.json({ message: "Local guide license rejected" });
     } else if (action === "BLOCK") {
       await prisma.user.update({
         where: { id: userId },

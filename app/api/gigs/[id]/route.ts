@@ -23,6 +23,9 @@ export async function GET(
             bio: true,
             language: true,
             walletAddress: true,
+            verificationStatus: true,
+            localLicenseStatus: true,
+            localLicenseLabel: true,
           },
         },
         reviews: {

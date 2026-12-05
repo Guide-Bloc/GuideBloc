@@ -39,6 +39,9 @@ model User {
   idCardPhoto       String?
   verificationStatus String @default("NONE") // NONE, PENDING, APPROVED, REJECTED
   verificationRejectReason String?
+  localLicenseStatus String @default("NONE") // NONE, PENDING, APPROVED, REJECTED
+  localLicenseNumber String?
+  localLicenseLabel  String?
   birthDate         DateTime?
   title             String?
   age               Int?
@@ -171,6 +174,14 @@ model Booking {
   completionTokenExpiresAt DateTime?
   // Timestamp when the guide pressed "Start Tour" (IN_PROGRESS).
   startedAt                DateTime?
+  // On-chain refund & tiered cancellation metadata
+  refundTxHash             String?
+  cancellationTier         String?
+  // Temporary Tourist Safety Emergency Contact Sharing (auto-wiped on completion/cancellation)
+  emergencyContactName     String?
+  emergencyContactEmail    String?
+  safetyShareToken         String?       @unique
+  safetyShareActive        Boolean       @default(false)
   // Timestamp when the guide pressed "Request Completion". Used for 24h fallback timer.
   completionRequestedAt    DateTime?
 

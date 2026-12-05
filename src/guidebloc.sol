@@ -417,6 +417,23 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         _settle(bookingId, b, b.amount, Status.CANCELLED);
     }
 
+    /**
+     * @notice Admin/Relayer settles a tiered cancellation split (e.g., 100%, 70/30, 50/50, 0/100).
+     * @param bookingId The booking to cancel. Must be `FUNDED`.
+     * @param touristBps Basis points (0..10_000) of the escrowed amount refunded to the tourist.
+     */
+    function adminCancelSplit(bytes32 bookingId, uint16 touristBps)
+        external
+        nonReentrant
+        onlyRole(DEFAULT_ADMIN_ROLE)
+    {
+        if (touristBps > 10_000) revert InvalidBps();
+        Booking storage b = _bookings[bookingId];
+        if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        uint256 touristAmount = _touristShare(b.amount, touristBps);
+        _settle(bookingId, b, touristAmount, Status.CANCELLED);
+    }
+
     // ---------------------------------------------------------------------
     // Disputes
     // ---------------------------------------------------------------------

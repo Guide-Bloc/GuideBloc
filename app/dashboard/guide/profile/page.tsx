@@ -2,7 +2,7 @@
  
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useSession } from "next-auth/react";
-import { Save, Loader2, Shield, Trash2, Plus, CheckCircle2 } from "lucide-react";
+import { Save, Loader2, Shield, Trash2, Plus, CheckCircle2, Award } from "lucide-react";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,12 @@ export default function GuideProfilePage() {
   const [verificationStatus, setVerificationStatus] = useState("NONE");
   const [verificationRejectReason, setVerificationRejectReason] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+
+  // Local Tourism Guide License (separate from KYC identity)
+  const [localLicenseStatus, setLocalLicenseStatus] = useState("NONE");
+  const [localLicenseNumber, setLocalLicenseNumber] = useState("");
+  const [localLicenseLabel, setLocalLicenseLabel] = useState("Licensed Local Guide (HPI)");
+  const [savingLicense, setSavingLicense] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -47,6 +53,9 @@ export default function GuideProfilePage() {
         setIdCardPhoto(data.idCardPhoto || null);
         setVerificationStatus(data.verificationStatus || "NONE");
         setVerificationRejectReason(data.verificationRejectReason || null);
+        setLocalLicenseStatus(data.localLicenseStatus || "NONE");
+        setLocalLicenseNumber(data.localLicenseNumber || "");
+        setLocalLicenseLabel(data.localLicenseLabel || "Licensed Local Guide (HPI)");
       } else {
         toast.error("Failed to load profile details");
       }
@@ -363,6 +372,101 @@ export default function GuideProfilePage() {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Official Local Tourism License Card (Separate from KYC Identity) */}
+            <div className="card p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-dark-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-dark-900 text-base">
+                      Official Local Guide License
+                    </h3>
+                    <p className="text-xs text-dark-500">
+                      Submit your regional/national tour guide license (e.g. HPI) to earn a separate Licensed Local Guide badge.
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                    localLicenseStatus === "APPROVED"
+                      ? "bg-amber-500/15 text-amber-800 border border-amber-500/30"
+                      : localLicenseStatus === "PENDING"
+                      ? "bg-blue-500/10 text-blue-700"
+                      : localLicenseStatus === "REJECTED"
+                      ? "bg-rose-500/10 text-rose-700"
+                      : "bg-dark-100 text-dark-600"
+                  }`}
+                >
+                  {localLicenseStatus === "APPROVED"
+                    ? "License Verified"
+                    : localLicenseStatus === "PENDING"
+                    ? "Pending Review"
+                    : localLicenseStatus === "REJECTED"
+                    ? "Rejected"
+                    : "Not Submitted"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-dark-700 mb-1">
+                    License / Certification Number
+                  </label>
+                  <input
+                    type="text"
+                    value={localLicenseNumber}
+                    onChange={(e) => setLocalLicenseNumber(e.target.value)}
+                    placeholder="e.g. HPI-JKT-2026-0142"
+                    className="w-full px-3 py-2.5 bg-dark-50 border border-dark-200 rounded-xl text-xs font-mono outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-dark-700 mb-1">
+                    License Title / Association
+                  </label>
+                  <input
+                    type="text"
+                    value={localLicenseLabel}
+                    onChange={(e) => setLocalLicenseLabel(e.target.value)}
+                    placeholder="Licensed Local Guide (HPI)"
+                    className="w-full px-3 py-2.5 bg-dark-50 border border-dark-200 rounded-xl text-xs outline-none focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={savingLicense || !localLicenseNumber.trim()}
+                onClick={async () => {
+                  setSavingLicense(true);
+                  try {
+                    const res = await fetch("/api/users/profile", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        localLicenseNumber: localLicenseNumber.trim(),
+                        localLicenseLabel: localLicenseLabel.trim() || "Licensed Local Guide (HPI)",
+                        localLicenseStatus: "PENDING",
+                      }),
+                    });
+                    if (!res.ok) throw new Error("Failed to submit license");
+                    setLocalLicenseStatus("PENDING");
+                    toast.success("Local guide license submitted for Admin review!");
+                  } catch {
+                    toast.error("Failed to submit local guide license");
+                  } finally {
+                    setSavingLicense(false);
+                  }
+                }}
+                className="btn-primary px-5 py-2.5 text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {savingLicense ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />}
+                Submit Local License for Review
+              </button>
             </div>
           </div>
         )}

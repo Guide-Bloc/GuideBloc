@@ -8,7 +8,7 @@ import {
   Calendar, Shield, CheckCircle, XCircle, MessageSquare, X,
   CheckCircle2, Receipt, ArrowRight, CreditCard, ShieldCheck, User as UserIcon, 
   Plus, Loader2, AlertCircle, ArrowRightLeft, QrCode, Landmark, Copy, AlertTriangle, 
-  Sparkles, Layers, Tag, Percent, Gift
+  Sparkles, Layers, Tag, Percent, Gift, Award
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -623,6 +623,12 @@ export default function GigDetailPage() {
                         <ShieldCheck className="w-3 h-3 text-emerald-600" />
                         Verified Guide
                       </span>
+                      {gig.guide.localLicenseStatus === "APPROVED" && (
+                        <span className="bg-amber-500/15 text-amber-800 border border-amber-500/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0">
+                          <Award className="w-3 h-3 text-amber-600" />
+                          {gig.guide.localLicenseLabel || "Licensed Local Guide"}
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs sm:text-sm text-dark-500 mt-0.5">
                       Verified Local Guide · Background Checked · {gig.guide.country} {getCountryFlag(gig.guide.country)}

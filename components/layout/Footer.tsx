@@ -103,7 +103,8 @@ export default function Footer() {
                 <li><Link href="/help-center" className="text-sm hover:text-primary transition-colors">Help Center</Link></li>
                 <li><a href="mailto:admin@guidebloc.com" className="text-sm hover:text-primary transition-colors text-cyan-400 font-medium flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-cyan-400 inline-block" /> admin@guidebloc.com</a></li>
                 <li><a href="mailto:rayhan@guidebloc.com" className="text-sm hover:text-primary transition-colors text-cyan-400 font-medium flex items-center gap-1.5"><User className="w-3.5 h-3.5 text-cyan-400 inline-block" /> rayhan@guidebloc.com</a></li>
-                <li><Link href="/safety" className="text-sm hover:text-primary transition-colors">Safety & Escrow</Link></li>
+                <li><Link href="/safety" className="text-sm hover:text-primary transition-colors">Safety &amp; Escrow</Link></li>
+                <li><Link href="/verify" className="text-sm hover:text-primary transition-colors">Verify On-Chain Proof</Link></li>
                 <li><Link href="/terms-of-service" className="text-sm hover:text-primary transition-colors">Terms of Service</Link></li>
                 <li><Link href="/privacy-policy" className="text-sm hover:text-primary transition-colors">Privacy Policy</Link></li>
                 <li>

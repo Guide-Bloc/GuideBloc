@@ -69,6 +69,7 @@ export default function TouristBookingsPage() {
   const [tipBooking, setTipBooking] = useState<any | null>(null);
 
   const [hiddenBookingIds, setHiddenBookingIds] = useState<string[]>([]);
+  const [cancelConfirmBooking, setCancelConfirmBooking] = useState<any | null>(null);
 
   // Dispute modal states (optional photo evidence per specification)
   const [disputeBooking, setDisputeBooking] = useState<any | null>(null);
@@ -228,12 +229,8 @@ export default function TouristBookingsPage() {
   };
 
   const handleCancelBooking = async (bookingId: string) => {
-    if (!confirm("Are you sure you want to cancel this booking? If funded, your USDC/USDT escrow funds will be fully refunded to your wallet.")) {
-      return;
-    }
-    
     setIsProcessing(bookingId);
-    toast.info("Processing cancellation and escrow refund on-chain...");
+    const toastId = toast.info("Processing cancellation and on-chain escrow refund...");
     
     try {
       const res = await fetch(`/api/bookings/${bookingId}`, {
@@ -245,18 +242,25 @@ export default function TouristBookingsPage() {
       });
 
       if (res.ok) {
+        const updated = await res.json().catch(() => ({}));
         setBookings(prev => 
-          prev.map(b => b.id === bookingId ? { ...b, status: "CANCELLED" } : b)
+          prev.map(b => b.id === bookingId ? { ...b, status: "CANCELLED", refundTxHash: updated.refundTxHash, cancellationTier: updated.cancellationTier } : b)
         );
-        toast.success("Booking cancelled and refunded successfully!");
+        setCancelConfirmBooking(null);
+        toast.success(
+          updated.refundTxHash
+            ? "Booking cancelled & refunded on-chain!"
+            : "Booking cancelled successfully!",
+          { id: toastId }
+        );
         fetchBookings();
       } else {
-        const err = await res.json();
-        toast.error(err.message || "Failed to cancel booking");
+        const err = await res.json().catch(() => ({}));
+        toast.error(err.message || "Failed to cancel booking", { id: toastId });
       }
     } catch (err) {
       console.error(err);
-      toast.error("Failed to process booking cancellation");
+      toast.error("Failed to process booking cancellation", { id: toastId });
     } finally {
       setIsProcessing(null);
     }
@@ -779,7 +783,7 @@ export default function TouristBookingsPage() {
                     {/* Cancellation X Button */}
                     {(booking.status === "PENDING" || booking.status === "FUNDED" || booking.status === "CONFIRMED") && (
                       <button 
-                        onClick={() => handleCancelBooking(booking.id)}
+                        onClick={() => setCancelConfirmBooking(booking)}
                         disabled={isProcessing === booking.id}
                         className="text-dark-400 hover:text-danger hover:bg-danger/10 border border-dark-200 hover:border-danger/20 p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center active:scale-95 duration-200 hover:-translate-y-0.5"
                         title="Cancel Booking"
@@ -1319,6 +1323,90 @@ export default function TouristBookingsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Tiered Cancellation & Refund Policy Modal */}
+      {cancelConfirmBooking && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="card max-w-md w-full p-6 bg-white rounded-3xl shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-dark-100 pb-3">
+              <h3 className="font-display font-bold text-dark-900 text-lg">
+                Cancel Booking &amp; Escrow Refund
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCancelConfirmBooking(null)}
+                className="text-dark-400 hover:text-dark-700 text-xl cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+
+            {(() => {
+              const targetMs = new Date(cancelConfirmBooking.bookingDate || cancelConfirmBooking.date).getTime();
+              const hrs = (targetMs - Date.now()) / (1000 * 60 * 60);
+              const activeTier =
+                hrs > 48
+                  ? { label: "> 48 hours before tour", touristPct: 100, guidePct: 0 }
+                  : hrs >= 24
+                  ? { label: "24 – 48 hours before tour", touristPct: 70, guidePct: 30 }
+                  : { label: "< 24 hours before tour", touristPct: 50, guidePct: 50 };
+              const totalUsd = Number(cancelConfirmBooking.amountUSD || cancelConfirmBooking.totalPriceUSD || 0);
+              const refundUsd = ((totalUsd * activeTier.touristPct) / 100).toFixed(2);
+
+              return (
+                <div className="space-y-3 text-xs">
+                  <div className="p-3.5 rounded-2xl bg-primary/5 border border-primary/20 space-y-1">
+                    <p className="font-bold text-primary uppercase tracking-wider text-[10px]">
+                      Your Active Refund Tier ({activeTier.label})
+                    </p>
+                    <p className="text-sm font-black text-dark-900">
+                      ${refundUsd} USDC ({activeTier.touristPct}% Refund to Your Wallet)
+                    </p>
+                    {activeTier.guidePct > 0 && (
+                      <p className="text-dark-600">
+                        {activeTier.guidePct}% is compensated to the Tour Guide for reserved schedule.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-dark-200 overflow-hidden">
+                    <div className="bg-dark-50 px-3 py-2 font-bold text-dark-700 border-b border-dark-200">
+                      Tiered Cancellation Schedule
+                    </div>
+                    <div className="divide-y divide-dark-100 text-[11px]">
+                      <div className="flex justify-between px-3 py-1.5"><span>&gt; 48 hours before tour</span><span className="font-bold text-emerald-700">100% Tourist / 0% Guide</span></div>
+                      <div className="flex justify-between px-3 py-1.5"><span>24 – 48 hours before tour</span><span className="font-bold text-amber-700">70% Tourist / 30% Guide</span></div>
+                      <div className="flex justify-between px-3 py-1.5"><span>&lt; 24 hours before tour</span><span className="font-bold text-orange-700">50% Tourist / 50% Guide</span></div>
+                      <div className="flex justify-between px-3 py-1.5"><span>Tourist No-Show</span><span className="font-bold text-rose-700">0% Tourist / 100% Guide</span></div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setCancelConfirmBooking(null)}
+                className="btn-outline flex-1 py-2.5 text-xs font-bold cursor-pointer"
+              >
+                Keep Booking
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing === cancelConfirmBooking.id}
+                onClick={() => handleCancelBooking(cancelConfirmBooking.id)}
+                className="btn-danger flex-1 py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {isProcessing === cancelConfirmBooking.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  "Confirm Cancel & Refund"
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}

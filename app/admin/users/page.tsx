@@ -19,6 +19,9 @@ interface User {
   isBlocked: boolean;
   verificationStatus: "NONE" | "PENDING" | "APPROVED" | "REJECTED";
   verificationRejectReason?: string;
+  localLicenseStatus?: string;
+  localLicenseNumber?: string | null;
+  localLicenseLabel?: string | null;
   idCardNumber?: string;
   idCardPhoto?: string;
   passportNumber?: string;
@@ -573,6 +576,54 @@ export default function AdminUsersPage() {
                     </div>
                   )}
                 </div>
+
+                {selectedIdentityUser.localLicenseNumber && (
+                  <div className="bg-amber-50/70 p-4 rounded-xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <p className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
+                        Local Guide License ({selectedIdentityUser.localLicenseStatus || "PENDING"})
+                      </p>
+                      <p className="text-xs font-bold text-dark-900">
+                        {selectedIdentityUser.localLicenseLabel || "Licensed Local Guide"} —{" "}
+                        <span className="font-mono">{selectedIdentityUser.localLicenseNumber}</span>
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch("/api/admin/users", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ userId: selectedIdentityUser.id, action: "APPROVE_LICENSE" }),
+                          });
+                          toast.success("Local guide license approved!");
+                          setSelectedIdentityUser((p: any) => (p ? { ...p, localLicenseStatus: "APPROVED" } : p));
+                          fetchUsers();
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Approve License
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch("/api/admin/users", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ userId: selectedIdentityUser.id, action: "REJECT_LICENSE" }),
+                          });
+                          toast.success("Local guide license rejected");
+                          setSelectedIdentityUser((p: any) => (p ? { ...p, localLicenseStatus: "REJECTED" } : p));
+                          fetchUsers();
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-bold cursor-pointer"
+                      >
+                        Reject License
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {showRejectForm ? (
                   <div className="space-y-3 pt-3 border-t border-dark-100">
