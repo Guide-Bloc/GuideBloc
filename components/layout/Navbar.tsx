@@ -111,8 +111,7 @@ export default function Navbar() {
     : isGuide
     ? [
         { label: "Overview", href: "/dashboard/guide/overview" },
-        { label: "My Gigs", href: "/dashboard/guide/gigs" },
-        { label: "Create Gig", href: "/dashboard/guide/gigs/create" },
+        { label: "Gigs", href: "/dashboard/guide/gigs" },
         { label: "Bookings", href: "/dashboard/guide/bookings" },
         { label: "Earnings", href: "/dashboard/guide/earnings" },
         { label: "Messages", href: "/dashboard/guide/messages" },
@@ -130,7 +129,7 @@ export default function Navbar() {
     if (href === "/explore") {
       return pathname.startsWith("/explore") || pathname.startsWith("/gigs");
     }
-    if (href === "/dashboard/guide/gigs" || href === "/admin/wallet") {
+    if (href === "/admin/wallet") {
       return pathname === href;
     }
     return pathname === href || pathname.startsWith(href + "/");
