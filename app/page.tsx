@@ -543,14 +543,14 @@ export default function HomePage() {
               <span>Decentralized Escrow Protection</span>
             </div>
             <h2 className="text-3xl md:text-5xl font-black text-dark-900 tracking-tight font-display">
-              Why Travelers & Guides Trust GuideBloc.
+              Why Travelers & Guides Trust Guide<span className="text-primary">Bloc.</span>
             </h2>
             <p className="text-dark-500 text-base md:text-lg leading-relaxed max-w-2xl mx-auto font-normal">
               We leverage Avalanche C-Chain smart contract technology to ensure 100% payout security, zero upfront payment risk, and seamless peer-to-peer travel.
             </p>
           </div>
 
-          <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
   {/* Decorative ornament */}
   <div className="absolute -top-10 -left-10 w-48 h-48 bg-primary-100/20 rounded-full blur-3xl pointer-events-none"></div>
             {/* Feature 1 */}
@@ -598,6 +598,30 @@ export default function HomePage() {
               <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Low 10% Platform Fee</h3>
               <p className="text-dark-500 text-sm leading-relaxed">
                 Guides keep 90% of their earnings with automatic Avalanche stablecoin payouts directly to their Web3 EVM wallet.
+              </p>
+            </div>
+
+            {/* Feature 5: 1-Click Smart Wallet */}
+            <div className="relative p-8 rounded-3xl bg-white border border-dark-100/90 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgb(29,78,216,0.08)] hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-indigo-500/15 via-indigo-500/5 to-transparent rounded-bl-full pointer-events-none transition-transform group-hover:scale-125 duration-500" />
+              <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mb-6 shadow-xs group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
+                <Wallet className="w-7 h-7" />
+              </div>
+              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">1-Click Smart Wallet</h3>
+              <p className="text-dark-500 text-sm leading-relaxed">
+                No external wallet or seed phrase needed. Book and sign gaslessly in one click using your device Passkey via ERC-4337 Smart Account.
+              </p>
+            </div>
+
+            {/* Feature 6: Live Tour Safety Share */}
+            <div className="relative p-8 rounded-3xl bg-white border border-dark-100/90 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgb(29,78,216,0.08)] hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-rose-500/15 via-rose-500/5 to-transparent rounded-bl-full pointer-events-none transition-transform group-hover:scale-125 duration-500" />
+              <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center mb-6 shadow-xs group-hover:scale-110 group-hover:bg-rose-600 group-hover:text-white transition-all duration-300">
+                <Navigation className="w-7 h-7" />
+              </div>
+              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Live Tour Safety Share</h3>
+              <p className="text-dark-500 text-sm leading-relaxed">
+                Share temporary real-time location with an emergency contact and GuideBloc Safety Desk during active tours—wiped automatically after completion.
               </p>
             </div>
           </div>
