@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { ACTIVE_NETWORK } from "./crypto/networkConfig";
 
 // Default connection fallback strings
 export const MAINNET_DATABASE_URL =
@@ -11,6 +12,7 @@ export const TESTNET_DATABASE_URL =
 
 /**
  * Resolves the database connection string for a given network target or environment.
+ * Aligns with ACTIVE_NETWORK ("sepolia" | "fuji" -> Testnet DB, "mainnet" -> Mainnet DB).
  */
 export function getDatabaseUrl(targetNetwork?: "mainnet" | "testnet" | "fuji"): string {
   if (targetNetwork === "testnet" || targetNetwork === "fuji") {
@@ -20,23 +22,17 @@ export function getDatabaseUrl(targetNetwork?: "mainnet" | "testnet" | "fuji"): 
     return process.env.DATABASE_URL_MAINNET || MAINNET_DATABASE_URL;
   }
 
-  // Determine from environment flags if not explicitly supplied
   const network = (
     process.env.APP_NETWORK ||
-    process.env.NEXT_PUBLIC_AVALANCHE_NETWORK ||
-    process.env.NEXT_PUBLIC_AVAX_NETWORK ||
-    ""
+    process.env.NEXT_PUBLIC_ACTIVE_NETWORK ||
+    ACTIVE_NETWORK
   ).toLowerCase();
 
-  if (network === "fuji" || network === "testnet") {
-    return process.env.DATABASE_URL_TESTNET || TESTNET_DATABASE_URL;
-  }
   if (network === "mainnet") {
-    return process.env.DATABASE_URL_MAINNET || MAINNET_DATABASE_URL;
+    return process.env.DATABASE_URL_MAINNET || MAINNET_DATABASE_URL || process.env.DATABASE_URL || "";
   }
 
-  // Fallback to active DATABASE_URL or Mainnet
-  return process.env.DATABASE_URL || MAINNET_DATABASE_URL;
+  return process.env.DATABASE_URL_TESTNET || TESTNET_DATABASE_URL || process.env.DATABASE_URL || "";
 }
 
 const globalForPrisma = globalThis as unknown as {
