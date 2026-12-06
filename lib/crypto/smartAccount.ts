@@ -192,16 +192,8 @@ export function getCandideConfig() {
   const cfg = getNetworkConfig();
 
   if (cfg.networkKey === "mainnet") {
-    const legacyBundler = process.env.NEXT_PUBLIC_CANDIDE_BUNDLER_URL || "";
-    const derivedMainnetBundler = legacyBundler.includes("/11155111/")
-      ? legacyBundler.replace("/11155111/", `/${cfg.chainIdDecimal}/`)
-      : legacyBundler.includes("/43113/")
-      ? legacyBundler.replace("/43113/", `/${cfg.chainIdDecimal}/`)
-      : legacyBundler;
-    const bundlerUrl =
-      process.env.NEXT_PUBLIC_CANDIDE_MAINNET_BUNDLER_URL || derivedMainnetBundler;
-    const paymasterUrl =
-      process.env.NEXT_PUBLIC_CANDIDE_MAINNET_PAYMASTER_URL || bundlerUrl;
+    const bundlerUrl = process.env.NEXT_PUBLIC_CANDIDE_MAINNET_BUNDLER_URL || "";
+    const paymasterUrl = process.env.NEXT_PUBLIC_CANDIDE_MAINNET_PAYMASTER_URL || bundlerUrl;
     const sponsorshipPolicyId =
       process.env.NEXT_PUBLIC_CANDIDE_MAINNET_SPONSORSHIP_POLICY_ID ||
       ("candideSponsorshipPolicyId" in cfg ? cfg.candideSponsorshipPolicyId : "") ||
@@ -216,19 +208,10 @@ export function getCandideConfig() {
   }
 
   // Testnet (Sepolia / Fuji)
-  const bundlerUrl =
-    process.env.NEXT_PUBLIC_CANDIDE_TESTNET_BUNDLER_URL ||
-    process.env.NEXT_PUBLIC_CANDIDE_BUNDLER_URL ||
-    "";
+  const bundlerUrl = process.env.NEXT_PUBLIC_CANDIDE_TESTNET_BUNDLER_URL || "";
   // Candide v3 Unified Endpoint supports both bundler and paymaster on the same URL
-  const paymasterUrl =
-    process.env.NEXT_PUBLIC_CANDIDE_TESTNET_PAYMASTER_URL ||
-    process.env.NEXT_PUBLIC_CANDIDE_PAYMASTER_URL ||
-    bundlerUrl;
-  const sponsorshipPolicyId =
-    process.env.NEXT_PUBLIC_CANDIDE_TESTNET_SPONSORSHIP_POLICY_ID ||
-    process.env.NEXT_PUBLIC_CANDIDE_SPONSORSHIP_POLICY_ID ||
-    "";
+  const paymasterUrl = process.env.NEXT_PUBLIC_CANDIDE_TESTNET_PAYMASTER_URL || bundlerUrl;
+  const sponsorshipPolicyId = process.env.NEXT_PUBLIC_CANDIDE_TESTNET_SPONSORSHIP_POLICY_ID || "";
   return {
     bundlerUrl,
     paymasterUrl,
