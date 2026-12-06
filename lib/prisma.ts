@@ -45,9 +45,26 @@ const globalForPrisma = globalThis as unknown as {
   prismaTestnet: PrismaClient | undefined;
 };
 
+function withPoolParams(url?: string): string | undefined {
+  if (!url) return undefined;
+  try {
+    const parsed = new URL(url);
+    if (!parsed.searchParams.has("connection_limit")) {
+      parsed.searchParams.set("connection_limit", "1");
+    }
+    if (!parsed.searchParams.has("pool_timeout")) {
+      parsed.searchParams.set("pool_timeout", "15");
+    }
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 function createClient(url?: string): PrismaClient {
+  const pooledUrl = withPoolParams(url);
   return new PrismaClient({
-    datasources: url ? { db: { url } } : undefined,
+    datasources: pooledUrl ? { db: { url: pooledUrl } } : undefined,
   });
 }
 
@@ -121,7 +138,8 @@ export function getActiveDatabaseInfo() {
   const url = getDatabaseUrl();
   const isAiven = url.includes("aivencloud.com");
   const isNeon = url.includes("neon.tech");
-  const isMainnet = isAiven || url.includes("mainnet");
+  const mainnetUrl = process.env.DATABASE_URL_MAINNET || MAINNET_DATABASE_URL;
+  const isMainnet = (mainnetUrl && url === mainnetUrl) || isAiven || url.includes("mainnet");
 
   return {
     network: isMainnet ? "mainnet" : "testnet",
@@ -130,8 +148,4 @@ export function getActiveDatabaseInfo() {
   };
 }
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-  globalForPrisma.prismaMainnet = globalForPrisma.prismaMainnet;
-  globalForPrisma.prismaTestnet = globalForPrisma.prismaTestnet;
-}
+globalForPrisma.prisma = prisma;
