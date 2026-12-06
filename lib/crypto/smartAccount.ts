@@ -189,6 +189,32 @@ export async function signChallengeWithPasskey(
 }
 
 export function getCandideConfig() {
+  const cfg = getNetworkConfig();
+
+  if (cfg.networkKey === "mainnet") {
+    const baseBundler = process.env.NEXT_PUBLIC_CANDIDE_BUNDLER_URL || "";
+    const derivedMainnetBundler = baseBundler.includes("/11155111/")
+      ? baseBundler.replace("/11155111/", `/${cfg.chainIdDecimal}/`)
+      : baseBundler.includes("/43113/")
+      ? baseBundler.replace("/43113/", `/${cfg.chainIdDecimal}/`)
+      : baseBundler;
+    const bundlerUrl =
+      process.env.NEXT_PUBLIC_CANDIDE_MAINNET_BUNDLER_URL || derivedMainnetBundler;
+    const paymasterUrl =
+      process.env.NEXT_PUBLIC_CANDIDE_MAINNET_PAYMASTER_URL || bundlerUrl;
+    const sponsorshipPolicyId =
+      process.env.NEXT_PUBLIC_CANDIDE_MAINNET_SPONSORSHIP_POLICY_ID ||
+      ("candideSponsorshipPolicyId" in cfg ? cfg.candideSponsorshipPolicyId : "") ||
+      "9cbb9996239c6487";
+
+    return {
+      bundlerUrl,
+      paymasterUrl,
+      sponsorshipPolicyId,
+      isConfigured: Boolean(bundlerUrl),
+    };
+  }
+
   const bundlerUrl = process.env.NEXT_PUBLIC_CANDIDE_BUNDLER_URL || "";
   // Candide v3 Unified Endpoint supports both bundler and paymaster on the same URL
   const paymasterUrl = process.env.NEXT_PUBLIC_CANDIDE_PAYMASTER_URL || bundlerUrl;

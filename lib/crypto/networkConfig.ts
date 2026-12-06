@@ -74,12 +74,36 @@ export const NETWORKS = {
     usdcTokenAddress: "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", // Official Circle Native USDC (Avalanche)
     usdtTokenAddress: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7", // Official Tether USDT (Avalanche)
     treasuryAddress: "0x079D9c349741C27565ee04e31E4174F640F512aE",
+    candideSponsorshipPolicyId: "9cbb9996239c6487",
   },
 } as const;
 
+export type NetworkKey = keyof typeof NETWORKS;
+const NETWORK_STORAGE_KEY = "guidebloc_active_network";
+
+export function getActiveNetworkKey(): NetworkKey {
+  if (typeof window !== "undefined") {
+    const stored = window.localStorage.getItem(NETWORK_STORAGE_KEY);
+    if (stored === "sepolia" || stored === "fuji" || stored === "mainnet") {
+      return stored;
+    }
+  }
+  const envNet = process.env.NEXT_PUBLIC_ACTIVE_NETWORK;
+  if (envNet === "sepolia" || envNet === "fuji" || envNet === "mainnet") {
+    return envNet;
+  }
+  return ACTIVE_NETWORK;
+}
+
+export function setActiveNetworkKey(networkKey: NetworkKey) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(NETWORK_STORAGE_KEY, networkKey);
+  document.cookie = `${NETWORK_STORAGE_KEY}=${networkKey}; path=/; max-age=31536000; SameSite=Lax`;
+  window.dispatchEvent(new Event("guidebloc-network-change"));
+}
+
 export function getNetworkConfig() {
-  // ACTIVE_NETWORK is the absolute single source of truth
-  return NETWORKS[ACTIVE_NETWORK];
+  return NETWORKS[getActiveNetworkKey()];
 }
 
 /**
