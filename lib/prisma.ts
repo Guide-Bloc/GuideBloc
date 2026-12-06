@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { cookies } from "next/headers";
 import { ACTIVE_NETWORK } from "./crypto/networkConfig";
 
 // Default connection fallback strings
@@ -64,9 +65,82 @@ function createClient(url?: string): PrismaClient {
   });
 }
 
-// Active client respecting the current environment/network
-export const prisma =
-  globalForPrisma.prisma ?? createClient(getDatabaseUrl());
+/**
+ * Resolves the active network ("mainnet" | "testnet") for the current request
+ * from the `guidebloc_active_network` cookie, falling back to env / ACTIVE_NETWORK.
+ */
+async function getRequestNetwork(): Promise<"mainnet" | "testnet"> {
+  try {
+    const cookieStore = await cookies();
+    const val = cookieStore.get("guidebloc_active_network")?.value;
+    if (val === "mainnet") return "mainnet";
+    if (val === "sepolia" || val === "fuji" || val === "testnet") return "testnet";
+  } catch {
+    // Called outside Next.js request context (build, CLI script, etc.)
+  }
+  const fallback = (
+    process.env.APP_NETWORK ||
+    process.env.NEXT_PUBLIC_ACTIVE_NETWORK ||
+    ACTIVE_NETWORK
+  ).toLowerCase();
+  return fallback === "mainnet" ? "mainnet" : "testnet";
+}
+
+export async function getRequestPrismaClient(): Promise<PrismaClient> {
+  const net = await getRequestNetwork();
+  return net === "mainnet" ? getPrismaMainnet() : getPrismaTestnet();
+}
+
+function createDeferredQuery(model: string | symbol, method: string | symbol, args: any[]) {
+  const execute = async () => {
+    const client = await getRequestPrismaClient();
+    return (client as any)[model][method](...args);
+  };
+  return {
+    __build: (client: PrismaClient) => (client as any)[model][method](...args),
+    then: (onFulfilled?: any, onRejected?: any) => execute().then(onFulfilled, onRejected),
+    catch: (onRejected?: any) => execute().catch(onRejected),
+    finally: (onFinally?: any) => execute().finally(onFinally),
+  };
+}
+
+/**
+ * Request-aware Prisma client: automatically routes every query to
+ * Mainnet DB or Testnet DB based on the user's NetworkSwitcher cookie.
+ */
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    if (prop === "$transaction") {
+      return async (arg: any, options?: any) => {
+        const client = await getRequestPrismaClient();
+        if (Array.isArray(arg)) {
+          const ops = arg.map((op) =>
+            op && typeof op.__build === "function" ? op.__build(client) : op
+          );
+          return client.$transaction(ops, options);
+        }
+        return client.$transaction(arg, options);
+      };
+    }
+
+    if (typeof prop === "string" && prop.startsWith("$")) {
+      return async (...args: any[]) => {
+        const client = await getRequestPrismaClient();
+        const fn = (client as any)[prop];
+        return typeof fn === "function" ? fn.apply(client, args) : fn;
+      };
+    }
+
+    return new Proxy(
+      {},
+      {
+        get(_modelTarget, method) {
+          return (...args: any[]) => createDeferredQuery(prop, method, args);
+        },
+      }
+    );
+  },
+});
 
 /**
  * Lazy getter for Mainnet Prisma client (Aiven Cloud)
@@ -143,5 +217,3 @@ export function getActiveDatabaseInfo() {
     host: url.replace(/^.*@/, "").replace(/[:/].*$/, ""),
   };
 }
-
-globalForPrisma.prisma = prisma;
