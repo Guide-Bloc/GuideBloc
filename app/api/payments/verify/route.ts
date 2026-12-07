@@ -288,13 +288,22 @@ export async function POST(req: Request) {
         tourist: { name: booking.tourist.name, email: booking.tourist.email }
       });
 
-      // 1. Send receipt PDF to tourist
+      // 1. Send receipt PDF + Google Calendar invite to tourist
       await triggerBookingSuccessEmail(
         booking.id,
         booking.tourist.email,
         booking.gig.title,
         transferredAmountUSD,
-        pdfBuffer
+        pdfBuffer,
+        false,
+        {
+          bookingDate: booking.bookingDate,
+          bookingTime: booking.bookingTime,
+          durationHours: booking.gig.durationHours,
+          location: booking.gig.location,
+          meetingPoint: booking.gig.meetingPoint,
+          guideName: (booking.gig as any)?.guide?.name,
+        }
       ).catch((err) => console.error("[Tourist Receipt Email Error]", err));
 
       // 2. Send new booking notification email to tour guide

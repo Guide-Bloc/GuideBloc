@@ -64,7 +64,14 @@ export async function POST(
       booking.gig.title,
       booking.totalPriceUSD,
       pdfBuffer,
-      true // forceSend bypasses deduplication
+      true, // forceSend bypasses deduplication
+      {
+        bookingDate: booking.bookingDate,
+        bookingTime: booking.bookingTime,
+        durationHours: booking.gig.durationHours,
+        location: booking.gig.location,
+        meetingPoint: booking.gig.meetingPoint,
+      }
     );
 
     if (!emailSent) {

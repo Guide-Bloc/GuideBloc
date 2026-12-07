@@ -311,13 +311,22 @@ export async function PATCH(
             tourist: { name: booking.tourist.name, email: booking.tourist.email },
           });
 
-          // 1. Send receipt PDF to tourist
+          // 1. Send receipt PDF + Google Calendar invite to tourist
           await triggerBookingSuccessEmail(
             updatedBooking.id,
             booking.tourist.email,
             booking.gig.title,
             updatedBooking.totalPriceUSD,
-            pdfBuffer
+            pdfBuffer,
+            false,
+            {
+              bookingDate: updatedBooking.bookingDate,
+              bookingTime: updatedBooking.bookingTime,
+              durationHours: booking.gig.durationHours,
+              location: booking.gig.location,
+              meetingPoint: booking.gig.meetingPoint,
+              guideName: booking.gig.guide?.name,
+            }
           ).catch((err) => console.error("[Tourist Receipt Email Error]", err));
 
           // 2. Send new booking order notification to tour guide

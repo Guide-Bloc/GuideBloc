@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { 
   CheckCircle, MapPin, Calendar, ExternalLink, Download, Loader2, 
   MessageSquare, Compass, X, Star, Upload, ChevronDown, Trash2, 
-  ShieldCheck, Clock, FileCheck, QrCode, AlertTriangle, Mail 
+  ShieldCheck, Clock, FileCheck, QrCode, AlertTriangle, Mail, Ticket 
 } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 import MeetInterface from "@/components/meet/MeetInterface";
 import TourVerificationModal from "@/components/verification/TourVerificationModal";
 import TipModal from "@/components/payment/TipModal";
+import TourismTicket from "@/components/bookings/TourismTicket";
 import { getExplorerTxLink } from "@/lib/crypto/networkConfig";
 
 function formatRemainingTime(expiresAt?: string, createdAt?: string): string {
@@ -73,6 +74,7 @@ export default function TouristBookingsPage() {
 
   // Dispute modal states (optional photo evidence per specification)
   const [disputeBooking, setDisputeBooking] = useState<any | null>(null);
+  const [ticketBooking, setTicketBooking] = useState<any | null>(null);
   const [disputeReason, setDisputeReason] = useState("");
   const [disputePhoto, setDisputePhoto] = useState("");
   const [isSubmittingDispute, setIsSubmittingDispute] = useState(false);
@@ -725,6 +727,15 @@ export default function TouristBookingsPage() {
                         className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary bg-primary/10 border border-primary/25 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                       >
                         <MapPin className="w-3.5 h-3.5" /> Meeting Point &amp; Maps →
+                      </button>
+                    )}
+                    {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS", "COMPLETED"].includes(booking.status) && (
+                      <button
+                        type="button"
+                        onClick={() => setTicketBooking(booking)}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Ticket className="w-3.5 h-3.5" /> View Tour Ticket
                       </button>
                     )}
                     {booking.status === "PENDING" && (
@@ -1407,6 +1418,42 @@ export default function TouristBookingsPage() {
                 )}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* GuideBloc Tour Ticket Modal */}
+      {ticketBooking && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl space-y-3 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between text-white px-1">
+              <span className="text-sm font-bold flex items-center gap-2">
+                <Ticket className="w-4 h-4 text-blue-400" /> Your GuideBloc Tour Ticket
+              </span>
+              <button
+                type="button"
+                onClick={() => setTicketBooking(null)}
+                className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <TourismTicket
+              bookingId={ticketBooking.id}
+              tourTitle={ticketBooking.gigTitle}
+              location={ticketBooking.location}
+              meetingPoint={ticketBooking.meetingPoint}
+              bookingDate={ticketBooking.rawDate || ticketBooking.date}
+              bookingTime={ticketBooking.bookingTime}
+              durationHours={ticketBooking.durationHours}
+              groupSize={ticketBooking.groupSize}
+              totalPriceUSD={ticketBooking.totalUSD}
+              tokenSymbol={ticketBooking.tokenSymbol || "USDC"}
+              status={ticketBooking.status}
+              touristName={(session?.user as any)?.name || "Traveler"}
+              guideName={ticketBooking.guideName}
+              txHash={ticketBooking.txHash}
+            />
           </div>
         </div>
       )}

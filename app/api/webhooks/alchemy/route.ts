@@ -121,7 +121,15 @@ export async function POST(req: Request) {
           booking.tourist.email,
           booking.gig.title,
           booking.totalPriceUSD,
-          pdfBuffer
+          pdfBuffer,
+          false,
+          {
+            bookingDate: booking.bookingDate,
+            bookingTime: booking.bookingTime,
+            durationHours: booking.gig.durationHours,
+            location: booking.gig.location,
+            meetingPoint: booking.gig.meetingPoint,
+          }
         );
       } catch (emailErr) {
         console.error("[Webhook Email Error]", emailErr);

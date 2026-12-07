@@ -161,17 +161,40 @@ export async function triggerPasswordResetEmail(recipientEmail: string, resetLin
 }
 
 // In-memory deduplication cache to prevent duplicate email receipts
+import { buildGoogleCalendarUrl, buildTourIcsBuffer, type TourCalendarDetails } from "./calendar";
+
 const sentReceiptBookings = new Set<string>();
 
 /**
  * Triggered automatically upon a successful booking creation/escrow funding.
  */
-export async function triggerBookingSuccessEmail(bookingId: string, recipientEmail: string, gigTitle: string, amount: number, pdfBuffer?: Buffer, forceSend?: boolean) {
+export async function triggerBookingSuccessEmail(
+  bookingId: string,
+  recipientEmail: string,
+  gigTitle: string,
+  amount: number,
+  pdfBuffer?: Buffer,
+  forceSend?: boolean,
+  calendarDetails?: Omit<TourCalendarDetails, "bookingId" | "tourTitle">
+) {
   if (!forceSend && sentReceiptBookings.has(bookingId)) {
     console.log(`[Email Deduplication] Receipt for booking ${bookingId} already sent. Skipping duplicate.`);
     return { success: true, skipped: true };
   }
   sentReceiptBookings.add(bookingId);
+
+  const gcalDetails: TourCalendarDetails = {
+    bookingId,
+    tourTitle: gigTitle,
+    bookingDate: calendarDetails?.bookingDate || new Date(),
+    bookingTime: calendarDetails?.bookingTime || "09:00 AM",
+    durationHours: calendarDetails?.durationHours || 4,
+    location: calendarDetails?.location || null,
+    meetingPoint: calendarDetails?.meetingPoint || null,
+    guideName: calendarDetails?.guideName || null,
+  };
+  const googleCalendarUrl = buildGoogleCalendarUrl(gcalDetails);
+  const icsBuffer = buildTourIcsBuffer(gcalDetails);
 
   const subject = `Booking Confirmed & Funds Escrowed - GuideBloc.`;
   const content = `
@@ -186,17 +209,31 @@ export async function triggerBookingSuccessEmail(bookingId: string, recipientEma
         <strong>Status:</strong> Funds Locked in Escrow
       </p>
     </div>
-    <p>The funds will remain safely locked in escrow until the tour is completed or marked finished by you. Your official transaction receipt PDF is attached to this email.</p>
+    <div style="text-align: center; margin: 24px 0;">
+      <a href="${googleCalendarUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
+        &#128197; Add Tour to Google Calendar
+      </a>
+    </div>
+    <p>The funds will remain safely locked in escrow until the tour is completed or marked finished by you. Your official transaction receipt PDF and calendar invite (.ics) are attached to this email.</p>
     <p style="margin-bottom: 0;">Thank you for exploring with <strong>GuideBloc.</strong>!</p>
   `;
 
   const html = getEmailLayout("Transaction Receipt", content);
   
-  const attachments = pdfBuffer ? [{
-    filename: `Receipt-${bookingId}.pdf`,
-    content: pdfBuffer,
-    contentType: "application/pdf"
-  }] : undefined;
+  const attachments: EmailPayload["attachments"] = [
+    ...(pdfBuffer
+      ? [{
+          filename: `Receipt-${bookingId}.pdf`,
+          content: pdfBuffer,
+          contentType: "application/pdf",
+        }]
+      : []),
+    {
+      filename: `GuideBloc-Tour-${bookingId}.ics`,
+      content: icsBuffer,
+      contentType: "text/calendar; method=PUBLISH",
+    },
+  ];
 
   return sendTransactionalEmail({ to: recipientEmail, subject, html, attachments });
 }

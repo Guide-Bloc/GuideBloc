@@ -24,6 +24,7 @@ import {
   type SmartAccountState,
 } from "@/lib/crypto/smartAccount";
 import { getNetworkConfig, getExplorerTxLink } from "@/lib/crypto/networkConfig";
+import TourismTicket from "@/components/bookings/TourismTicket";
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -512,19 +513,29 @@ export default function PaymentModal({
           )}
 
           {step === "success" && (
-            <div className="py-8 flex flex-col items-center justify-center text-center space-y-4 animate-in fade-in duration-200">
-              <div className="w-14 h-14 bg-emerald-500/10 text-emerald-600 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-8 h-8" />
+            <div className="py-4 flex flex-col items-center justify-center text-center space-y-4 animate-in fade-in duration-200">
+              <div className="w-12 h-12 bg-emerald-500/10 text-emerald-600 rounded-full flex items-center justify-center">
+                <CheckCircle2 className="w-7 h-7" />
               </div>
               <div>
-                <h4 className="font-bold text-dark-900 text-xl">Payment Successfully Verified!</h4>
+                <h4 className="font-bold text-dark-900 text-lg">Payment Successfully Verified!</h4>
                 <p className="text-xs text-dark-500 mt-1">
-                  Your {selectedToken} funds are safely locked in Avalanche Escrow Smart Contract.
-                </p>
-                <p className="text-xs text-primary font-semibold mt-1">
-                  Official PDF receipt has been sent to your email.
+                  Your {selectedToken} funds are locked in Escrow. Your PDF receipt &amp; Google Calendar invite have been sent to your email.
                 </p>
               </div>
+
+              <TourismTicket
+                bookingId={bookingId || "CONFIRMED"}
+                tourTitle={gigTitle}
+                bookingDate={bookingDate}
+                totalPriceUSD={amount}
+                tokenSymbol={selectedToken}
+                status="CONFIRMED"
+                touristName={(session?.user as any)?.name || "Traveler"}
+                txHash={txHash}
+                compact
+              />
+
               {txHash && (
                 <a
                   href={getExplorerTxLink(txHash)}
@@ -532,7 +543,7 @@ export default function PaymentModal({
                   rel="noopener noreferrer"
                   className="text-xs text-primary hover:underline font-mono flex items-center gap-1 font-semibold"
                 >
-                  View on SnowTrace Explorer <ExternalLink className="w-3 h-3" />
+                  View on Block Explorer <ExternalLink className="w-3 h-3" />
                 </a>
               )}
               <button
