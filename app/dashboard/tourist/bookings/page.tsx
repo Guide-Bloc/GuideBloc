@@ -1440,14 +1440,14 @@ export default function TouristBookingsPage() {
             </div>
             <TourismTicket
               bookingId={ticketBooking.id}
-              tourTitle={ticketBooking.gigTitle}
+              tourTitle={ticketBooking.tourName}
               location={ticketBooking.location}
               meetingPoint={ticketBooking.meetingPoint}
               bookingDate={ticketBooking.rawDate || ticketBooking.date}
               bookingTime={ticketBooking.bookingTime}
               durationHours={ticketBooking.durationHours}
               groupSize={ticketBooking.groupSize}
-              totalPriceUSD={ticketBooking.totalUSD}
+              totalPriceUSD={Number(ticketBooking.amountUSD || ticketBooking.totalPriceUSD || 0)}
               tokenSymbol={ticketBooking.tokenSymbol || "USDC"}
               status={ticketBooking.status}
               touristName={(session?.user as any)?.name || "Traveler"}
