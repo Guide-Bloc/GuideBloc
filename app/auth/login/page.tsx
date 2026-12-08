@@ -81,6 +81,10 @@ function LoginContent() {
   };
 
   const handleGoogleSignIn = () => {
+    try {
+      document.cookie = "guidebloc_role_intent=; path=/; max-age=0";
+      localStorage.removeItem("guidebloc_role_intent");
+    } catch {}
     const callback = searchParams.get("callbackUrl") || "/explore";
     signIn("google", { callbackUrl: callback });
   };

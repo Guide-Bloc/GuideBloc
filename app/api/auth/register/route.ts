@@ -27,8 +27,19 @@ export async function POST(req: Request) {
     });
 
     const isApplyingGuide = role === "GUIDE";
+    const targetRole = isApplyingGuide ? "GUIDE" : "TOURIST";
 
     if (existingUser) {
+      if (existingUser.role !== "ADMIN" && existingUser.role !== targetRole) {
+        const existingLabel = existingUser.role === "GUIDE" ? "Tour Guide" : "Tourist";
+        return NextResponse.json(
+          {
+            message: `This email is already registered as a ${existingLabel}. Double roles are not allowed—please sign in or use a different email.`,
+          },
+          { status: 409 }
+        );
+      }
+
       if (existingUser.password) {
         return NextResponse.json(
           { message: "Email is already registered. Please sign in." },

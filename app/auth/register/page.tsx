@@ -48,6 +48,21 @@ function RegisterContent() {
   const [formError, setFormError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    const err = searchParams.get("error");
+    if (err === "RoleMismatch") {
+      const existing = searchParams.get("existing");
+      const existingLabel = existing === "GUIDE" ? "Tour Guide" : "Tourist";
+      const msg = `This email is already registered as a ${existingLabel}. Double roles are not allowed—please log in or use a different email.`;
+      setFormError(msg);
+      toast.error(msg, { duration: 6000 });
+      try {
+        document.cookie = "guidebloc_role_intent=; path=/; max-age=0";
+        localStorage.removeItem("guidebloc_role_intent");
+      } catch {}
+    }
+  }, [searchParams]);
+
   const handleFileChange = (file?: File) => {
     if (!file) return;
     setFormError(null);

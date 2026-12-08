@@ -31,6 +31,7 @@ export const DUMMY_USERS: Record<string, { id: string; email: string; name: stri
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
+import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 import bcrypt from "bcryptjs";
 
@@ -209,15 +210,37 @@ export const authOptions: NextAuthOptions = {
             return false;
           }
           if (account?.provider === "google") {
+            let intentRole: "GUIDE" | "TOURIST" | null = null;
+            try {
+              const cookieStore = await cookies();
+              const rawIntent = cookieStore.get("guidebloc_role_intent")?.value;
+              if (rawIntent === "GUIDE" || rawIntent === "TOURIST") {
+                intentRole = rawIntent;
+              }
+            } catch {
+              // Ignore if cookies() is unavailable outside request context
+            }
+
+            const masterEmail = process.env.MASTER_ACCOUNT_EMAIL?.trim().toLowerCase();
+            const isMaster = Boolean(masterEmail && cleanEmail === masterEmail);
+
             if (!dbUser) {
               await prisma.user.create({
                 data: {
                   email: cleanEmail,
                   name: user.name || "Google User",
                   avatar: user.image,
-                  role: "TOURIST",
+                  role: intentRole === "GUIDE" ? "GUIDE" : "TOURIST",
                 },
               });
+            } else if (
+              !isMaster &&
+              intentRole &&
+              dbUser.role !== "ADMIN" &&
+              dbUser.role !== intentRole
+            ) {
+              // Prevent double-role: an account registered as Guide cannot register as Tourist (and vice versa)
+              return `/auth/register?error=RoleMismatch&existing=${dbUser.role}`;
             }
           }
         }
