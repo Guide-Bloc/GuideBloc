@@ -16,6 +16,8 @@ import {
   CheckCircle2,
   Sparkles,
   Send,
+  QrCode,
+  X,
 } from "lucide-react";
 import {
   registerPasskeySmartAccount,
@@ -39,6 +41,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
   const [balances, setBalances] = useState({ avax: "0.0000", usdc: "0.00", usdt: "0.00" });
   const [refreshingBal, setRefreshingBal] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
 
   const [activatingPasskey, setActivatingPasskey] = useState(false);
 
@@ -278,7 +281,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
                 {account.smartAccountAddress}
               </span>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 flex-wrap flex-shrink-0">
               <button
                 type="button"
                 onClick={handleCopy}
@@ -286,6 +289,14 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? "Copied" : "Copy"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(true)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white cursor-pointer shadow-xs"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                QR Code
               </button>
               <a
                 href={getExplorerAddressLink(account.smartAccountAddress)}
@@ -592,6 +603,68 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
           </div>
         )}
       </div>
+      {/* Receive / Deposit QR Modal */}
+      {showQrModal && account?.smartAccountAddress && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-dark-100 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <QrCode className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-dark-900 text-sm">Receive Crypto</h3>
+                  <p className="text-[11px] text-dark-500">{netCfg.badgeLabel}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                className="p-1.5 rounded-full hover:bg-dark-100 text-dark-500 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="bg-dark-50 border border-dark-200 rounded-2xl p-4 flex flex-col items-center justify-center">
+              <div className="bg-white p-3 rounded-2xl border border-dark-100 shadow-xs">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
+                    account.smartAccountAddress
+                  )}`}
+                  alt="Smart Account Wallet QR Code"
+                  className="w-48 h-48 object-contain"
+                />
+              </div>
+              <p className="text-[11px] text-dark-500 mt-3 text-center">
+                Scan with MetaMask, Trust Wallet, OKX, or any Exchange app
+              </p>
+            </div>
+
+            <div className="bg-dark-50 rounded-xl p-3 border border-dark-200 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-dark-400">
+                Smart Account Address
+              </p>
+              <p className="font-mono text-xs text-dark-900 break-all select-all">
+                {account.smartAccountAddress}
+              </p>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? "Address Copied!" : "Copy Address"}
+              </button>
+            </div>
+
+            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
+              Only send USDC, USDT, or {netCfg.nativeCurrency.symbol} on{" "}
+              <strong>{netCfg.badgeLabel}</strong> to this address.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
