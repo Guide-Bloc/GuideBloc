@@ -62,8 +62,8 @@ const MILESTONES: MilestoneItem[] = [
     phase: "Phase 3",
     timeframe: "Early December 2026",
     title: "Passkey Smart Account (ERC-4337) & Ethereum Sepolia",
-    status: "active",
-    statusLabel: "Active Now",
+    status: "completed",
+    statusLabel: "Completed",
     icon: Fingerprint,
     summary:
       "Eliminated browser wallet friction by replacing MetaMask with Passkey Safe Smart Accounts controlled via device biometrics and gasless UserOperations.",
@@ -75,17 +75,17 @@ const MILESTONES: MilestoneItem[] = [
   },
   {
     phase: "Phase 4",
-    timeframe: "Mid-December 2026",
-    title: "Mainnet Launch",
-    status: "upcoming",
-    statusLabel: "Mid-Dec 2026",
+    timeframe: "December 2026",
+    title: "Avalanche C-Chain Mainnet Deployment",
+    status: "active",
+    statusLabel: "Live on Avalanche",
     icon: Rocket,
     summary:
-      "Transitioning from testnet validation to production Mainnet with real stablecoin settlement and hardened Paymaster infrastructure.",
+      "Deployed production Mainnet infrastructure on Avalanche C-Chain (Chain ID 43114) with real stablecoin settlement, ERC-4337 gas sponsorship, and isolated Mainnet/Testnet switching.",
     highlights: [
-      "Production GuideBloc V3 Escrow deployment with live USDC & USDT liquidity.",
-      "Production ERC-4337 Paymaster gas sponsorship policies & real-time solvency monitoring.",
-      "End-to-end security hardening and automated escrow health checks.",
+      "Deployed GuideBloc Escrow on Avalanche C-Chain Mainnet (Chain 43114) supporting native Circle USDC & Tether USDT.",
+      "Configured Avalanche C-Chain ERC-4337 Paymaster gas sponsorship policy and live Testnet ↔ Mainnet switcher.",
+      "Isolated Mainnet & Testnet databases with tiered on-chain refund rules and public SnowTrace proof verification (/verify).",
     ],
   },
   {
@@ -138,7 +138,7 @@ export default function MilestonesPage() {
               Product Milestones &amp; Roadmap
             </h1>
             <p className="text-dark-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-              From our first decentralized escrow prototype to Passkey Smart Accounts on Ethereum Sepolia—and our upcoming path to Mainnet, Fiat On-Ramp, and Going Public.
+              From our first decentralized escrow prototype and Passkey Smart Accounts on Ethereum Sepolia to our Avalanche C-Chain Mainnet deployment—and our upcoming Fiat On-Ramp and Global Rollout.
             </p>
           </div>
 
