@@ -137,30 +137,31 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={cn(
-        "fixed top-0 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-6 sm:px-8 bg-dark-950 whitespace-nowrap",
-        "w-[92%] lg:w-auto lg:max-w-[94vw] lg:gap-10",
-        (scrolled || shouldShowSpacer)
-          ? "shadow-2xl py-2.5"
-          : "py-3 shadow-xl shadow-black/20"
-      )}>
-        {/* Left & Right Concave Inverted Fillets (2px overlap prevents any 1px subpixel seam on white bg) */}
-        <svg
+      <div className="fixed top-0 inset-x-0 z-50 flex justify-center pointer-events-none">
+        <nav className={cn(
+          "pointer-events-auto relative transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-6 sm:px-8 bg-dark-950 whitespace-nowrap",
+          "w-[92%] lg:w-auto lg:max-w-[94vw] lg:gap-10",
+          (scrolled || shouldShowSpacer)
+            ? "shadow-2xl py-2.5"
+            : "py-3 shadow-xl shadow-black/20"
+        )}>
+        {/* Left & Right Concave Inverted Fillets (uses bg-dark-950 directly so color always matches nav) */}
+        <div
           aria-hidden="true"
-          viewBox="0 0 26 24"
-          className="hidden sm:block absolute -left-[24px] top-0 w-[26px] h-6 text-dark-950 pointer-events-none"
-          fill="currentColor"
-        >
-          <path d="M0 0 L26 0 L26 24 L24 24 A24 24 0 0 0 0 0 Z" />
-        </svg>
-        <svg
+          className="hidden sm:block absolute -left-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
+          style={{
+            WebkitMaskImage: "radial-gradient(circle at 0% 100%, transparent 24px, black 24.5px)",
+            maskImage: "radial-gradient(circle at 0% 100%, transparent 24px, black 24.5px)",
+          }}
+        />
+        <div
           aria-hidden="true"
-          viewBox="0 0 26 24"
-          className="hidden sm:block absolute -right-[24px] top-0 w-[26px] h-6 text-dark-950 pointer-events-none"
-          fill="currentColor"
-        >
-          <path d="M0 0 L26 0 A24 24 0 0 0 2 24 L0 24 Z" />
-        </svg>
+          className="hidden sm:block absolute -right-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
+          style={{
+            WebkitMaskImage: "radial-gradient(circle at 100% 100%, transparent 24px, black 24.5px)",
+            maskImage: "radial-gradient(circle at 100% 100%, transparent 24px, black 24.5px)",
+          }}
+        />
 
         {/* Left Group: Logo + Nav Links (flex, no overflow scrollbar) */}
         <div className="flex items-center gap-5 lg:gap-6 flex-shrink-0">
@@ -491,7 +492,8 @@ export default function Navbar() {
             </motion.div>
           )}
         </AnimatePresence>
-      </nav>
+        </nav>
+      </div>
 
       {/* Spacer to prevent header overlaying layout */}
       {shouldShowSpacer && <div className="h-24 w-full" />}
