@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
@@ -194,7 +195,12 @@ export default function TutorialPage() {
       <section className="relative pt-36 pb-32 overflow-hidden bg-dark-950">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200')] bg-cover bg-center opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/60 to-transparent" />
-        <div className="relative max-w-4xl mx-auto px-4 text-center z-10 space-y-4">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="relative max-w-4xl mx-auto px-4 text-center z-10 space-y-4"
+        >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-blue-200 text-xs font-bold uppercase tracking-wider">
             <BookOpen className="w-3.5 h-3.5" />
             <span>Step-by-Step Playbook</span>
@@ -235,7 +241,7 @@ export default function TutorialPage() {
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Seamless Pure White Wave Divider */}
         <div className="absolute -bottom-px left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none">
@@ -251,7 +257,13 @@ export default function TutorialPage() {
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12 z-10">
           {/* Illustrated Overview Banner */}
-          <div className="bg-white rounded-3xl border border-dark-100 shadow-xl shadow-blue-950/5 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+          <motion.div
+            key={`banner-${activeTab}`}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="bg-white rounded-3xl border border-dark-100 shadow-xl shadow-blue-950/5 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center"
+          >
             <div className="lg:col-span-7 p-8 sm:p-10 space-y-4">
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
@@ -298,15 +310,18 @@ export default function TutorialPage() {
                 className="w-full max-w-md rounded-2xl shadow-md object-cover border border-blue-100"
               />
             </div>
-          </div>
+          </motion.div>
 
           {/* Step-by-Step Cards */}
-          <div className="space-y-6">
-            {steps.map((item) => {
+          <div key={`steps-${activeTab}`} className="space-y-6">
+            {steps.map((item, stepIdx) => {
               const Icon = item.icon;
               return (
-                <div
+                <motion.div
                   key={item.step}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: stepIdx * 0.06, ease: "easeOut" }}
                   className="bg-white rounded-3xl p-6 sm:p-8 border border-dark-100 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_16px_40px_rgb(29,78,216,0.08)] transition-all duration-300"
                 >
                   <div className="flex flex-col md:flex-row md:items-start gap-6">
@@ -348,7 +363,7 @@ export default function TutorialPage() {
                       )}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
