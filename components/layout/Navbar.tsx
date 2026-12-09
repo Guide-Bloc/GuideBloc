@@ -138,8 +138,8 @@ export default function Navbar() {
   return (
     <>
       <nav className={cn(
-        "fixed top-0 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-5 sm:px-6 bg-dark-950",
-        "w-[90%] lg:w-fit lg:max-w-[92vw] lg:gap-8",
+        "fixed top-0 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-6 sm:px-8 bg-dark-950 whitespace-nowrap",
+        "w-[92%] lg:w-auto lg:max-w-[94vw] lg:gap-10",
         (scrolled || shouldShowSpacer)
           ? "shadow-2xl py-2.5"
           : "py-3 shadow-xl shadow-black/20"
@@ -162,8 +162,8 @@ export default function Navbar() {
           <path d="M0 0 L26 0 A24 24 0 0 0 2 24 L0 24 Z" />
         </svg>
 
-        {/* Left Group: Logo + Nav Links (compact, matching reference layout) */}
-        <div className="flex items-center gap-4 lg:gap-5 min-w-0">
+        {/* Left Group: Logo + Nav Links (flex, no overflow scrollbar) */}
+        <div className="flex items-center gap-5 lg:gap-6 flex-shrink-0">
           <Link href="/" className="flex items-center group py-0.5 flex-shrink-0">
             <Image 
               src="/assets/assemble.webp" 
@@ -176,7 +176,7 @@ export default function Navbar() {
           </Link>
 
           {/* Menu Links */}
-          <div className="hidden lg:flex items-center gap-1 overflow-x-auto scrollbar-none">
+          <div className="hidden lg:flex items-center gap-1.5 flex-shrink-0">
             {navLinks.map((link) => {
               const isActive = isLinkActive(link.href);
               return (
