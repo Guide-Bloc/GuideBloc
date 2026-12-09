@@ -138,31 +138,32 @@ export default function Navbar() {
   return (
     <>
       <nav className={cn(
-        "fixed top-0 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 rounded-b-[28px] flex items-center justify-between px-6 sm:px-8",
+        "fixed top-0 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-5 sm:px-6 bg-dark-950",
+        "w-[90%] lg:w-fit lg:max-w-[92vw] lg:gap-8",
         (scrolled || shouldShowSpacer)
-          ? "w-[92%] max-w-6xl bg-dark-950 shadow-2xl py-2.5"
-          : "w-[94%] max-w-7xl bg-dark-950 py-3.5 shadow-xl shadow-black/20"
+          ? "shadow-2xl py-2.5"
+          : "py-3 shadow-xl shadow-black/20"
       )}>
-        {/* Left & Right Concave Inverted Fillets (Levito-style top-docked notch) */}
+        {/* Left & Right Concave Inverted Fillets (2px overlap prevents any 1px subpixel seam on white bg) */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="hidden sm:block absolute -left-6 top-0 w-6 h-6 text-dark-950 pointer-events-none"
+          viewBox="0 0 26 24"
+          className="hidden sm:block absolute -left-[24px] top-0 w-[26px] h-6 text-dark-950 pointer-events-none"
           fill="currentColor"
         >
-          <path d="M0 0 L24 0 L24 24 A24 24 0 0 0 0 0 Z" />
+          <path d="M0 0 L26 0 L26 24 L24 24 A24 24 0 0 0 0 0 Z" />
         </svg>
         <svg
           aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="hidden sm:block absolute -right-6 top-0 w-6 h-6 text-dark-950 pointer-events-none"
+          viewBox="0 0 26 24"
+          className="hidden sm:block absolute -right-[24px] top-0 w-[26px] h-6 text-dark-950 pointer-events-none"
           fill="currentColor"
         >
-          <path d="M0 0 L24 0 A24 24 0 0 0 0 24 Z" />
+          <path d="M0 0 L26 0 A24 24 0 0 0 2 24 L0 24 Z" />
         </svg>
 
-        {/* Left Group: Logo + Nav Links (matching reference layout) */}
-        <div className="flex items-center gap-6 min-w-0">
+        {/* Left Group: Logo + Nav Links (compact, matching reference layout) */}
+        <div className="flex items-center gap-4 lg:gap-5 min-w-0">
           <Link href="/" className="flex items-center group py-0.5 flex-shrink-0">
             <Image 
               src="/assets/assemble.webp" 
