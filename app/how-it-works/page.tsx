@@ -319,9 +319,10 @@ export default function TutorialPage() {
               return (
                 <motion.div
                   key={item.step}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: stepIdx * 0.06, ease: "easeOut" }}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
                   className="bg-white rounded-3xl p-6 sm:p-8 border border-dark-100 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_16px_40px_rgb(29,78,216,0.08)] transition-all duration-300"
                 >
                   <div className="flex flex-col md:flex-row md:items-start gap-6">
