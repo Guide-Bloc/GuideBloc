@@ -6,7 +6,7 @@ import {
   Globe, Heart, Shield, Zap, Scale, Sparkles, 
   Code2, Cpu, LineChart, ShieldCheck, Coins, 
   TrendingUp, Terminal, Bot, ArrowUpRight, Compass,
-  CheckCircle2, Mail, ExternalLink
+  CheckCircle2, Mail, ExternalLink, Palette, Fingerprint
 } from "lucide-react";
 import { GlobeIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import { TourismSectionDecorations } from "@/components/ui/TourismOrnaments";
@@ -14,7 +14,7 @@ import { HeroReveal, ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata = {
   title: "About Us — GuideBloc",
-  description: "Learn about GuideBloc, our Founder & CEO Rayhan Aziel Abbrar, Software Engineer 0xAnakMommy, and our autonomous AI Executive C-Suite (CFO & CMO).",
+  description: "Learn about GuideBloc, the decentralized travel commerce marketplace for Southeast Asia (SEA) powered by ERC-4337 Passkey Smart Accounts and Avalanche C-Chain escrow.",
 };
 
 export default function AboutPage() {
@@ -38,7 +38,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-lg sm:text-xl text-dark-300 max-w-3xl mx-auto leading-relaxed font-sans">
-            Where authentic exploration meets Web3 financial technology. Eliminating booking scams and cross-border payment bottlenecks through automated escrow, direct guide settlements, and autonomous AI agents.
+            Where authentic Southeast Asian exploration meets Web3 financial technology. Eliminating booking scams and cross-border payment friction through ERC-4337 Passkey Smart Accounts, automated Avalanche escrow, and instant guide payouts.
           </p>
         </HeroReveal>
 
@@ -75,15 +75,15 @@ export default function AboutPage() {
                 Traditional online travel agencies (OTAs) charge predatory 25% to 40% commissions and hold local guide earnings for weeks through slow cross-border wire transfers. Travelers risk cancellation scams, while local guides struggle with platform delays.
               </p>
               <p className="text-dark-600 leading-relaxed text-base sm:text-lg">
-                GuideBloc reimagines travel commerce by replacing middlemen with decentralized smart contract escrows on Avalanche C-Chain. With instant USDT/USDC settlement, EIP-712 pre-trip cryptographic signatures, and a Dynamic QR mutual handshake upon completion, funds release directly to local guides the second a tour finishes.
+                GuideBloc reimagines travel commerce across Southeast Asia (SEA) by replacing middlemen with ERC-4337 Passkey Smart Accounts and decentralized smart contract escrows on Avalanche C-Chain. With 1-click gasless USDC/USDT bookings, tiered on-chain refund rules, temporary Live Safety Share, and QR mutual handshakes, funds release directly to local guides the second a tour finishes.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-5">
               {[
-                { icon: Globe, title: "Japan & Beyond", desc: "Top destinations", gradient: "from-primary/15 via-primary/5 to-transparent", color: "bg-primary/10 text-primary border-primary/20" },
-                { icon: ShieldCheck, title: "100%", desc: "Smart contract escrow", gradient: "from-emerald-500/15 via-emerald-500/5 to-transparent", color: "bg-emerald-50 text-emerald-600 border-emerald-200/60" },
-                { icon: Zap, title: "0 Delay", desc: "Instant crypto payouts", gradient: "from-amber-500/15 via-amber-500/5 to-transparent", color: "bg-amber-50 text-amber-600 border-amber-200/60" },
+                { icon: Globe, title: "Southeast Asia", desc: "Primary SEA travel hubs", gradient: "from-primary/15 via-primary/5 to-transparent", color: "bg-primary/10 text-primary border-primary/20" },
+                { icon: Fingerprint, title: "ERC-4337", desc: "1-click Passkey Smart Wallet", gradient: "from-emerald-500/15 via-emerald-500/5 to-transparent", color: "bg-emerald-50 text-emerald-600 border-emerald-200/60" },
+                { icon: Zap, title: "0 Delay", desc: "Instant USDC/USDT payouts", gradient: "from-amber-500/15 via-amber-500/5 to-transparent", color: "bg-amber-50 text-amber-600 border-amber-200/60" },
                 { icon: Scale, title: "90% Net", desc: "Kept by local guides", gradient: "from-rose-500/15 via-rose-500/5 to-transparent", color: "bg-rose-50 text-rose-600 border-rose-200/60" },
               ].map((stat) => (
                 <div key={stat.title} className="relative bg-white p-7 rounded-3xl border border-dark-100 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgb(29,78,216,0.08)] hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden text-center">
@@ -117,7 +117,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             
             {/* Founder & CEO: Rayhan Aziel Abbrar */}
             <div className="group relative bg-dark-50/70 hover:bg-white rounded-3xl p-8 border border-dark-200 hover:border-primary/50 shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
@@ -197,11 +197,11 @@ export default function AboutPage() {
                 </div>
 
                 <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                  Core architect designing GuideBloc&apos;s smart contract escrow engine on Avalanche C-Chain, EIP-712 pre-trip typed data verification protocols, gasless sponsored relayer transactions, and robust Next.js backend infrastructure.
+                  Core protocol architect engineering GuideBloc&apos;s smart contract escrow on Avalanche C-Chain, ERC-4337 Passkey Smart Accounts (Safe + WebAuthn), gasless Candide Paymaster relayers, and Next.js fullstack infrastructure.
                 </p>
 
                 <div className="flex flex-wrap gap-2 mb-6">
-                  {["Smart Contract Security", "Avalanche C-Chain", "EIP-712 Cryptography", "Fullstack Systems"].map((skill) => (
+                  {["Smart Contract Security", "Avalanche C-Chain", "ERC-4337 Smart Accounts", "Fullstack Systems"].map((skill) => (
                     <span key={skill} className="text-xs font-semibold bg-white border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
                       {skill}
                     </span>
@@ -215,6 +215,117 @@ export default function AboutPage() {
                 </span>
                 <span className="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
                   0xAnakMommy.eth
+                </span>
+              </div>
+            </div>
+
+            {/* Rafi */}
+            <div className="group relative bg-dark-50/70 hover:bg-white rounded-3xl p-8 border border-dark-200 hover:border-emerald-500/50 shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
+              <div className="absolute top-0 right-0 w-36 h-36 bg-gradient-to-bl from-emerald-500/15 via-emerald-500/5 to-transparent rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform duration-500" />
+              <div>
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-20 h-20 rounded-2xl border-2 border-emerald-500/30 shadow-md flex-shrink-0 bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center text-white">
+                    <Compass className="w-9 h-9" />
+                  </div>
+                  <div>
+                    <span className="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full uppercase tracking-wider mb-1">
+                      Operations &amp; Growth
+                    </span>
+                    <h3 className="text-2xl font-black text-dark-900 font-display">Rafi</h3>
+                    <p className="text-xs text-dark-500 font-medium">Product &amp; Community Operations</p>
+                  </div>
+                </div>
+                <p className="text-dark-600 text-sm leading-relaxed mb-6">
+                  Driving local guide onboarding across Southeast Asia, destination partnerships, and marketplace operations for seamless on-the-ground travel experiences.
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {["SEA Expansion", "Guide Onboarding", "Operations", "Partnerships"].map((skill) => (
+                    <span key={skill} className="text-xs font-semibold bg-white border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="pt-4 border-t border-dark-200/80 flex items-center justify-between">
+                <span className="text-xs text-dark-500 flex items-center gap-1.5 font-semibold">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Core Team
+                </span>
+                <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                  GuideBloc Ops
+                </span>
+              </div>
+            </div>
+
+            {/* Pbyan */}
+            <div className="group relative bg-dark-50/70 hover:bg-white rounded-3xl p-8 border border-dark-200 hover:border-sky-500/50 shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
+              <div className="absolute top-0 right-0 w-36 h-36 bg-gradient-to-bl from-sky-500/15 via-sky-500/5 to-transparent rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform duration-500" />
+              <div>
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-20 h-20 rounded-2xl border-2 border-sky-500/30 shadow-md flex-shrink-0 bg-gradient-to-br from-sky-600 to-blue-800 flex items-center justify-center text-white">
+                    <Palette className="w-9 h-9" />
+                  </div>
+                  <div>
+                    <span className="inline-block text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full uppercase tracking-wider mb-1">
+                      Product Design &amp; UI
+                    </span>
+                    <h3 className="text-2xl font-black text-dark-900 font-display">Pbyan</h3>
+                    <p className="text-xs text-dark-500 font-medium">UI/UX &amp; Frontend Experience</p>
+                  </div>
+                </div>
+                <p className="text-dark-600 text-sm leading-relaxed mb-6">
+                  Crafting intuitive travel booking flows, white-and-blue GuideBloc Tour Tickets, and frictionless Passkey Smart Account interfaces across desktop and mobile.
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {["UI/UX Design", "Frontend Systems", "Design Language", "Mobile UX"].map((skill) => (
+                    <span key={skill} className="text-xs font-semibold bg-white border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="pt-4 border-t border-dark-200/80 flex items-center justify-between">
+                <span className="text-xs text-dark-500 flex items-center gap-1.5 font-semibold">
+                  <CheckCircle2 className="w-4 h-4 text-sky-600" /> Core Team
+                </span>
+                <span className="text-xs font-mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">
+                  Design &amp; Frontend
+                </span>
+              </div>
+            </div>
+
+            {/* Joan */}
+            <div className="group relative bg-dark-50/70 hover:bg-white rounded-3xl p-8 border border-dark-200 hover:border-amber-500/50 shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
+              <div className="absolute top-0 right-0 w-36 h-36 bg-gradient-to-bl from-amber-500/15 via-amber-500/5 to-transparent rounded-bl-full pointer-events-none group-hover:scale-125 transition-transform duration-500" />
+              <div>
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-20 h-20 rounded-2xl border-2 border-amber-500/30 shadow-md flex-shrink-0 bg-gradient-to-br from-amber-600 to-orange-800 flex items-center justify-center text-white">
+                    <Shield className="w-9 h-9" />
+                  </div>
+                  <div>
+                    <span className="inline-block text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full uppercase tracking-wider mb-1">
+                      Security &amp; QA
+                    </span>
+                    <h3 className="text-2xl font-black text-dark-900 font-display">Joan</h3>
+                    <p className="text-xs text-dark-500 font-medium">Protocol Security &amp; Risk Research</p>
+                  </div>
+                </div>
+                <p className="text-dark-600 text-sm leading-relaxed mb-6">
+                  Auditing tiered on-chain refund rules, dispute-window safeguards, and traveler Live Safety Share mechanisms to keep settlements reliable and tamper-resistant.
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {["Escrow Security", "QA & Testing", "Dispute Rules", "Risk Control"].map((skill) => (
+                    <span key={skill} className="text-xs font-semibold bg-white border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="pt-4 border-t border-dark-200/80 flex items-center justify-between">
+                <span className="text-xs text-dark-500 flex items-center gap-1.5 font-semibold">
+                  <ShieldCheck className="w-4 h-4 text-amber-600" /> Core Team
+                </span>
+                <span className="text-xs font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+                  Security &amp; QA
                 </span>
               </div>
             </div>
@@ -242,7 +353,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
             {/* AI CFO */}
             <div className="relative rounded-3xl p-8 bg-dark-900/90 border border-dark-800 hover:border-emerald-500/50 shadow-2xl transition-all duration-300 group overflow-hidden flex flex-col justify-between">
@@ -391,8 +502,8 @@ export default function AboutPage() {
               },
               { 
                 Icon: LockClosedIcon, 
-                title: "Cryptographic Protection", 
-                desc: "EIP-712 pre-trip agreements and automated smart contract escrow eliminate wire fraud and payment disputes.",
+                title: "ERC-4337 & Escrow Protection", 
+                desc: "1-click Passkey Smart Accounts, tiered on-chain refund rules, and automated Avalanche escrow eliminate wire fraud and payment disputes.",
                 gradient: "from-blue-500/15 via-blue-500/5 to-transparent",
                 color: "bg-blue-50 text-blue-600 border border-blue-200/60"
               },
@@ -425,7 +536,7 @@ export default function AboutPage() {
               Ready to Experience Global Travel Reimagined?
             </h3>
             <p className="text-dark-300 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-              Explore authentic local tours in Japan or apply as a vetted tour guide to receive instant USDC payouts.
+              Explore authentic local tours across Southeast Asia (SEA) or apply as a vetted tour guide to receive instant USDC/USDT payouts.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <Link
