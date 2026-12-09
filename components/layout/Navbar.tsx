@@ -138,42 +138,62 @@ export default function Navbar() {
   return (
     <>
       <nav className={cn(
-        "fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 rounded-full border flex items-center justify-between px-5 backdrop-blur-md",
-        (scrolled || shouldShowSpacer) 
-          ? "top-3 w-[94%] max-w-6xl bg-dark-950/95 border-white/15 shadow-2xl py-2" 
-          : "top-5 w-[96%] max-w-7xl bg-dark-950/40 border-white/10 shadow-none py-3.5"
+        "fixed top-0 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 rounded-b-[28px] flex items-center justify-between px-6 sm:px-8",
+        (scrolled || shouldShowSpacer)
+          ? "w-[92%] max-w-6xl bg-dark-950 shadow-2xl py-2.5"
+          : "w-[94%] max-w-7xl bg-dark-950 py-3.5 shadow-xl shadow-black/20"
       )}>
-        {/* Logo */}
-        <Link href="/" className="flex items-center group py-0.5 flex-shrink-0">
-          <Image 
-            src="/assets/assemble.webp" 
-            alt="GuideBloc. Logo" 
-            width={140}
-            height={36}
-            priority
-            className="h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
-          />
-        </Link>
+        {/* Left & Right Concave Inverted Fillets (Levito-style top-docked notch) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="hidden sm:block absolute -left-6 top-0 w-6 h-6 text-dark-950 pointer-events-none"
+          fill="currentColor"
+        >
+          <path d="M0 0 L24 0 L24 24 A24 24 0 0 0 0 0 Z" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="hidden sm:block absolute -right-6 top-0 w-6 h-6 text-dark-950 pointer-events-none"
+          fill="currentColor"
+        >
+          <path d="M0 0 L24 0 A24 24 0 0 0 0 24 Z" />
+        </svg>
 
-        {/* Central Menu Links */}
-        <div className="hidden lg:flex items-center gap-1 bg-white/5 px-1.5 py-1 rounded-full border border-white/5 overflow-x-auto scrollbar-none">
-          {navLinks.map((link) => {
-            const isActive = isLinkActive(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "relative px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 whitespace-nowrap",
-                  isActive 
-                    ? "text-white bg-primary shadow-lg shadow-primary/20" 
-                    : "text-white/70 hover:text-white hover:bg-white/5"
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+        {/* Left Group: Logo + Nav Links (matching reference layout) */}
+        <div className="flex items-center gap-6 min-w-0">
+          <Link href="/" className="flex items-center group py-0.5 flex-shrink-0">
+            <Image 
+              src="/assets/assemble.webp" 
+              alt="GuideBloc. Logo" 
+              width={140}
+              height={36}
+              priority
+              className="h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
+            />
+          </Link>
+
+          {/* Menu Links */}
+          <div className="hidden lg:flex items-center gap-1 overflow-x-auto scrollbar-none">
+            {navLinks.map((link) => {
+              const isActive = isLinkActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "relative px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 whitespace-nowrap",
+                    isActive 
+                      ? "text-white bg-primary shadow-lg shadow-primary/20" 
+                      : "text-white/75 hover:text-white hover:bg-white/10"
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
         {/* Right Action Menu */}
@@ -332,13 +352,13 @@ export default function Navbar() {
             <>
               <Link 
                 href="/auth/login" 
-                className="text-white/80 hover:text-white px-4 py-2 rounded-full text-xs font-semibold transition-colors"
+                className="border border-white/20 text-white/90 hover:text-white hover:bg-white/10 px-4 py-2 rounded-full text-xs font-semibold transition-all"
               >
                 Log In
               </Link>
               <Link 
                 href="/auth/register" 
-                className="bg-white text-dark-950 hover:bg-white/90 px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow-md shadow-white/5"
+                className="bg-white text-dark-950 hover:bg-white/90 px-5 py-2 rounded-full text-xs font-bold transition-all shadow-md shadow-white/5"
               >
                 Sign Up
               </Link>
