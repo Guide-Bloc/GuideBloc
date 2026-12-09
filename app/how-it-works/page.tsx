@@ -1,11 +1,191 @@
+"use client";
+
+import { useState } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
-import { Search, Calendar, CreditCard, MapPin, Users, Wallet, Shield, CheckCircle } from "lucide-react";
-import { GlobeIcon, Crosshair2Icon } from "@radix-ui/react-icons";
+import {
+  Compass,
+  UserCheck,
+  Fingerprint,
+  Wallet,
+  Search,
+  Ticket,
+  MapPin,
+  ShieldCheck,
+  Camera,
+  Coins,
+  CheckCircle2,
+  ArrowRight,
+  BookOpen,
+  Sparkles,
+  QrCode,
+} from "lucide-react";
 import { TourismSectionDecorations } from "@/components/ui/TourismOrnaments";
 
-export default function HowItWorksPage() {
+interface TutorialStep {
+  step: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accent: string;
+  checklist: string[];
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const TOURIST_STEPS: TutorialStep[] = [
+  {
+    step: "Step 01",
+    title: "Create Your Tourist Account & 1-Click Passkey Wallet",
+    subtitle: "No MetaMask or seed phrases required—sign in with Google or Email and activate your device Passkey.",
+    icon: Fingerprint,
+    accent: "bg-blue-50 text-blue-600 border-blue-200",
+    checklist: [
+      "Sign up as a Tourist using Google or Email on the Register page (each email is dedicated to one role).",
+      "Open your Wallet tab and tap Activate Passkey Smart Account using Fingerprint, FaceID, Windows Hello, or device PIN.",
+      "Optionally add a Recovery Email or Guardian Wallet in case you ever switch devices.",
+    ],
+    ctaLabel: "Create Tourist Account",
+    ctaHref: "/auth/register",
+  },
+  {
+    step: "Step 02",
+    title: "Fund Your Smart Wallet with USDC or USDT",
+    subtitle: "Copy your Smart Account address or scan its QR code from any wallet or exchange.",
+    icon: Wallet,
+    accent: "bg-indigo-50 text-indigo-600 border-indigo-200",
+    checklist: [
+      "Switch between Testnet (Sepolia) and Mainnet (Avalanche C-Chain) using the bottom-right network switcher.",
+      "Open Wallet → click Copy or QR Code to display your scannable deposit address.",
+      "Send USDC or USDT on the matching network—gas fees for bookings are sponsored automatically.",
+    ],
+    ctaLabel: "Open Wallet",
+    ctaHref: "/dashboard/tourist/wallet",
+  },
+  {
+    step: "Step 03",
+    title: "Explore Verified Tours & Lock Funds in Escrow",
+    subtitle: "Pick a verified local guide, choose your date and group size, and pay in 1 click.",
+    icon: Search,
+    accent: "bg-sky-50 text-sky-600 border-sky-200",
+    checklist: [
+      "Browse tours on Explore and inspect each guide's Identity KYC and Local Guide License badges.",
+      "Select your tour date, start time, and guest count, then click Book Now.",
+      "Confirm the 1-click Passkey transaction—your payment is safely locked in the Smart Contract Escrow (never sent upfront).",
+    ],
+    ctaLabel: "Explore Tours",
+    ctaHref: "/explore",
+  },
+  {
+    step: "Step 04",
+    title: "Get Your Tour Ticket & Add to Google Calendar",
+    subtitle: "Receive your official GuideBloc Tour Pass, PDF receipt, and 1-click calendar invite.",
+    icon: Ticket,
+    accent: "bg-cyan-50 text-cyan-700 border-cyan-200",
+    checklist: [
+      "Immediately after payment, view your white-and-blue GuideBloc Tour Ticket on screen or anytime in My Bookings.",
+      "Check your email inbox for your official PDF Receipt and click Add Tour to Google Calendar (or open the .ics attachment).",
+      "Use the Verify link on your ticket to inspect the live on-chain transaction on /verify.",
+    ],
+    ctaLabel: "View My Bookings",
+    ctaHref: "/dashboard/tourist/bookings",
+  },
+  {
+    step: "Step 05",
+    title: "Meet Up, Share Live Safety & Release Escrow",
+    subtitle: "Navigate to the Meeting Point, stay safe with temporary location sharing, and release funds after the tour.",
+    icon: ShieldCheck,
+    accent: "bg-emerald-50 text-emerald-600 border-emerald-200",
+    checklist: [
+      "Open Meeting Point & Maps from your booking to launch Google Maps directions.",
+      "During the tour, optionally enable Emergency Safety Live Share (automatically wiped once the tour ends).",
+      "When finished, scan your guide's completion QR code or confirm completion to release escrow—or cancel/dispute under tiered protection rules.",
+    ],
+    ctaLabel: "Verify On-Chain Proof",
+    ctaHref: "/verify",
+  },
+];
+
+const GUIDE_STEPS: TutorialStep[] = [
+  {
+    step: "Step 01",
+    title: "Register as a Tour Guide & Complete Verification",
+    subtitle: "Build traveler trust with Identity KYC and an optional Official Local Guide License badge.",
+    icon: UserCheck,
+    accent: "bg-emerald-50 text-emerald-600 border-emerald-200",
+    checklist: [
+      "Sign up on the Register page with the Tour Guide tab selected (dedicated Guide account).",
+      "Complete your Identity KYC verification (Government ID / Passport) in your Guide Profile.",
+      "Submit your official Local Guide License (e.g., HPI certification) to display a separate verified license badge.",
+    ],
+    ctaLabel: "Register as Tour Guide",
+    ctaHref: "/auth/register?role=guide",
+  },
+  {
+    step: "Step 02",
+    title: "Activate Your Smart Wallet for Instant Payouts",
+    subtitle: "Receive 90% of every booking directly in USDC or USDT with zero seed-phrase management.",
+    icon: Wallet,
+    accent: "bg-blue-50 text-blue-600 border-blue-200",
+    checklist: [
+      "Go to Wallet in your Guide dashboard and activate your Passkey Smart Account.",
+      "You can also choose a custom payout address per gig when creating your tour.",
+      "Use QR Code or Gasless Send anytime to withdraw your earnings to any personal wallet or exchange.",
+    ],
+    ctaLabel: "Open Guide Wallet",
+    ctaHref: "/dashboard/guide/wallet",
+  },
+  {
+    step: "Step 03",
+    title: "Create & Publish Your Tour Gig with Map Pin",
+    subtitle: "Showcase your itinerary, set transparent pricing, and pin the exact meeting location.",
+    icon: MapPin,
+    accent: "bg-indigo-50 text-indigo-600 border-indigo-200",
+    checklist: [
+      "Open Gigs from the top navbar and create your tour listing with photos, duration, max guests, and category.",
+      "Pin the exact Meeting Point on the interactive map so travelers can navigate directly via Google Maps.",
+      "Publish your gig so global travelers on Mainnet or Testnet can discover and book it.",
+    ],
+    ctaLabel: "Manage Gigs",
+    ctaHref: "/dashboard/guide/gigs",
+  },
+  {
+    step: "Step 04",
+    title: "Accept Escrow-Backed Bookings & Start the Tour",
+    subtitle: "Get instant notifications when a traveler locks funds in escrow, then start the tour on arrival.",
+    icon: QrCode,
+    accent: "bg-amber-50 text-amber-700 border-amber-200",
+    checklist: [
+      "Receive an instant email and dashboard alert as soon as the traveler's USDC/USDT is locked in escrow.",
+      "Coordinate with your traveler via in-app Messages and meet at the pinned Meeting Point.",
+      "Tap Start Tour when you meet up so the booking enters IN_PROGRESS status.",
+    ],
+    ctaLabel: "View Guide Bookings",
+    ctaHref: "/dashboard/guide/bookings",
+  },
+  {
+    step: "Step 05",
+    title: "Submit Proof of Tour & Earn 90% + XP",
+    subtitle: "Complete the tour with geofenced photo proof or QR handshake for instant settlement.",
+    icon: Coins,
+    accent: "bg-sky-50 text-sky-600 border-sky-200",
+    checklist: [
+      "Upload your Proof-of-Tour photo within the meeting geofence/time window or show your Completion QR Code.",
+      "Once confirmed (or after the 24h completion window), 90% of the escrowed amount settles directly to your wallet (10% platform fee).",
+      "Earn XP for every completed tour to level up and climb the GuideBloc Leaderboard.",
+    ],
+    ctaLabel: "View Leaderboard",
+    ctaHref: "/leaderboard",
+  },
+];
+
+export default function TutorialPage() {
+  const [activeTab, setActiveTab] = useState<"tourist" | "guide">("tourist");
+
+  const isTourist = activeTab === "tourist";
+  const steps = isTourist ? TOURIST_STEPS : GUIDE_STEPS;
+
   return (
     <div className="min-h-screen bg-dark-50 relative overflow-hidden">
       <Navbar />
@@ -13,9 +193,48 @@ export default function HowItWorksPage() {
       {/* Hero */}
       <section className="relative pt-36 pb-32 overflow-hidden bg-dark-950">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200')] bg-cover bg-center opacity-25" />
-        <div className="relative max-w-4xl mx-auto px-4 text-center z-10">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">How GuideBloc. Works</h1>
-          <p className="text-xl text-dark-200">Discover, book, and pay for unique tours - powered by blockchain.</p>
+        <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/60 to-transparent" />
+        <div className="relative max-w-4xl mx-auto px-4 text-center z-10 space-y-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-blue-200 text-xs font-bold uppercase tracking-wider">
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Step-by-Step Playbook</span>
+          </div>
+          <h1 className="text-4xl md:text-5xl font-black text-white font-display">
+            Guide<span className="text-primary">Bloc.</span> User Tutorial
+          </h1>
+          <p className="text-base sm:text-lg text-dark-200 max-w-2xl mx-auto leading-relaxed">
+            Follow our interactive step-by-step walkthrough for Travelers and Local Tour Guides—from 1-click Passkey Smart Wallet setup to on-chain escrow settlement.
+          </p>
+
+          {/* Role Toggle Tabs */}
+          <div className="pt-4 flex justify-center">
+            <div className="inline-flex p-1.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab("tourist")}
+                className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                  isTourist
+                    ? "bg-primary text-white shadow-lg shadow-primary/30"
+                    : "text-white/75 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                <Compass className="w-4 h-4" />
+                For Travelers (Tourist)
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("guide")}
+                className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                  !isTourist
+                    ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
+                    : "text-white/75 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                <UserCheck className="w-4 h-4" />
+                For Tour Guides
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Seamless Pure White Wave Divider */}
@@ -26,198 +245,114 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      {/* Continuous Blue Gradient Wrapper from White down to Blue matching Landing Page */}
+      {/* Main Tutorial Content */}
       <div className="relative bg-gradient-to-b from-white via-blue-50/70 via-35% to-blue-100/90 overflow-hidden">
-        {/* Ambient background glows spanning across the combined sections */}
-        <div className="absolute top-[5%] -left-32 w-96 h-96 bg-primary-100/40 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-[25%] -right-32 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-[55%] left-10 w-96 h-96 bg-sky-100/50 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-[10%] right-10 w-96 h-96 bg-primary-100/30 rounded-full blur-3xl pointer-events-none" />
+        <TourismSectionDecorations variant="standard" />
 
-        {/* For Tourists */}
-        <section className="py-24 relative overflow-hidden bg-transparent">
-          <TourismSectionDecorations variant="standard" />
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-4 shadow-xs">
-              <GlobeIcon className="w-3.5 h-3.5 text-primary" />
-              <span>Tourist Experience</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-dark-900 tracking-tight font-display">
-              How It Works for Tourists
-            </h2>
-            <p className="text-dark-500 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mt-3">
-              Discover verified local experiences, book with crypto, and enjoy smart contract escrow protection.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { 
-                icon: Search, 
-                step: "01", 
-                title: "Discover Tours", 
-                desc: "Browse authentic tours by destination, category, price, and verified reviews from real travelers.",
-                gradient: "from-primary/15 via-primary/5 to-transparent",
-                iconBg: "bg-primary/10 text-primary border border-primary/20"
-              },
-              { 
-                icon: Calendar, 
-                step: "02", 
-                title: "Book & Lock in Escrow", 
-                desc: "Select departure date and time slot. Pay seamlessly in USDT/USDC directly from your crypto wallet.",
-                gradient: "from-blue-500/15 via-blue-500/5 to-transparent",
-                iconBg: "bg-blue-50 text-blue-600 border border-blue-200/60"
-              },
-              { 
-                icon: MapPin, 
-                step: "03", 
-                title: "Meet Guide & Explore", 
-                desc: "Meet at designated meetup spot, experience unique local gems, and funds release once tour completes.",
-                gradient: "from-emerald-500/15 via-emerald-500/5 to-transparent",
-                iconBg: "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
-              },
-            ].map((item) => (
-              <div 
-                key={item.step} 
-                className="relative bg-white p-8 rounded-3xl border border-dark-100 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgb(29,78,216,0.08)] hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden"
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12 z-10">
+          {/* Illustrated Overview Banner */}
+          <div className="bg-white rounded-3xl border border-dark-100 shadow-xl shadow-blue-950/5 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7 p-8 sm:p-10 space-y-4">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
+                  isTourist
+                    ? "bg-blue-50 text-blue-700 border-blue-200"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                }`}
               >
-                <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl ${item.gradient} rounded-bl-full pointer-events-none transition-transform group-hover:scale-125 duration-500`} />
-                <div className="flex items-center justify-between mb-6">
-                  <div className={`w-14 h-14 rounded-2xl ${item.iconBg} flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform duration-300`}>
-                    <item.icon className="w-7 h-7" />
-                  </div>
-                  <span className="text-xs font-black px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                    Step {item.step}
-                  </span>
-                </div>
-                <h3 className="font-display font-bold text-xl text-dark-900 mb-2.5 tracking-tight group-hover:text-primary transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-dark-500 text-sm leading-relaxed">
-                  {item.desc}
-                </p>
+                <Sparkles className="w-3.5 h-3.5" />
+                {isTourist ? "Traveler Walkthrough (5 Steps)" : "Tour Guide Walkthrough (5 Steps)"}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-dark-900 font-display">
+                {isTourist
+                  ? "How Travelers Book & Explore Safely with Smart Escrow"
+                  : "How Local Guides Publish Tours & Receive Instant Payouts"}
+              </h2>
+              <p className="text-sm sm:text-base text-dark-600 leading-relaxed">
+                {isTourist
+                  ? "Use your Passkey Smart Wallet to book verified local guides in one click, receive your official Tour Ticket and Google Calendar invite, and stay protected with GPS Meeting Points and Live Safety Share."
+                  : "Verify your identity and local guide license, publish your tour with an interactive Meeting Point map pin, and collect 90% instant USDC/USDT payouts the moment your tour completes."}
+              </p>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <Link
+                  href={isTourist ? "/explore" : "/auth/register?role=guide"}
+                  className="btn-primary px-6 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-2"
+                >
+                  {isTourist ? "Start Exploring Tours" : "Become a Tour Guide"}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(isTourist ? "guide" : "tourist")}
+                  className="btn-outline px-5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer"
+                >
+                  {isTourist ? "Switch to Guide Tutorial →" : "Switch to Tourist Tutorial →"}
+                </button>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* For Guides */}
-      <section className="py-24 bg-transparent border-t border-blue-200/50 relative overflow-hidden">
-        <TourismSectionDecorations variant="guides" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold uppercase tracking-wider mb-4 shadow-xs">
-              <Crosshair2Icon className="w-3.5 h-3.5 text-secondary" />
-              <span>Guide Journey</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-dark-900 tracking-tight font-display">
-              How It Works for Tour Guides
-            </h2>
-            <p className="text-dark-500 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mt-3">
-              Share your passion, set your own schedule, and earn instant stablecoin payouts.
-            </p>
+
+            <div className="lg:col-span-5 bg-gradient-to-br from-blue-50 to-white p-6 flex items-center justify-center border-t lg:border-t-0 lg:border-l border-dark-100">
+              <img
+                src={isTourist ? "/assets/tutorial-tourist.jpg" : "/assets/tutorial-guide.jpg"}
+                alt={isTourist ? "Traveler Step-by-Step Guide Illustration" : "Tour Guide Step-by-Step Illustration"}
+                className="w-full max-w-md rounded-2xl shadow-md object-cover border border-blue-100"
+              />
+            </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { 
-                icon: MapPin, 
-                step: "01", 
-                title: "Create Your Gig", 
-                desc: "List your tour with photos, language options, designated meeting point, schedule, and custom inclusions.",
-                gradient: "from-secondary/15 via-secondary/5 to-transparent",
-                iconBg: "bg-secondary/10 text-secondary border border-secondary/20"
-              },
-              { 
-                icon: Users, 
-                step: "02", 
-                title: "Accept Bookings", 
-                desc: "Review incoming requests, coordinate details with tourists via encrypted chat, and prepare for departure.",
-                gradient: "from-amber-500/15 via-amber-500/5 to-transparent",
-                iconBg: "bg-amber-50 text-amber-600 border border-amber-200/60"
-              },
-              { 
-                icon: Wallet, 
-                step: "03", 
-                title: "Instant Web3 Payout", 
-                desc: "Receive 90% of booking fees in USDT/USDC directly to your linked wallet right after tour conclusion.",
-                gradient: "from-emerald-500/15 via-emerald-500/5 to-transparent",
-                iconBg: "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
-              },
-            ].map((item) => (
-              <div 
-                key={item.step} 
-                className="relative bg-white p-8 rounded-3xl border border-dark-100 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgb(29,78,216,0.08)] hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden"
-              >
-                <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl ${item.gradient} rounded-bl-full pointer-events-none transition-transform group-hover:scale-125 duration-500`} />
-                <div className="flex items-center justify-between mb-6">
-                  <div className={`w-14 h-14 rounded-2xl ${item.iconBg} flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform duration-300`}>
-                    <item.icon className="w-7 h-7" />
+          {/* Step-by-Step Cards */}
+          <div className="space-y-6">
+            {steps.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="bg-white rounded-3xl p-6 sm:p-8 border border-dark-100 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_16px_40px_rgb(29,78,216,0.08)] transition-all duration-300"
+                >
+                  <div className="flex flex-col md:flex-row md:items-start gap-6">
+                    <div className="flex items-center gap-4 md:flex-col md:items-center md:w-28 flex-shrink-0">
+                      <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center shadow-xs ${item.accent}`}>
+                        <Icon className="w-7 h-7" />
+                      </div>
+                      <span className="px-3 py-1 rounded-full bg-dark-900 text-white text-[11px] font-black uppercase tracking-wider">
+                        {item.step}
+                      </span>
+                    </div>
+
+                    <div className="flex-1 space-y-3">
+                      <div>
+                        <h3 className="text-xl sm:text-2xl font-bold text-dark-900 font-display">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm text-dark-500 mt-1">{item.subtitle}</p>
+                      </div>
+
+                      <ul className="space-y-2 pt-2">
+                        {item.checklist.map((point, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5 text-sm text-dark-700 leading-relaxed">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-1" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {item.ctaHref && item.ctaLabel && (
+                        <div className="pt-2">
+                          <Link
+                            href={item.ctaHref}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                          >
+                            {item.ctaLabel} <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <span className="text-xs font-black px-3 py-1 rounded-full bg-secondary/10 text-secondary border border-secondary/20">
-                    Step {item.step}
-                  </span>
                 </div>
-                <h3 className="font-display font-bold text-xl text-dark-900 mb-2.5 tracking-tight group-hover:text-primary transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-dark-500 text-sm leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
-      </section>
-      {/* Security */}
-      <section className="py-20 bg-transparent border-t border-blue-200/50 relative overflow-hidden">
-        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-          <div className="p-8 sm:p-12 rounded-[2.5rem] bg-dark-950 border border-dark-800 text-white shadow-2xl">
-            <Shield className="w-16 h-16 text-primary mx-auto mb-6" />
-            <h2 className="text-3xl font-bold text-white mb-4">Secure Crypto Escrow</h2>
-            <p className="text-dark-300 text-lg mb-8">
-              All payments are held in a smart contract escrow. Funds are only released to the guide after the tour is completed. Your money is protected at every step.
-            </p>
-            <div className="grid sm:grid-cols-3 gap-4 text-left">
-              {[
-                "Funds locked in escrow on booking",
-                "Commission deducted automatically",
-                "Dispute resolution by admin",
-                "Refund protection for cancellations",
-                "On-chain transparency",
-                "Avalanche C-Chain Escrow Protection",
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2 p-3 rounded-xl bg-dark-900 border border-dark-800">
-                  <CheckCircle className="w-4 h-4 text-secondary flex-shrink-0" />
-                  <span className="text-sm text-dark-200">{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-20 bg-transparent relative overflow-hidden">
-        <div className="max-w-3xl mx-auto px-4 text-center relative z-10">
-          <div className="p-8 sm:p-12 rounded-[2.5rem] bg-gradient-to-br from-primary via-primary-600 to-blue-700 text-white shadow-xl">
-            <h2 className="text-3xl font-bold text-white mb-4 font-display">Ready to Start?</h2>
-            <p className="text-white/80 text-base mb-8 max-w-xl mx-auto">
-              Join thousands of verified travelers and local guides using smart contract escrow.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/auth/register?role=tourist" className="bg-white text-primary font-bold py-3.5 px-8 rounded-xl hover:shadow-lg hover:scale-105 transition-all w-full sm:w-auto text-sm cursor-pointer">
-                I&apos;m a Tourist
-              </Link>
-              <Link href="/auth/register?role=guide" className="bg-dark-900 text-white font-bold py-3.5 px-8 rounded-xl hover:shadow-lg hover:scale-105 transition-all w-full sm:w-auto text-sm cursor-pointer">
-                I&apos;m a Guide
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
       </div>
 
       <Footer />

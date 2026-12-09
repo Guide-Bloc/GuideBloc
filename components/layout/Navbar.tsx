@@ -95,7 +95,7 @@ export default function Navbar() {
   const navLinks = !session
     ? [
         { label: "Explore", href: "/explore" },
-        { label: "How It Works", href: "/how-it-works" },
+        { label: "Tutorial", href: "/how-it-works" },
         { label: "About", href: "/about" },
         { label: "Milestones", href: "/milestones" },
         { label: "For Guides", href: "/freelancer" },
