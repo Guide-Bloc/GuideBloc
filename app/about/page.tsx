@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { GlobeIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import { TourismSectionDecorations } from "@/components/ui/TourismOrnaments";
+import { HeroReveal, ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata = {
   title: "About Us — GuideBloc",
@@ -26,7 +27,7 @@ export default function AboutPage() {
         <div className="absolute inset-0 bg-[url('/assets/hero/hero-fuji.webp')] bg-cover bg-center opacity-20" />
         <div className="absolute inset-0 bg-gradient-to-b from-dark-950/80 via-dark-950/95 to-dark-950" />
         
-        <div className="relative max-w-5xl mx-auto px-4 text-center z-10 space-y-6">
+        <HeroReveal className="relative max-w-5xl mx-auto px-4 text-center z-10 space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary-500/30 bg-primary-500/10 text-primary-300 text-xs font-bold uppercase tracking-wider shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-primary-400" />
             <span>The Modern Standard for Global Travel Commerce</span>
@@ -39,7 +40,7 @@ export default function AboutPage() {
           <p className="text-lg sm:text-xl text-dark-300 max-w-3xl mx-auto leading-relaxed font-sans">
             Where authentic exploration meets Web3 financial technology. Eliminating booking scams and cross-border payment bottlenecks through automated escrow, direct guide settlements, and autonomous AI agents.
           </p>
-        </div>
+        </HeroReveal>
 
         {/* Seamless Pure White Wave Divider */}
         <div className="absolute -bottom-px left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none">
@@ -60,7 +61,7 @@ export default function AboutPage() {
         {/* Mission & Purpose Section */}
         <section className="py-20 md:py-28 relative overflow-hidden bg-transparent">
           <TourismSectionDecorations variant="about" />
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+          <ScrollReveal className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-4 shadow-xs">
@@ -96,13 +97,13 @@ export default function AboutPage() {
               ))}
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Leadership & Engineering Section */}
       <section className="py-20 md:py-28 bg-transparent border-t border-blue-200/50 relative overflow-hidden">
         <TourismSectionDecorations variant="guides" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <ScrollReveal className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold uppercase tracking-wider shadow-xs">
               <Compass className="w-3.5 h-3.5 text-indigo-600" />
@@ -219,7 +220,7 @@ export default function AboutPage() {
             </div>
 
           </div>
-        </div>
+        </ScrollReveal>
       </section>
       </div>
 
@@ -227,7 +228,7 @@ export default function AboutPage() {
       <section className="py-20 md:py-28 relative overflow-hidden bg-dark-950 text-white">
         <div className="absolute inset-0 bg-radial from-primary/10 via-transparent to-transparent pointer-events-none" />
         
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <ScrollReveal className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-bold uppercase tracking-wider shadow-sm">
               <Bot className="w-3.5 h-3.5 text-cyan-400" />
@@ -356,7 +357,7 @@ export default function AboutPage() {
             </div>
 
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Core Values Section with Continuous Blue Gradient */}
@@ -365,7 +366,7 @@ export default function AboutPage() {
         <div className="absolute top-[10%] -left-32 w-96 h-96 bg-primary-100/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-[10%] -right-32 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
         <TourismSectionDecorations variant="standard" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <ScrollReveal className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold uppercase tracking-wider mb-4 shadow-xs">
               <Scale className="w-3.5 h-3.5 text-secondary" />
@@ -441,7 +442,7 @@ export default function AboutPage() {
               </Link>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       <Footer />

@@ -3,6 +3,7 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
+import { HeroReveal, ScrollReveal } from "@/components/ui/ScrollReveal";
 import {
   Flag,
   CheckCircle2,
@@ -130,7 +131,7 @@ export default function MilestonesPage() {
         <section className="relative bg-dark-950 overflow-hidden pt-36 pb-28 text-center">
           <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200')] bg-cover bg-center opacity-20" />
           <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/60 to-transparent" />
-          <div className="relative max-w-4xl mx-auto px-4 z-10 space-y-4">
+          <HeroReveal className="relative max-w-4xl mx-auto px-4 z-10 space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-primary/20 text-primary flex items-center justify-center mx-auto mb-2 border border-primary-500/20">
               <Flag className="w-6 h-6" />
             </div>
@@ -140,7 +141,7 @@ export default function MilestonesPage() {
             <p className="text-dark-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
               From our first decentralized escrow prototype and Passkey Smart Accounts on Ethereum Sepolia to our Avalanche C-Chain Mainnet deployment—and our upcoming Fiat On-Ramp and Global Rollout.
             </p>
-          </div>
+          </HeroReveal>
 
           {/* Seamless Pure White Wave Divider */}
           <div className="absolute -bottom-px left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none">
@@ -163,7 +164,7 @@ export default function MilestonesPage() {
               const isActive = item.status === "active";
 
               return (
-                <div key={item.phase} className="relative sm:pl-16">
+                <ScrollReveal key={item.phase} className="relative sm:pl-16">
                   {/* Timeline Node */}
                   <div
                     className={`hidden sm:flex absolute left-0 top-6 w-12 h-12 rounded-2xl items-center justify-center border shadow-sm z-10 ${
@@ -240,13 +241,13 @@ export default function MilestonesPage() {
                       ))}
                     </ul>
                   </div>
-                </div>
+                </ScrollReveal>
               );
             })}
           </div>
 
           {/* CTA */}
-          <div className="mt-12 card p-6 md:p-8 bg-gradient-to-r from-dark-900 to-dark-800 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+          <ScrollReveal className="mt-12 card p-6 md:p-8 bg-gradient-to-r from-dark-900 to-dark-800 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
               <h3 className="font-display font-bold text-lg">
                 Experience Passkey Smart Accounts Today
@@ -261,7 +262,7 @@ export default function MilestonesPage() {
             >
               Explore Tours <ArrowRight className="w-4 h-4" />
             </Link>
-          </div>
+          </ScrollReveal>
           </section>
         </div>
       </div>
