@@ -309,7 +309,7 @@ export async function POST(req: Request) {
       // 2. Send new booking notification email to tour guide
       const guideObj = (booking.gig as any)?.guide;
       if (guideObj?.email) {
-        const guideCommission = booking.platform_fee ?? transferredAmountUSD * 0.1;
+        const guideCommission = booking.platform_fee ?? Math.round((transferredAmountUSD - transferredAmountUSD / 1.1) * 100) / 100;
         const guideNetEarnings = transferredAmountUSD - guideCommission;
         const bookingFormattedDate = new Date(booking.bookingDate).toLocaleDateString("en-US", {
           weekday: "short",

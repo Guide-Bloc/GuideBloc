@@ -331,7 +331,7 @@ export async function PATCH(
 
           // 2. Send new booking order notification to tour guide
           if (booking.gig?.guide?.email) {
-            const guideCommission = updatedBooking.platform_fee ?? updatedBooking.totalPriceUSD * 0.1;
+            const guideCommission = updatedBooking.platform_fee ?? Math.round((updatedBooking.totalPriceUSD - updatedBooking.totalPriceUSD / 1.1) * 100) / 100;
             const guideNetEarnings = updatedBooking.totalPriceUSD - guideCommission;
             const bookingFormattedDate = new Date(updatedBooking.bookingDate).toLocaleDateString("en-US", {
               weekday: "short",
@@ -363,7 +363,7 @@ export async function PATCH(
     if (status === "COMPLETED") {
       const releaseHash = isRealTxHash(txHash) ? txHash : (booking.txHash || null);
 
-      const guideAmount = booking.guide_price ?? (booking.totalPriceUSD - (booking.platform_fee ?? (booking.totalPriceUSD * 0.1)));
+      const guideAmount = booking.guide_price ?? (booking.totalPriceUSD - (booking.platform_fee ?? Math.round((booking.totalPriceUSD - booking.totalPriceUSD / 1.1) * 100) / 100));
       const commissionAmount = booking.platform_fee ?? (booking.totalPriceUSD - guideAmount);
 
       const guideWallet =
@@ -498,7 +498,7 @@ export async function PATCH(
         });
 
         const commissionAmount =
-          booking.platform_fee ?? booking.totalPriceUSD * 0.1;
+          booking.platform_fee ?? Math.round((booking.totalPriceUSD - booking.totalPriceUSD / 1.1) * 100) / 100;
         const guideNet = booking.totalPriceUSD - commissionAmount;
 
         await prisma.mail.create({

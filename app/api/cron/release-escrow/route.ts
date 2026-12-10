@@ -55,7 +55,7 @@ export async function GET(req: Request) {
 
     for (const booking of eligibleBookings) {
       try {
-        const guideAmount = booking.guide_price ?? (booking.totalPriceUSD - (booking.platform_fee ?? booking.totalPriceUSD * 0.1));
+        const guideAmount = booking.guide_price ?? (booking.totalPriceUSD - (booking.platform_fee ?? Math.round((booking.totalPriceUSD - booking.totalPriceUSD / 1.1) * 100) / 100));
         const commissionAmount = booking.platform_fee ?? (booking.totalPriceUSD - guideAmount);
         const guideWallet = booking.guideWalletSnapshot || booking.gig.guide.walletAddress || "unknown";
         let releaseHash = booking.txHash || null;

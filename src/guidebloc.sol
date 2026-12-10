@@ -90,8 +90,8 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     /// @notice Pending payout address changes.
     mapping(address account => PendingPayoutChange) public pendingPayoutChange;
 
-    /// @notice Commission applied to FUTURE bookings (snapshotted at deposit).
-    uint16 public commissionBps = 1000;
+    /// @notice Commission applied to FUTURE bookings (909 = 9.09%, matching +10% tourist markup so guide keeps 100% of listed price).
+    uint16 public commissionBps = 909;
     /// @notice Dispute bond percentage for FUTURE bookings (snapshotted at deposit).
     uint16 public disputeBondBps = 500;
     /// @notice Seconds after `tourEnd` during which a dispute may be opened (snapshotted at deposit).
