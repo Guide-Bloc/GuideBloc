@@ -185,7 +185,7 @@ model Booking {
   // Timestamp when the guide pressed "Request Completion". Used for 24h fallback timer.
   completionRequestedAt    DateTime?
 
-  gig             Gig      @relation(fields: [gigId], references: [id])
+  gig             Gig      @relation(fields: [gigId], references: [id], onDelete: Restrict)
   tourist         User     @relation(fields: [touristId], references: [id])
   reviews         Review[]
   conversations   Conversation[]
@@ -249,8 +249,8 @@ model Review {
   images     String[]
   createdAt  DateTime @default(now())
 
-  gig        Gig     @relation(fields: [gigId], references: [id])
-  booking    Booking @relation(fields: [bookingId], references: [id])
+  gig        Gig     @relation(fields: [gigId], references: [id], onDelete: Restrict)
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
   reviewer   User    @relation("ReviewGiver", fields: [reviewerId], references: [id])
   guide      User    @relation("ReviewReceiver", fields: [guideId], references: [id])
 

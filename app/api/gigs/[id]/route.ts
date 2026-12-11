@@ -216,52 +216,79 @@ export async function DELETE(
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
-    // Check if there are active confirmed/paid bookings
-    const activeBookingCount = await prisma.booking.count({
-      where: {
-        gigId: id,
-        status: { in: ["CONFIRMED", "PAID"] },
-      },
+    // Execute check + soft/hard delete atomically inside a single DB transaction to prevent race conditions
+    const result = await prisma.$transaction(async (tx) => {
+      // 1. Block deletion if ANY booking still has locked funds, active tour, dispute, or in-flight txHash
+      const activeEscrowCount = await tx.booking.count({
+        where: {
+          gigId: id,
+          OR: [
+            { status: { in: ["CONFIRMED", "PAID", "IN_PROGRESS", "DISPUTED"] } },
+            {
+              AND: [
+                { txHash: { not: null } },
+                { txHash: { not: "" } },
+                { status: { notIn: ["COMPLETED", "CANCELLED", "EXPIRED"] } },
+              ],
+            },
+          ],
+        },
+      });
+
+      if (activeEscrowCount > 0) {
+        return {
+          status: 400 as const,
+          body: {
+            message:
+              "Cannot delete gig with active bookings, ongoing tours, open disputes, or pending on-chain transactions. Complete or cancel them first, or deactivate the gig (isActive: false) to stop accepting new bookings.",
+          },
+        };
+      }
+
+      // 2. If the gig has ANY historical bookings, soft-delete (deactivate) to preserve append-only financial/audit records
+      const totalBookingCount = await tx.booking.count({
+        where: { gigId: id },
+      });
+
+      if (totalBookingCount > 0) {
+        await tx.gig.update({
+          where: { id },
+          data: { isActive: false },
+        });
+        return {
+          status: 200 as const,
+          body: {
+            softDeleted: true,
+            message:
+              "Gig has been deactivated and hidden from Explore. Historical bookings, receipts, and on-chain audit logs are permanently preserved.",
+          },
+        };
+      }
+
+      // 3. Hard delete ONLY when the gig has zero bookings (never delete paymentAuditLog or escrowPayout)
+      const conversations = await tx.conversation.findMany({
+        where: { gigId: id },
+        select: { id: true },
+      });
+      const convIds = conversations.map((c) => c.id);
+      if (convIds.length > 0) {
+        await tx.message.deleteMany({ where: { conversationId: { in: convIds } } });
+        await tx.conversation.deleteMany({ where: { id: { in: convIds } } });
+      }
+
+      await tx.gigBoost.deleteMany({ where: { gigId: id } });
+      await tx.gig.delete({ where: { id } });
+
+      return {
+        status: 200 as const,
+        body: {
+          softDeleted: false,
+          message: "Gig permanently deleted.",
+        },
+      };
     });
 
-    if (activeBookingCount > 0) {
-      return NextResponse.json(
-        { message: "Cannot delete gig with active confirmed bookings." },
-        { status: 400 }
-      );
-    }
-
-    // Clean up dependent records before deleting the gig
-    const bookings = await prisma.booking.findMany({
-      where: { gigId: id },
-      select: { id: true },
-    });
-    const bookingIds = bookings.map((b) => b.id);
-
-    if (bookingIds.length > 0) {
-      await prisma.paymentAuditLog.deleteMany({ where: { bookingId: { in: bookingIds } } });
-      await prisma.overpaymentRecord.deleteMany({ where: { bookingId: { in: bookingIds } } });
-      await prisma.escrowPayout.deleteMany({ where: { bookingId: { in: bookingIds } } });
-      await prisma.meetSession.deleteMany({ where: { bookingId: { in: bookingIds } } });
-      await prisma.review.deleteMany({ where: { bookingId: { in: bookingIds } } });
-      await prisma.booking.deleteMany({ where: { id: { in: bookingIds } } });
-    }
-
-    const conversations = await prisma.conversation.findMany({
-      where: { gigId: id },
-      select: { id: true },
-    });
-    const convIds = conversations.map((c) => c.id);
-    if (convIds.length > 0) {
-      await prisma.message.deleteMany({ where: { conversationId: { in: convIds } } });
-      await prisma.conversation.deleteMany({ where: { id: { in: convIds } } });
-    }
-
-    await prisma.review.deleteMany({ where: { gigId: id } });
-    await prisma.gigBoost.deleteMany({ where: { gigId: id } });
-    await prisma.gig.delete({ where: { id: id } });
-
-    return NextResponse.json({ message: "Gig deleted successfully" });
+    return NextResponse.json(result.body, { status: result.status });
   } catch (error: any) {
     console.error("Gig delete error:", error);
     return NextResponse.json({ message: error?.message || "Internal server error" }, { status: 500 });
