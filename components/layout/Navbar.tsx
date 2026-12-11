@@ -139,16 +139,16 @@ export default function Navbar() {
     <>
       <div className="fixed top-0 inset-x-0 z-50 flex justify-center pointer-events-none">
         <nav className={cn(
-          "pointer-events-auto relative transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-6 sm:px-8 bg-dark-950 whitespace-nowrap",
-          "w-[92%] lg:w-auto lg:max-w-[94vw] lg:gap-10",
+          "pointer-events-auto relative transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-4 sm:px-8 bg-dark-950 whitespace-nowrap",
+          "w-[calc(100%-56px)] sm:w-[92%] lg:w-auto lg:max-w-[94vw] lg:gap-10",
           (scrolled || shouldShowSpacer)
             ? "shadow-2xl py-2.5"
             : "py-3 shadow-xl shadow-black/20"
         )}>
-        {/* Left & Right Concave Inverted Fillets (uses bg-dark-950 directly so color always matches nav) */}
+        {/* Left & Right Concave Inverted Fillets (shown on both mobile and PC) */}
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute -left-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
+          className="block absolute -left-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
           style={{
             WebkitMaskImage: "radial-gradient(circle at 0% 100%, transparent 24px, black 24.5px)",
             maskImage: "radial-gradient(circle at 0% 100%, transparent 24px, black 24.5px)",
@@ -156,7 +156,7 @@ export default function Navbar() {
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute -right-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
+          className="block absolute -right-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
           style={{
             WebkitMaskImage: "radial-gradient(circle at 100% 100%, transparent 24px, black 24.5px)",
             maskImage: "radial-gradient(circle at 100% 100%, transparent 24px, black 24.5px)",
