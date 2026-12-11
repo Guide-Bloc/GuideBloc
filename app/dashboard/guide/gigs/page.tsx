@@ -34,6 +34,8 @@ export default function GuideGigsPage() {
   // Delete confirm state
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
 
   useEffect(() => {
     if (session?.user) {
@@ -60,21 +62,65 @@ export default function GuideGigsPage() {
   const handleDelete = async () => {
     if (!deleteTargetId) return;
     setDeleting(true);
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/gigs/${deleteTargetId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        toast.success("Gig deleted.");
+        if (data.softDeleted) {
+          toast.success(
+            data.message || "Gig deactivated. Historical bookings and audit logs are preserved.",
+            { duration: 7000 }
+          );
+        } else {
+          toast.success(data.message || "Gig permanently deleted.");
+        }
         setDeleteTargetId(null);
+        setDeleteError(null);
         fetchGigs();
       } else {
-        const data = await res.json();
-        toast.error(data.message || "Failed to delete gig");
+        const msg =
+          data.message ||
+          "Cannot delete gig with active bookings or locked escrow funds.";
+        setDeleteError(msg);
+        toast.error(msg, { duration: 7000 });
       }
     } catch (err) {
       console.error(err);
-      toast.error("Error deleting gig");
+      const msg = "Error deleting gig. Please try again.";
+      setDeleteError(msg);
+      toast.error(msg);
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleDeactivateGig = async () => {
+    if (!deleteTargetId) return;
+    setDeactivating(true);
+    try {
+      const res = await fetch(`/api/gigs/${deleteTargetId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: false }),
+      });
+      if (res.ok) {
+        toast.success(
+          "Gig deactivated and hidden from Explore. Existing bookings remain active.",
+          { duration: 6000 }
+        );
+        setDeleteTargetId(null);
+        setDeleteError(null);
+        fetchGigs();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.message || "Failed to deactivate gig");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error deactivating gig");
+    } finally {
+      setDeactivating(false);
     }
   };
 
@@ -203,7 +249,10 @@ export default function GuideGigsPage() {
                               <Pencil className="w-4 h-4" />
                             </Link>
                             <button
-                              onClick={() => setDeleteTargetId(gig.id)}
+                              onClick={() => {
+                                setDeleteError(null);
+                                setDeleteTargetId(gig.id);
+                              }}
                               className="btn-ghost text-xs p-1.5 text-danger hover:bg-danger/10 rounded-lg cursor-pointer"
                               title="Delete Gig"
                             >
@@ -250,26 +299,45 @@ export default function GuideGigsPage() {
             <div className="flex items-start justify-between mb-4">
               <h3 className="font-bold text-dark-900">Delete Gig</h3>
               <button
-                onClick={() => setDeleteTargetId(null)}
+                onClick={() => {
+                  setDeleteTargetId(null);
+                  setDeleteError(null);
+                }}
                 className="p-1 text-dark-400 hover:text-dark-700 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-sm text-dark-600 mb-5">
-              This action is permanent and cannot be undone. All booking history for
-              this gig will remain in the system.
+            <p className="text-sm text-dark-600 mb-4">
+              If this gig has no bookings, it will be permanently deleted. If it has past bookings, it will be deactivated to preserve booking history and on-chain audit logs.
             </p>
+            {deleteError && (
+              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2">
+                <p className="font-semibold leading-relaxed">{deleteError}</p>
+                <button
+                  type="button"
+                  onClick={handleDeactivateGig}
+                  disabled={deactivating}
+                  className="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
+                >
+                  {deactivating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                  Deactivate Gig Instead (Stop New Bookings)
+                </button>
+              </div>
+            )}
             <div className="flex gap-3">
               <button
-                onClick={() => setDeleteTargetId(null)}
+                onClick={() => {
+                  setDeleteTargetId(null);
+                  setDeleteError(null);
+                }}
                 className="flex-1 py-2.5 border border-dark-200 rounded-xl text-sm font-semibold text-dark-700 hover:bg-dark-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
-                disabled={deleting}
+                disabled={deleting || deactivating}
                 className="flex-1 py-2.5 bg-danger text-white rounded-xl text-sm font-semibold hover:bg-red-700 disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
               >
                 {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
