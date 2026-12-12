@@ -24,6 +24,7 @@ import toast from "react-hot-toast";
 import DotsLoader from "@/components/ui/DotsLoader";
 import { useSession } from "next-auth/react";
 import GuideQRModal from "@/components/verification/GuideQRModal";
+import SwipeToStartButton from "@/components/ui/SwipeToStartButton";
 import { getExplorerTxLink } from "@/lib/crypto/networkConfig";
 
 const statusColors: Record<string, string> = {
@@ -274,23 +275,22 @@ export default function GuideBookingDetailPage() {
 
           {isActiveEscrow && (
             <div className="space-y-4">
-              <div className="flex flex-wrap gap-3">
-                {booking.status !== "IN_PROGRESS" && (
-                  <button
-                    type="button"
+              {booking.status !== "IN_PROGRESS" && (
+                <div className="space-y-1.5">
+                  <SwipeToStartButton
+                    label="Swipe to Start Tour"
+                    loadingLabel="Starting Tour..."
+                    loading={updatingStatus === "IN_PROGRESS"}
                     disabled={Boolean(updatingStatus)}
-                    onClick={() => handleUpdateStatus("IN_PROGRESS")}
-                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-60"
-                  >
-                    {updatingStatus === "IN_PROGRESS" ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <CheckCircle className="w-4 h-4" />
-                    )}
-                    Start Tour
-                  </button>
-                )}
+                    onConfirm={() => handleUpdateStatus("IN_PROGRESS")}
+                  />
+                  <p className="text-[11px] text-dark-400">
+                    Slide right once you have met the tourist at the Meeting Point.
+                  </p>
+                </div>
+              )}
 
+              <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={() => router.push(`/dashboard/meeting-point/${booking.id}`)}
