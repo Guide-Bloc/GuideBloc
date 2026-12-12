@@ -25,7 +25,7 @@ import DotsLoader from "@/components/ui/DotsLoader";
 import { useSession } from "next-auth/react";
 import GuideQRModal from "@/components/verification/GuideQRModal";
 import SwipeToStartButton from "@/components/ui/SwipeToStartButton";
-import { getExplorerTxLink } from "@/lib/crypto/networkConfig";
+import { getExplorerTxLink, getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-yellow-500/10 text-yellow-700 border border-yellow-500/20",
@@ -306,6 +306,37 @@ export default function GuideBookingDetailPage() {
                 >
                   <QrCode className="w-4 h-4" /> Complete Tour (QR)
                 </button>
+
+                {getNetworkConfig().networkKey !== "mainnet" && !booking.completionRequestedAt && (
+                  <button
+                    type="button"
+                    disabled={Boolean(updatingStatus)}
+                    onClick={async () => {
+                      setUpdatingStatus("FINISH_REQUEST");
+                      try {
+                        const res = await fetch(`/api/bookings/${booking.id}/complete-request`, {
+                          method: "POST",
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) throw new Error(data.message || "Failed to request completion");
+                        toast.success("Tour finish requested! Waiting for Tourist approval.");
+                        fetchBooking();
+                      } catch (err: any) {
+                        toast.error(err?.message || "Could not request completion");
+                      } finally {
+                        setUpdatingStatus(null);
+                      }
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-60"
+                  >
+                    {updatingStatus === "FINISH_REQUEST" ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="w-4 h-4" />
+                    )}
+                    Finish Tour (Testnet)
+                  </button>
+                )}
 
                 {booking.status !== "IN_PROGRESS" && (
                   <button

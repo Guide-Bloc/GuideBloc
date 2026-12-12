@@ -19,7 +19,7 @@ import MeetInterface from "@/components/meet/MeetInterface";
 import TourVerificationModal from "@/components/verification/TourVerificationModal";
 import TipModal from "@/components/payment/TipModal";
 import TourismTicket from "@/components/bookings/TourismTicket";
-import { getExplorerTxLink } from "@/lib/crypto/networkConfig";
+import { getExplorerTxLink, getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 function formatRemainingTime(expiresAt?: string, createdAt?: string): string {
   const target = expiresAt
@@ -746,11 +746,49 @@ export default function TouristBookingsPage() {
                     )}
                   </div>
                   {booking.completionRequestedAt && ["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS"].includes(booking.status) && (
-                    <div className="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-950 flex items-center justify-between gap-3">
+                    <div className="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-950 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
                         <QrCode className="w-4 h-4 text-indigo-600 flex-shrink-0" />
                         <span><strong>Guide requested tour completion.</strong> Scan guide&apos;s phone QR code or release escrow below. (24h fallback auto-release active)</span>
                       </div>
+                      {getNetworkConfig().networkKey !== "mainnet" && (
+                        <button
+                          type="button"
+                          disabled={isProcessing === booking.id}
+                          onClick={async () => {
+                            setIsProcessing(booking.id);
+                            const toastId = toast.loading("Approving tour & releasing escrow (Testnet)...");
+                            try {
+                              const res = await fetch("/api/bookings/verify", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  bookingId: booking.id,
+                                  action: "TOURIST_RELEASE",
+                                  proofPhoto: booking.proofPhoto || "TESTNET_AGREED_BY_TOURIST",
+                                }),
+                              });
+                              const data = await res.json().catch(() => ({}));
+                              toast.dismiss(toastId);
+                              if (!res.ok) {
+                                toast.error(data.message || "Failed to approve completion");
+                                return;
+                              }
+                              toast.success("Tour approved! Escrow released to Guide (Testnet).");
+                              fetchBookings();
+                            } catch (err: any) {
+                              toast.dismiss(toastId);
+                              toast.error(err?.message || "Could not approve completion");
+                            } finally {
+                              setIsProcessing(null);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-xs cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          Approve &amp; Finish (Testnet)
+                        </button>
+                      )}
                     </div>
                   )}
                   
