@@ -179,132 +179,79 @@ export default function GuideBookingsPage() {
           ) : bookings.length === 0 ? (
             <div className="p-8 text-center text-dark-500">No bookings found.</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-dark-50 border-b border-dark-200">
-                  <tr>
-                    <th className="text-left text-xs font-medium text-dark-500 px-6 py-3">Tour</th>
-                    <th className="text-left text-xs font-medium text-dark-500 px-6 py-3">Tourist</th>
-                    <th className="text-left text-xs font-medium text-dark-500 px-6 py-3">Date</th>
-                    <th className="text-left text-xs font-medium text-dark-500 px-6 py-3">Guests</th>
-                    <th className="text-left text-xs font-medium text-dark-500 px-6 py-3">USDC Price Breakdown</th>
-                    <th className="text-left text-xs font-medium text-dark-500 px-6 py-3">Status</th>
-                    <th className="text-left text-xs font-medium text-dark-500 px-6 py-3">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-dark-100">
-                  {bookings.map((b) => {
-                    const clientVal = b.client_price || b.totalPriceUSD / b.groupSize;
-                    const guideVal = b.guide_price || (clientVal * 0.90);
-                    const platformFeeVal = b.platform_fee || (clientVal - guideVal);
-                    
-                    const totalClient = clientVal * b.groupSize;
-                    const totalGuide = guideVal * b.groupSize;
-                    const totalPlatform = platformFeeVal * b.groupSize;
+            <div className="divide-y divide-dark-100">
+              {bookings.map((b) => {
+                const totalClient = Number(b.totalPriceUSD || 0);
+                const totalGuide =
+                  b.guide_price != null
+                    ? Number(b.guide_price) * Number(b.groupSize || 1)
+                    : Math.round((totalClient / 1.1) * 100) / 100;
 
-                    return (
-                      <tr key={b.id} className="hover:bg-dark-50/50">
-                        <td className="px-6 py-4">
-                          <p className="font-medium text-dark-900 text-sm">{b.gig?.title}</p>
-                        </td>
-                        <td className="px-6 py-4 text-sm text-dark-600">{b.tourist?.name}</td>
-                        <td className="px-6 py-4 text-sm text-dark-600">
+                return (
+                  <div
+                    key={b.id}
+                    onClick={() => router.push(`/dashboard/guide/bookings/${b.id}`)}
+                    className="p-5 sm:px-6 hover:bg-blue-50/40 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-bold text-dark-900 text-base group-hover:text-primary transition-colors truncate">
+                          {b.gig?.title}
+                        </h3>
+                        <span
+                          className={`badge text-[11px] font-bold inline-flex items-center gap-1 ${
+                            statusColors[b.status] || "bg-dark-100"
+                          }`}
+                        >
+                          {b.status === "IN_PROGRESS" && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                          )}
+                          {b.status === "IN_PROGRESS"
+                            ? "Tour In Progress"
+                            : b.status.replace("_", " ")}
+                        </span>
+                        {b.status === "PENDING" && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
+                            <Clock className="w-2.5 h-2.5 text-amber-600" />
+                            {formatRemainingTime(b.expiresAt, b.createdAt)}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-dark-500">
+                        <span>
+                          Tourist: <strong className="text-dark-700">{b.tourist?.name}</strong>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-dark-400" />
                           {new Date(b.bookingDate).toLocaleDateString("en-US", {
                             year: "numeric",
                             month: "short",
                             day: "numeric",
                           })}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-dark-600">{b.groupSize}</td>
-                        <td className="px-6 py-4 text-xs text-dark-600 space-y-1">
-                          <div className="flex gap-2 justify-between max-w-[200px]">
-                            <span className="text-dark-400">Expected Earnings:</span>
-                            <span className="font-semibold text-secondary">{totalGuide.toFixed(2)} USDC</span>
-                          </div>
-                          <div className="flex gap-2 justify-between max-w-[200px]">
-                            <span className="text-dark-400">Customer Price:</span>
-                            <span className="font-semibold text-dark-800">{totalClient.toFixed(2)} USDC</span>
-                          </div>
-                          <div className="flex gap-2 justify-between max-w-[200px]">
-                            <span className="text-dark-400">Platform Fee (5%):</span>
-                            <span className="font-semibold text-primary">{totalPlatform.toFixed(2)} USDC</span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex flex-col gap-1 items-start">
-                            <span className={`badge text-xs ${statusColors[b.status] || "bg-dark-100"}`}>{b.status.replace("_", " ")}</span>
-                            {b.status === "PENDING" && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
-                                <Clock className="w-2.5 h-2.5 text-amber-600" />
-                                {formatRemainingTime(b.expiresAt, b.createdAt)}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-1">
-                            {b.status === "PENDING" && (
-                              <>
-                                <button
-                                  onClick={() => handleUpdateStatus(b.id, "CONFIRMED")}
-                                  className="btn-ghost text-xs p-1 hover:bg-secondary/10 rounded text-secondary"
-                                  title="Confirm Booking"
-                                >
-                                  <CheckCircle className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={() => handleUpdateStatus(b.id, "CANCELLED")}
-                                  className="btn-ghost text-xs p-1 hover:bg-danger/10 rounded text-danger"
-                                  title="Cancel Booking"
-                                >
-                                  <XCircle className="w-4 h-4" />
-                                </button>
-                              </>
-                            )}
-                            {["CONFIRMED", "FUNDED", "PAID", "IN_PROGRESS"].includes(b.status) && (
-                              <div className="flex flex-wrap items-center gap-2">
-                                {b.status !== "IN_PROGRESS" ? (
-                                  <button
-                                    onClick={() => handleUpdateStatus(b.id, "IN_PROGRESS")}
-                                    className="btn-ghost text-xs px-2.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-lg font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all whitespace-nowrap"
-                                    title="Mark tour as currently in progress after meeting the tourist"
-                                  >
-                                    <CheckCircle className="w-3.5 h-3.5" /> Start Tour
-                                  </button>
-                                ) : (
-                                  <span className="text-[11px] px-2.5 py-1 bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 rounded-lg font-bold inline-flex items-center gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                                    Tour In Progress
-                                  </span>
-                                )}
-                                <button
-                                  onClick={() => router.push(`/dashboard/meeting-point/${b.id}`)}
-                                  className="btn-ghost text-xs px-2.5 py-1.5 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-lg font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all whitespace-nowrap"
-                                  title="Open Meeting Point & Live Location Radar"
-                                >
-                                  <MapPin className="w-3.5 h-3.5" /> Meeting Point
-                                </button>
-                                <button
-                                  onClick={() => setQrHandshakeBooking(b)}
-                                  className="btn-ghost text-xs px-2.5 py-1.5 bg-indigo-500/10 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-lg font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
-                                  title="Generate Dynamic QR Code for Tour Completion Handshake"
-                                >
-                                  <QrCode className="w-3.5 h-3.5" /> Complete Tour (QR)
-                                </button>
-                                {b.completionRequestedAt && (
-                                  <span className="text-[10px] px-2 py-1 bg-amber-500/10 text-amber-700 border border-amber-500/20 rounded-lg font-semibold flex items-center gap-1">
-                                    <Clock className="w-3 h-3 text-amber-600" /> QR Active (24h Auto-Release)
-                                  </span>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                        </span>
+                        <span>
+                          {b.groupSize} {b.groupSize === 1 ? "Guest" : "Guests"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
+                      <div className="text-left sm:text-right">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-dark-400">
+                          Earnings
+                        </p>
+                        <p className="font-mono font-black text-emerald-600 text-sm">
+                          {totalGuide.toFixed(2)} USDC
+                        </p>
+                      </div>
+                      <span className="px-3.5 py-2 rounded-xl bg-dark-50 group-hover:bg-primary group-hover:text-white text-dark-700 text-xs font-bold transition-colors whitespace-nowrap">
+                        Open Details →
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
