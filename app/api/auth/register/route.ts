@@ -72,7 +72,7 @@ export async function POST(req: Request) {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    const createdUser = await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         name: name.trim(),
         email: cleanEmail,
@@ -82,18 +82,6 @@ export async function POST(req: Request) {
         certificationText: isApplyingGuide ? certificationText : null,
         certificationFile: isApplyingGuide ? certificationFile : null,
         country: country || null,
-      },
-    });
-
-    // Auto-provision counterfactual Safe Smart Account address for the new user
-    const seed = ethers.keccak256(ethers.toUtf8Bytes("guidebloc-sa-owner:" + createdUser.id));
-    const owner = new ethers.Wallet(seed).address;
-    const saAddr = SafeAccountV0_3_0.createAccountAddress([owner]);
-    const user = await prisma.user.update({
-      where: { id: createdUser.id },
-      data: {
-        smartAccountAddress: saAddr,
-        walletAddress: saAddr,
       },
     });
 

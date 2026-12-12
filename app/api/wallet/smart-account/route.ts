@@ -33,29 +33,18 @@ export async function GET() {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
 
-    // Auto-provision deterministic Smart Account address if missing
-    if (!user.smartAccountAddress) {
-      const seed = ethers.keccak256(ethers.toUtf8Bytes("guidebloc-sa-owner:" + user.id));
-      const owner = new ethers.Wallet(seed).address;
-      const saAddr = SafeAccountV0_3_0.createAccountAddress([owner]);
+    const hasPasskey = Boolean(
+      user.passkeyCredentialId && user.passkeyPublicKeyX && user.passkeyPublicKeyY
+    );
 
-      await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          smartAccountAddress: saAddr,
-          walletAddress: user.walletAddress || saAddr,
-        },
-      });
-      user.smartAccountAddress = saAddr;
-      user.walletAddress = user.walletAddress || saAddr;
-    }
-
+    // Do NOT auto-provision a temporary dummy address before Passkey activation.
+    // The permanent Smart Account address is generated strictly from the user's WebAuthn Passkey
+    // so users can never accidentally deposit funds to an unlinked/temporary address.
     return NextResponse.json({
-      smartAccountAddress: user.smartAccountAddress,
-      walletAddress: user.walletAddress || user.smartAccountAddress,
-      hasPasskey: Boolean(
-        user.passkeyCredentialId && user.passkeyPublicKeyX && user.passkeyPublicKeyY
-      ),
+      smartAccountAddress: hasPasskey ? user.smartAccountAddress : null,
+      walletAddress: hasPasskey ? user.walletAddress || user.smartAccountAddress : null,
+      hasPasskey,
+      isLegacyUnlinkedAddress: Boolean(!hasPasskey && user.smartAccountAddress),
       passkeyCredentialId: user.passkeyCredentialId,
       passkeyPublicKeyX: user.passkeyPublicKeyX,
       passkeyPublicKeyY: user.passkeyPublicKeyY,
@@ -103,14 +92,34 @@ export async function POST(req: Request) {
         return NextResponse.json({ message: "Invalid Smart Account address." }, { status: 400 });
       }
 
+      const normalizedAddr = ethers.getAddress(smartAccountAddress);
+      const alreadyHasPasskey = Boolean(
+        user.passkeyCredentialId && user.passkeyPublicKeyX && user.passkeyPublicKeyY
+      );
+
+      // Protect against accidentally overwriting an already-active Passkey Smart Account address
+      if (
+        alreadyHasPasskey &&
+        user.smartAccountAddress &&
+        user.smartAccountAddress.toLowerCase() !== normalizedAddr.toLowerCase()
+      ) {
+        return NextResponse.json(
+          {
+            message:
+              "A Passkey Smart Account is already linked to this account. Use Account Recovery if you need to switch devices.",
+          },
+          { status: 409 }
+        );
+      }
+
       const updated = await prisma.user.update({
         where: { id: user.id },
         data: {
           passkeyCredentialId: String(credentialId),
           passkeyPublicKeyX: String(publicKeyX),
           passkeyPublicKeyY: String(publicKeyY),
-          smartAccountAddress: ethers.getAddress(smartAccountAddress),
-          walletAddress: ethers.getAddress(smartAccountAddress),
+          smartAccountAddress: normalizedAddr,
+          walletAddress: normalizedAddr,
         },
       });
 

@@ -270,12 +270,12 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
           </button>
         </div>
 
-        {/* Address Bar */}
-        {account?.smartAccountAddress && (
+        {/* Address Bar — ONLY shown once Passkey is active so funds are never sent to a temporary/unlinked address */}
+        {account?.hasPasskey && account?.smartAccountAddress ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-dark-50 p-3.5 rounded-2xl border border-dark-200">
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-dark-400 block">
-                Smart Account Address
+                Smart Account Address (Permanent Passkey Wallet)
               </span>
               <span className="font-mono text-xs sm:text-sm font-semibold text-dark-900 break-all">
                 {account.smartAccountAddress}
@@ -307,6 +307,13 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
                 Explorer <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
+          </div>
+        ) : (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+            <p className="font-bold">Step 1: Activate your Passkey Smart Account before depositing funds</p>
+            <p className="leading-relaxed text-amber-800">
+              To protect your funds, your permanent deposit address (Copy &amp; QR Code) is only unlocked after you activate your hardware Passkey below.
+            </p>
           </div>
         )}
 
@@ -471,6 +478,12 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
             <Sparkles className="w-3.5 h-3.5" /> Paymaster Sponsored
           </span>
         </div>
+
+        {!account?.hasPasskey && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            Activate your Passkey Smart Account above to enable gasless transfers and unlock the Send button.
+          </div>
+        )}
 
         <form
           onSubmit={async (e) => {
