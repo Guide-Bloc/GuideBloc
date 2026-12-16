@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { gigId, txHash, network } = await req.json();
+    const { gigId, txHash, network, durationDays } = await req.json();
 
     if (!gigId || !txHash) {
       return NextResponse.json(
@@ -33,6 +33,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    const days = Math.max(1, Math.min(365, Math.floor(Number(durationDays) || 1)));
+    const expectedUSD = days * BOOST_PRICE; // $1 per day
 
     // ── Verify gig ownership ───────────────────────────────────────────
     const gig = await prisma.gig.findUnique({ where: { id: gigId } });
@@ -58,7 +61,7 @@ export async function POST(req: Request) {
     // ── On-chain verification ──────────────────────────────────────────
     const verification = await verifyTreasuryTransfer(
       txHash,
-      BOOST_PRICE,
+      expectedUSD,
       network || "avalanche"
     );
 
@@ -87,7 +90,7 @@ export async function POST(req: Request) {
 
     // Stack on top of existing boost if still active
     const newExpiry = new Date(
-      currentExpiry.getTime() + 7 * 24 * 60 * 60 * 1000
+      currentExpiry.getTime() + days * 24 * 60 * 60 * 1000
     );
 
     // 1. Update gig
@@ -156,15 +159,18 @@ export async function POST(req: Request) {
         guideUser?.name ?? user.name,
         gig.title,
         boostedUntilFormatted,
-        verification.transferredUSD
+        verification.transferredUSD,
+        days,
+        txHash
       );
     } catch (emailErr) {
       console.error("[Boost Email] Failed to send boost email:", emailErr);
     }
 
     return NextResponse.json({
-      message: "Gig boosted to Featured for 7 days.",
+      message: `Gig boosted to Featured for ${days} ${days === 1 ? "day" : "days"}.`,
       featured_until: newExpiry,
+      durationDays: days,
     });
   } catch (error) {
     console.error("[Boost API Error]", error);

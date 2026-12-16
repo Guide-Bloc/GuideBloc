@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Star, Clock, Users, MapPin } from "lucide-react";
+import { Star, Clock, Users, MapPin, Sparkles } from "lucide-react";
 import { formatCurrency, getCountryFlag } from "@/lib/utils";
 import { CategoryIcon } from "@/components/icons/CategoryIcon";
 
@@ -21,6 +21,7 @@ interface GigCardProps {
     avgRating?: number;
     reviewCount?: number;
     maxGroupSize: number;
+    featured_until?: string | Date | null;
   };
 }
 
@@ -62,8 +63,19 @@ export default function GigCard({ gig }: GigCardProps) {
     }
   };
 
-  return (
-    <Link href={`/gigs/${gig.id}`} className="card group">
+  const isBoosted = Boolean(
+    gig.featured_until && new Date(gig.featured_until) > new Date()
+  );
+
+  const cardInner = (
+    <Link
+      href={`/gigs/${gig.id}`}
+      className={
+        isBoosted
+          ? "relative block bg-white dark:bg-dark-900 rounded-[20px] overflow-hidden group h-full"
+          : "card group"
+      }
+    >
       {/* Image */}
       <div className="relative h-52 overflow-hidden">
         <img
@@ -71,7 +83,12 @@ export default function GigCard({ gig }: GigCardProps) {
           alt={gig.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute top-3 left-3">
+        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+          {isBoosted && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 via-sky-500 to-blue-700 text-white shadow-md shadow-blue-600/30 border border-white/30">
+              <Sparkles className="w-3 h-3" /> Featured
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
             <CategoryIcon category={gig.category} className="w-3.5 h-3.5" /> {gig.category}
           </span>
@@ -84,7 +101,7 @@ export default function GigCard({ gig }: GigCardProps) {
       </div>
 
       {/* Content */}
-      <div className="p-5">
+      <div className={`p-5 ${isBoosted ? "bg-gradient-to-b from-blue-50/40 to-white dark:from-blue-950/20 dark:to-dark-900" : ""}`}>
         {/* Guide */}
         <div className="flex items-center gap-2 mb-2">
           <div className="relative w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
@@ -143,4 +160,19 @@ export default function GigCard({ gig }: GigCardProps) {
       </div>
     </Link>
   );
+
+  if (isBoosted) {
+    return (
+      <div className="relative p-[2.5px] rounded-[22px] overflow-hidden shadow-[0_12px_36px_rgba(37,99,235,0.28)] hover:shadow-[0_18px_45px_rgba(37,99,235,0.38)] transition-shadow duration-300">
+        {/* Exclusive Rotating Blue Border Animation */}
+        <div
+          aria-hidden="true"
+          className="absolute -inset-[120%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_0deg,#1d4ed8,#38bdf8,#60a5fa,#1e3a8a,#38bdf8,#1d4ed8)] pointer-events-none"
+        />
+        {cardInner}
+      </div>
+    );
+  }
+
+  return cardInner;
 }

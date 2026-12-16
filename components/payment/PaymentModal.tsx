@@ -20,6 +20,7 @@ import DotsLoader from "@/components/ui/DotsLoader";
 import {
   registerPasskeySmartAccount,
   executePasskeyEscrowPayment,
+  sendTokenWithSmartAccount,
   fetchSmartAccountBalances,
   type SmartAccountState,
 } from "@/lib/crypto/smartAccount";
@@ -35,6 +36,7 @@ interface PaymentModalProps {
   bookingDate: string;
   bookingId?: string;
   guideAddress?: string;
+  paymentMode?: "escrow" | "treasury";
   onConfirm?: (txHash: string, network: string) => void;
 }
 
@@ -84,6 +86,7 @@ export default function PaymentModal({
   bookingDate,
   bookingId,
   guideAddress,
+  paymentMode = "escrow",
   onConfirm,
 }: PaymentModalProps) {
   const { data: session } = useSession();
@@ -216,17 +219,29 @@ export default function PaymentModal({
       setVerifyStage(2);
       toast.loading(`Confirm ${selectedToken} payment with your Passkey...`, { id: toastId });
 
-      const result = await executePasskeyEscrowPayment({
-        bookingId: bookingId || `BK_${Date.now()}`,
-        amountUSD: numAmount,
-        token: selectedToken,
-        guideAddress: guideAddress || "",
-        smartAccountAddress: activeAccount.smartAccountAddress!,
-        passkeyCredentialId: activeAccount.passkeyCredentialId!,
-        passkeyPublicKeyX: activeAccount.passkeyPublicKeyX!,
-        passkeyPublicKeyY: activeAccount.passkeyPublicKeyY!,
-        isSmartAccountDeployed: Boolean(activeAccount.isSmartAccountDeployed),
-      });
+      const result =
+        paymentMode === "treasury"
+          ? await sendTokenWithSmartAccount({
+              token: selectedToken,
+              toAddress: getNetworkConfig().treasuryAddress,
+              amountUSD: numAmount,
+              smartAccountAddress: activeAccount.smartAccountAddress!,
+              passkeyCredentialId: activeAccount.passkeyCredentialId!,
+              passkeyPublicKeyX: activeAccount.passkeyPublicKeyX!,
+              passkeyPublicKeyY: activeAccount.passkeyPublicKeyY!,
+              isSmartAccountDeployed: Boolean(activeAccount.isSmartAccountDeployed),
+            })
+          : await executePasskeyEscrowPayment({
+              bookingId: bookingId || `BK_${Date.now()}`,
+              amountUSD: numAmount,
+              token: selectedToken,
+              guideAddress: guideAddress || "",
+              smartAccountAddress: activeAccount.smartAccountAddress!,
+              passkeyCredentialId: activeAccount.passkeyCredentialId!,
+              passkeyPublicKeyX: activeAccount.passkeyPublicKeyX!,
+              passkeyPublicKeyY: activeAccount.passkeyPublicKeyY!,
+              isSmartAccountDeployed: Boolean(activeAccount.isSmartAccountDeployed),
+            });
 
       if (result.deployedNow) {
         fetch("/api/wallet/smart-account", {
@@ -240,15 +255,19 @@ export default function PaymentModal({
       setTxHash(result.txHash);
       toast.dismiss(toastId);
       setStep("success");
-      onConfirm?.(result.txHash, "avalanche");
-      toast.success(`${selectedToken} payment secured in Escrow!`);
+      onConfirm?.(result.txHash, getNetworkConfig().networkKey);
+      toast.success(
+        paymentMode === "treasury"
+          ? `${selectedToken} payment confirmed!`
+          : `${selectedToken} payment secured in Escrow!`
+      );
     } catch (payErr: any) {
       toast.dismiss(toastId);
       console.error("Passkey Smart Account payment error:", payErr);
       setError(payErr?.message || "Passkey payment was not completed.");
       setStep("error");
 
-      if (bookingId && !bookingId.startsWith("BK_")) {
+      if (paymentMode !== "treasury" && bookingId && !bookingId.startsWith("BK_")) {
         fetch(`/api/bookings/${bookingId}`, { method: "DELETE" }).catch(() => {});
       }
     }
@@ -301,7 +320,7 @@ export default function PaymentModal({
   const selectedBalance = selectedToken === "USDT" ? balances.usdt : balances.usdc;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-950/75 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-950/75 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto">
       <div className="bg-white rounded-[28px] max-w-lg w-full shadow-2xl border border-dark-200/80 overflow-hidden animate-in zoom-in-95 duration-200 my-auto">
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-dark-100 bg-white">
@@ -520,21 +539,25 @@ export default function PaymentModal({
               <div>
                 <h4 className="font-bold text-dark-900 text-lg">Payment Successfully Verified!</h4>
                 <p className="text-xs text-dark-500 mt-1">
-                  Your {selectedToken} funds are locked in Escrow. Your PDF receipt &amp; Google Calendar invite have been sent to your email.
+                  {paymentMode === "treasury"
+                    ? `Your ${selectedToken} payment is confirmed on-chain and a confirmation email has been sent to your Gmail.`
+                    : `Your ${selectedToken} funds are locked in Escrow. Your PDF receipt & Google Calendar invite have been sent to your email.`}
                 </p>
               </div>
 
-              <TourismTicket
-                bookingId={bookingId || "CONFIRMED"}
-                tourTitle={gigTitle}
-                bookingDate={bookingDate}
-                totalPriceUSD={amount}
-                tokenSymbol={selectedToken}
-                status="CONFIRMED"
-                touristName={(session?.user as any)?.name || "Traveler"}
-                txHash={txHash}
-                compact
-              />
+              {paymentMode !== "treasury" && (
+                <TourismTicket
+                  bookingId={bookingId || "CONFIRMED"}
+                  tourTitle={gigTitle}
+                  bookingDate={bookingDate}
+                  totalPriceUSD={amount}
+                  tokenSymbol={selectedToken}
+                  status="CONFIRMED"
+                  touristName={(session?.user as any)?.name || "Traveler"}
+                  txHash={txHash}
+                  compact
+                />
+              )}
 
               {txHash && (
                 <a

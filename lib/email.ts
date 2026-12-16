@@ -362,25 +362,29 @@ export async function triggerGigBoostEmail(
   guideName: string,
   gigTitle: string,
   boostedUntil: string,
-  amountPaid: number
+  amountPaid: number,
+  durationDays?: number,
+  txHash?: string
 ) {
-  const subject = `Gig Boosted - "${gigTitle}" is Now Featured`;
+  const subject = `Featured Gig Boost Active - "${gigTitle}"`;
   const content = `
-    <h2 style="color: #8b5cf6; margin-top: 0; font-size: 20px; font-weight: 700;">Your Gig is Boosted</h2>
+    <h2 style="color: #2563eb; margin-top: 0; font-size: 20px; font-weight: 800;">Your Gig Boost is Active</h2>
     <p>Hello <strong>${guideName}</strong>,</p>
-    <p>Your tour <strong>"${gigTitle}"</strong> has been boosted to a <strong>Featured</strong> position on GuideBloc..</p>
-    <div style="background: #faf5ff; border-left: 4px solid #8b5cf6; padding: 14px 18px; border-radius: 8px; margin: 20px 0;">
-      <p style="margin: 0; font-size: 13px; color: #5b21b6;">
-        <strong>Gig:</strong> ${gigTitle}<br/>
-        <strong>Amount Paid:</strong> $${amountPaid.toFixed(2)} USDC<br/>
+    <p>Your tour <strong>"${gigTitle}"</strong> is now promoted to the <strong>Exclusive Featured</strong> section on GuideBloc. Explore.</p>
+    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; padding: 14px 18px; border-radius: 10px; margin: 20px 0;">
+      <p style="margin: 0; font-size: 13px; color: #1e3a8a; line-height: 1.7;">
+        <strong>Tour Gig:</strong> ${gigTitle}<br/>
+        ${durationDays ? `<strong>Boost Duration:</strong> ${durationDays} ${durationDays === 1 ? "Day" : "Days"} ($1.00/day)<br/>` : ""}
+        <strong>Amount Paid:</strong> $${amountPaid.toFixed(2)} USDC/USDT<br/>
         <strong>Featured Until:</strong> ${boostedUntil}<br/>
-        <strong>Boost Type:</strong> Top Search Placement
+        ${txHash ? `<strong>Tx Hash:</strong> <span style="font-family: monospace; font-size: 12px;">${txHash}</span><br/>` : ""}
+        <strong>Placement:</strong> Top of Explore + Exclusive Animated Blue Frame
       </p>
     </div>
-    <p>Thank you for choosing to grow with GuideBloc..<br/>The GuideBloc. Team</p>
+    <p>Thank you for growing your local tour business with <strong>GuideBloc.</strong>!</p>
   `;
 
-  const html = getEmailLayout("Gig Boost Active", content);
+  const html = getEmailLayout("Gig Boost Receipt", content);
   return sendTransactionalEmail({ to: recipientEmail, subject, html });
 }
 

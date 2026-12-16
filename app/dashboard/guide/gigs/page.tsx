@@ -28,6 +28,8 @@ export default function GuideGigsPage() {
   const [loading, setLoading] = useState(true);
 
   // Boost modal state
+  const [boostDurationGig, setBoostDurationGig] = useState<{ id: string; title: string } | null>(null);
+  const [boostDays, setBoostDays] = useState<number>(7);
   const [boostTargetGig, setBoostTargetGig] = useState<{ id: string; title: string } | null>(null);
   const [activatingBoost, setActivatingBoost] = useState(false);
 
@@ -133,11 +135,18 @@ export default function GuideGigsPage() {
       const res = await fetch("/api/monetization/boost", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gigId: boostTargetGig.id, txHash, network }),
+        body: JSON.stringify({
+          gigId: boostTargetGig.id,
+          txHash,
+          network,
+          durationDays: boostDays,
+        }),
       });
 
       if (res.ok) {
-        toast.success("Gig boosted to Featured for 7 days.");
+        toast.success(
+          `Gig boosted to Featured for ${boostDays} ${boostDays === 1 ? "day" : "days"}! Confirmation sent to your Gmail.`
+        );
         setBoostTargetGig(null);
         fetchGigs();
       } else {
@@ -260,11 +269,12 @@ export default function GuideGigsPage() {
                             </button>
                             {!isFeatured && (
                               <button
-                                onClick={() =>
-                                  setBoostTargetGig({ id: gig.id, title: gig.title })
-                                }
+                                onClick={() => {
+                                  setBoostDays(7);
+                                  setBoostDurationGig({ id: gig.id, title: gig.title });
+                                }}
                                 className="btn-ghost text-xs px-2.5 py-1.5 bg-purple-500/10 hover:bg-purple-600 text-purple-600 hover:text-white rounded-lg flex items-center gap-1.5 font-semibold transition-all cursor-pointer"
-                                title={`Boost for $${BOOST_PRICE} USDC`}
+                                title={`Boost from $${BOOST_PRICE}/day USDC`}
                               >
                                 <Rocket className="w-3.5 h-3.5" />
                                 Boost
@@ -285,16 +295,15 @@ export default function GuideGigsPage() {
         <div className="flex items-start gap-2 text-xs text-dark-400">
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
           <p>
-            Boosting a gig costs <strong className="text-dark-600">$1 USDC</strong> and places
-            it in a featured position for <strong className="text-dark-600">7 days</strong>.
-            Payment is on-chain via your Web3 wallet.
+            Boosting a gig costs <strong className="text-dark-600">${BOOST_PRICE} USDC/USDT per day</strong> and places
+            it at the top of <strong className="text-dark-600">Explore</strong> with an exclusive animated blue featured frame.
           </p>
         </div>
       </div>
 
       {/* Delete Confirm Modal */}
       {deleteTargetId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-900/50 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-900/50 backdrop-blur-md p-4">
           <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl">
             <div className="flex items-start justify-between mb-4">
               <h3 className="font-bold text-dark-900">Delete Gig</h3>
@@ -350,18 +359,137 @@ export default function GuideGigsPage() {
 
       {/* Boost activating overlay */}
       {activatingBoost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-900/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-900/60 backdrop-blur-md">
           <div className="bg-white rounded-2xl p-6 max-w-xs w-full text-center shadow-2xl">
             <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-3" />
             <p className="font-semibold text-dark-900 text-sm">Activating boost...</p>
-            <p className="text-xs text-dark-400 mt-1">Recording on backend</p>
+            <p className="text-xs text-dark-400 mt-1">Recording on backend &amp; sending email receipt</p>
           </div>
         </div>
       )}
 
-      {/* Boost success notice */}
-      {!activatingBoost && boostTargetGig === null && (
-        <></>
+      {/* Boost Duration Picker Modal ($1/day) */}
+      {boostDurationGig && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-950/75 backdrop-blur-md p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-dark-100 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold uppercase tracking-wider mb-1">
+                  <Rocket className="w-3 h-3" /> Exclusive Featured Boost
+                </span>
+                <h3 className="font-bold text-dark-900 text-lg leading-snug">
+                  Choose Boost Duration
+                </h3>
+                <p className="text-xs text-dark-500 mt-0.5 truncate max-w-[280px]">
+                  {boostDurationGig.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBoostDurationGig(null)}
+                className="p-1.5 rounded-full hover:bg-dark-100 text-dark-400 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Quick Presets */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-dark-700">
+                Select Duration ($1.00 / day)
+              </label>
+              <div className="grid grid-cols-5 gap-2">
+                {[1, 3, 7, 14, 30].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setBoostDays(d)}
+                    className={`py-2 px-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      boostDays === d
+                        ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                        : "bg-dark-50 text-dark-700 border-dark-200 hover:border-blue-400"
+                    }`}
+                  >
+                    {d}d
+                    <span className={`block text-[10px] font-mono ${boostDays === d ? "text-blue-100" : "text-dark-400"}`}>
+                      ${d * BOOST_PRICE}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Custom Day Stepper */}
+            <div className="flex items-center justify-between bg-dark-50 border border-dark-200 rounded-2xl p-3">
+              <div>
+                <p className="text-xs font-bold text-dark-800">Custom Days</p>
+                <p className="text-[11px] text-dark-400">$1.00 USDC/USDT per day</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBoostDays((prev) => Math.max(1, prev - 1))}
+                  className="w-8 h-8 rounded-lg bg-white border border-dark-200 font-bold text-dark-700 hover:border-primary cursor-pointer"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={boostDays}
+                  onChange={(e) =>
+                    setBoostDays(Math.max(1, Math.min(365, Math.floor(Number(e.target.value) || 1))))
+                  }
+                  className="w-14 text-center font-mono font-bold text-sm py-1 bg-white border border-dark-200 rounded-lg outline-none focus:border-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => setBoostDays((prev) => Math.min(365, prev + 1))}
+                  className="w-8 h-8 rounded-lg bg-white border border-dark-200 font-bold text-dark-700 hover:border-primary cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Total Summary */}
+            <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
+                  Total Boost Cost ({boostDays} {boostDays === 1 ? "Day" : "Days"})
+                </p>
+                <p className="text-xs text-blue-900 mt-0.5">
+                  Top of Explore + Rotating Blue Frame + Gmail Receipt
+                </p>
+              </div>
+              <span className="font-mono font-black text-xl text-blue-700">
+                ${(boostDays * BOOST_PRICE).toFixed(2)}
+              </span>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setBoostDurationGig(null)}
+                className="flex-1 py-2.5 rounded-xl border border-dark-200 text-xs font-bold text-dark-700 hover:bg-dark-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = boostDurationGig;
+                  setBoostDurationGig(null);
+                  setBoostTargetGig(target);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer shadow-md shadow-blue-600/20"
+              >
+                Pay ${(boostDays * BOOST_PRICE).toFixed(2)} &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Boost Payment Modal */}
@@ -369,9 +497,10 @@ export default function GuideGigsPage() {
         <PaymentModal
           isOpen={true}
           onClose={() => setBoostTargetGig(null)}
-          amount={BOOST_PRICE}
+          amount={boostDays * BOOST_PRICE}
           token="USDC"
-          gigTitle={`Gig Boost — ${boostTargetGig.title}`}
+          paymentMode="treasury"
+          gigTitle={`Gig Boost (${boostDays}d) — ${boostTargetGig.title}`}
           bookingDate={new Date().toISOString().slice(0, 10)}
           bookingId={`BOOST_${boostTargetGig.id.slice(-6)}`}
           onConfirm={handleBoostPaymentConfirmed}
