@@ -100,30 +100,6 @@ const categories = [
   { name: "Photography", Icon: CameraIcon, count: 87 },
 ];
 
-const fallbackReviews = [
-  {
-    id: "fb-1",
-    rating: 5,
-    comment: "GuideBloc made my Paris architectural tour completely worry-free. Funds stayed safely in the smart contract escrow until we finished our private tour with Antoine. Truly game-changing!",
-    reviewer: { name: "Sarah Chen", role: "TOURIST", country: "United States" },
-    gig: { title: "Paris Highlights & Secret Seine Walkway", location: "Paris, France" }
-  },
-  {
-    id: "fb-2",
-    rating: 5,
-    comment: "As a local certified guide in Bali, getting paid directly in USDT with zero payment disputes or 3-week international bank delays is why I moved my private tours to GuideBloc.",
-    reviewer: { name: "Wayan Sudarta", role: "GUIDE", country: "Indonesia" },
-    gig: { title: "Ubud Sacred Waterfall & Hidden Jungle Trek", location: "Bali, Indonesia" }
-  },
-  {
-    id: "fb-3",
-    rating: 5,
-    comment: "Zero hidden bank foreign exchange fees, instant booking confirmation, and total transparency. The peace of mind knowing the guide only gets paid after tour completion is unmatched.",
-    reviewer: { name: "Marco Rossi", role: "TOURIST", country: "Italy" },
-    gig: { title: "Colosseum & Ancient Rome Sunset Expedition", location: "Rome, Italy" }
-  },
-];
-
 const heroDestinations = [
   {
     id: "paris",
@@ -571,9 +547,9 @@ export default function HomePage() {
               <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mb-6 shadow-xs group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Zero Dispute Fraud</h3>
+              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Escrow Dispute Protection</h3>
               <p className="text-dark-500 text-sm leading-relaxed">
-                Cryptographic transaction verification prevents fake payment receipts, chargeback scams, and unauthorized cancellations.
+                Cryptographic transaction verification helps prevent fake payment receipts, chargeback scams, and unauthorized cancellations.
               </p>
             </div>
 
@@ -583,9 +559,9 @@ export default function HomePage() {
               <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-6 shadow-xs group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300">
                 <UserCheck className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Vetted Local Guides</h3>
+              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Verified Guide Profiles</h3>
               <p className="text-dark-500 text-sm leading-relaxed">
-                Every guide undergoes identity document verification (Government ID / Passport) and community reviews before taking bookings.
+                Guides can submit identity documents (Government ID / Passport) for admin review and build transparent ratings from completed bookings.
               </p>
             </div>
 
@@ -817,7 +793,8 @@ export default function HomePage() {
         </motion.section>
       )}
 
-      {/* Testimonials - Light Mode & Database-driven */}
+      {/* Testimonials - Light Mode & Database-driven (hidden until real reviews exist) */}
+      {reviews.length > 0 && (
       <motion.section 
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -847,12 +824,12 @@ export default function HomePage() {
               Loved by Travelers & Guides
             </h2>
             <p className="text-dark-500 text-base md:text-lg leading-relaxed font-sans">
-              Authentic reviews verified directly from completed smart contract escrow bookings across the globe.
+              Reviews from completed smart contract escrow bookings.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {(reviews.length > 0 ? reviews : fallbackReviews).map((reviewItem: any, index: number) => {
+            {reviews.map((reviewItem: any, index: number) => {
               const reviewerName = reviewItem.reviewer?.name || "Traveler";
               const reviewerAvatar = reviewItem.reviewer?.avatar;
               const location = reviewItem.gig?.location || reviewItem.gig?.title || reviewItem.reviewer?.country || "Verified Experience";
@@ -904,8 +881,7 @@ export default function HomePage() {
           </div>
         </div>
       </motion.section>
-
-      {/* CTA Section - Light Mode & Refreshed Content */}
+      )}
       <motion.section 
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -956,7 +932,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-1.5 bg-white/80 border border-dark-100 px-3.5 py-1.5 rounded-full shadow-xs">
                   <UserCheck className="w-4 h-4 text-blue-500" />
-                  <span>100% ID-Verified Guides</span>
+                  <span>Admin-Reviewed Guide Profiles</span>
                 </div>
               </div>
             </div>
