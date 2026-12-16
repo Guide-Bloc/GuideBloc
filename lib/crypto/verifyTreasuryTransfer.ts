@@ -1,10 +1,11 @@
 import { ethers } from "ethers";
+import { getNetworkConfig, NETWORKS } from "./networkConfig";
 
 // Standard ERC-20 Transfer event topic
 const TRANSFER_TOPIC =
   "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
-export type SupportedChain = "avalanche";
+export type SupportedChain = "avalanche" | "sepolia" | "fuji" | "mainnet";
 
 export interface VerifyResult {
   ok: boolean;
@@ -15,33 +16,36 @@ export interface VerifyResult {
   error?: string;
 }
 
-function getRpc(network: SupportedChain = "avalanche"): string {
-  return process.env.NEXT_PUBLIC_AVALANCHE_NETWORK === "fuji"
-    ? "https://api.avax-test.network/ext/bc/C/rpc"
-    : "https://api.avax.network/ext/bc/C/rpc";
+function resolveNetworkCfg(preferredNetwork?: string) {
+  if (preferredNetwork === "sepolia") return NETWORKS.sepolia;
+  if (preferredNetwork === "fuji") return NETWORKS.fuji;
+  if (preferredNetwork === "mainnet") return NETWORKS.mainnet;
+  return getNetworkConfig();
 }
 
 /**
  * Verifies that a given txHash represents a USDC/USDT transfer
- * TO the platform treasury wallet on Avalanche C-Chain.
+ * TO the platform treasury wallet (0x079D9c349741C27565ee04e31E4174F640F512aE).
  */
 export async function verifyTreasuryTransfer(
   txHash: string,
   minAmountUSD: number,
-  preferredNetwork: SupportedChain = "avalanche"
+  preferredNetwork: SupportedChain | string = "sepolia"
 ): Promise<VerifyResult> {
+  const netCfg = resolveNetworkCfg(preferredNetwork);
   const treasury = (
     process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
     process.env.TREASURY_ADDRESS ||
+    netCfg.treasuryAddress ||
     "0x079D9c349741C27565ee04e31E4174F640F512aE"
   ).toLowerCase();
 
   const cleanHash = txHash.trim().toLowerCase();
-  const usedNetwork: SupportedChain = "avalanche";
+  const usedNetwork = netCfg.networkKey as SupportedChain;
   let receipt: ethers.TransactionReceipt | null = null;
 
   try {
-    const provider = new ethers.JsonRpcProvider(getRpc("avalanche"));
+    const provider = new ethers.JsonRpcProvider(netCfg.rpcUrl);
     receipt = await provider.getTransactionReceipt(cleanHash);
   } catch {
     // RPC error
@@ -54,7 +58,7 @@ export async function verifyTreasuryTransfer(
       fromAddress: "",
       network: usedNetwork,
       blockNumber: 0,
-      error: "Transaction not found on Avalanche C-Chain. Please ensure it has confirmed on SnowTrace.",
+      error: `Transaction not found on ${netCfg.badgeLabel}. Please ensure it has confirmed on-chain.`,
     };
   }
 
