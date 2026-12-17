@@ -72,7 +72,7 @@ export default function GigCard({ gig }: GigCardProps) {
       href={`/gigs/${gig.id}`}
       className={
         isBoosted
-          ? "relative block bg-white dark:bg-dark-900 rounded-[20px] overflow-hidden group h-full"
+          ? "relative block bg-white rounded-[20px] overflow-hidden group h-full"
           : "card group"
       }
     >
@@ -85,7 +85,7 @@ export default function GigCard({ gig }: GigCardProps) {
         />
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
           {isBoosted && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 via-sky-500 to-blue-700 text-white shadow-md shadow-blue-600/30 border border-white/30">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-blue-500/25 border border-white/40">
               <Sparkles className="w-3 h-3" /> Featured
             </span>
           )}
@@ -101,7 +101,7 @@ export default function GigCard({ gig }: GigCardProps) {
       </div>
 
       {/* Content */}
-      <div className={`p-5 ${isBoosted ? "bg-gradient-to-b from-blue-50/40 to-white dark:from-blue-950/20 dark:to-dark-900" : ""}`}>
+      <div className={`p-5 ${isBoosted ? "bg-gradient-to-b from-sky-50/75 via-white to-white" : ""}`}>
         {/* Guide */}
         <div className="flex items-center gap-2 mb-2">
           <div className="relative w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
@@ -163,11 +163,11 @@ export default function GigCard({ gig }: GigCardProps) {
 
   if (isBoosted) {
     return (
-      <div className="relative p-[2.5px] rounded-[22px] overflow-hidden shadow-[0_12px_36px_rgba(37,99,235,0.28)] hover:shadow-[0_18px_45px_rgba(37,99,235,0.38)] transition-shadow duration-300">
+      <div className="relative p-[2.5px] rounded-[22px] overflow-hidden shadow-[0_10px_30px_rgba(37,99,235,0.16)] hover:shadow-[0_16px_40px_rgba(37,99,235,0.26)] transition-shadow duration-300">
         {/* Exclusive Rotating Blue Border Animation */}
         <div
           aria-hidden="true"
-          className="absolute -inset-[120%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_0deg,#1d4ed8,#38bdf8,#60a5fa,#1e3a8a,#38bdf8,#1d4ed8)] pointer-events-none"
+          className="absolute -inset-[120%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_0deg,#3b82f6,#7dd3fc,#bae6fd,#2563eb,#38bdf8,#3b82f6)] pointer-events-none"
         />
         {cardInner}
       </div>
