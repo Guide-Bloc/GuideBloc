@@ -194,24 +194,24 @@ export default function HomePage() {
             priority
             quality={85}
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-center -scale-x-100"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/45 to-slate-950/75 z-[1]" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/50 to-slate-950/25 z-[1]" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left z-10">
 
             {/* Headline - Bold, executive, well-proportioned */}
-            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-black text-white leading-tight tracking-tight max-w-4xl mx-auto mb-4 sm:mb-6">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-black text-white leading-tight tracking-tight max-w-3xl mb-4 sm:mb-6">
               The Modern Standard for Global Travel Commerce.
             </h1>
 
             {/* Sub-headline - 50% smaller, muted light gray #94A3B8 */}
-            <p className="text-xl sm:text-2xl md:text-3xl font-semibold text-slate-300 max-w-3xl mx-auto mb-6 tracking-normal">
+            <p className="text-xl sm:text-2xl md:text-3xl font-semibold text-slate-200 max-w-2xl mb-6 tracking-normal">
               Direct Bookings. Automated Escrow. Instant Payouts.
             </p>
 
             {/* Body Text - Generous whitespace & relaxed reading */}
-            <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed font-sans">
+            <p className="text-sm sm:text-base text-slate-300 max-w-xl mb-10 leading-relaxed font-sans">
               Eliminate booking scams and cross-border payment delays. GuideBloc holds funds securely in automated escrow, releasing direct settlement to local guides the moment the tour is completed.
             </p>
 
@@ -220,7 +220,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={loaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
-            className="max-w-xl mx-auto mb-10 relative group"
+            className="max-w-xl mb-10 relative group"
           >
             <div className="absolute inset-0 bg-primary/10 rounded-2xl blur-xl group-hover:bg-primary/20 transition-all duration-300" />
             <div className="relative flex items-center bg-dark-900/60 backdrop-blur-md border border-white/10 hover:border-primary/50 transition-all rounded-2xl overflow-hidden p-1.5 shadow-2xl">
