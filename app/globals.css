@@ -9,6 +9,19 @@
 }
 
 @layer base {
+  html,
+  body,
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   body {
     @apply font-body bg-dark-50 text-dark-900 antialiased selection:bg-primary-100 selection:text-primary-800;
   }

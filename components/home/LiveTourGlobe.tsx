@@ -97,21 +97,71 @@ function rotatePoint(
   return [x1, y2, z2];
 }
 
+interface OrbitDef {
+  radius: number;
+  tiltX: number;
+  tiltZ: number;
+  speed: number;
+  phase: number;
+}
+
+const SATELLITE_ORBITS: OrbitDef[] = [
+  { radius: 1.07, tiltX: 0.48, tiltZ: 0.32, speed: 0.55, phase: 0.0 },
+  { radius: 1.11, tiltX: -0.58, tiltZ: -0.25, speed: -0.42, phase: 2.1 },
+  { radius: 1.05, tiltX: 0.18, tiltZ: -0.68, speed: 0.68, phase: 4.2 },
+];
+
+function orbitPoint(orbit: OrbitDef, angle: number): [number, number, number] {
+  const x0 = Math.cos(angle) * orbit.radius;
+  const z0 = Math.sin(angle) * orbit.radius;
+  const y0 = 0;
+
+  // Tilt around X
+  const cx = Math.cos(orbit.tiltX);
+  const sx = Math.sin(orbit.tiltX);
+  const y1 = y0 * cx - z0 * sx;
+  const z1 = y0 * sx + z0 * cx;
+
+  // Tilt around Z
+  const cz = Math.cos(orbit.tiltZ);
+  const sz = Math.sin(orbit.tiltZ);
+  const x2 = x0 * cz - y1 * sz;
+  const y2 = x0 * sz + y1 * cz;
+
+  return [x2, y2, z1];
+}
+
+function buildOrbitRingVertices(): Float32Array {
+  const verts: number[] = [];
+  const segs = 96;
+  for (const orbit of SATELLITE_ORBITS) {
+    for (let i = 0; i < segs; i++) {
+      const a1 = (i / segs) * Math.PI * 2;
+      const a2 = ((i + 1) / segs) * Math.PI * 2;
+      const p1 = orbitPoint(orbit, a1);
+      const p2 = orbitPoint(orbit, a2);
+      verts.push(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
+    }
+  }
+  return new Float32Array(verts);
+}
+
 // Build smooth curved 3D network arcs between major hubs & tour coordinates
-function buildNetworkArcVertices(tourCoords: Array<[number, number]>): Float32Array {
+function buildNetworkArcs(tourCoords: Array<[number, number]>) {
   const hubs: Array<[number, number]> = [
-    [-6.2, 106.8],  // Jakarta
-    [-8.4, 115.19], // Bali
-    [21.03, 105.85], // Hanoi / Ha Long
-    [13.76, 100.5], // Bangkok
-    [1.35, 103.82], // Singapore
-    [35.68, 139.69], // Tokyo
-    [48.86, 2.35],  // Paris
-    [40.71, -74.01], // New York
+    [-6.2, 106.8],
+    [-8.4, 115.19],
+    [21.03, 105.85],
+    [13.76, 100.5],
+    [1.35, 103.82],
+    [35.68, 139.69],
+    [48.86, 2.35],
+    [40.71, -74.01],
     ...tourCoords.slice(0, 8),
   ];
 
   const verts: number[] = [];
+  const arcCurves: Array<Array<[number, number, number]>> = [];
   const segments = 28;
 
   for (let i = 0; i < hubs.length; i++) {
@@ -129,6 +179,7 @@ function buildNetworkArcVertices(tourCoords: Array<[number, number]>): Float32Ar
       const p2 = latLngToVec3(end[0], end[1]);
       const dist = Math.hypot(p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]);
       const arcHeight = 1 + Math.min(0.22, dist * 0.12);
+      const curvePts: Array<[number, number, number]> = [];
 
       let prev: [number, number, number] | null = null;
       for (let s = 0; s <= segments; s++) {
@@ -143,15 +194,17 @@ function buildNetworkArcVertices(tourCoords: Array<[number, number]>): Float32Ar
           (by / len) * elev,
           (bz / len) * elev,
         ];
+        curvePts.push(cur);
         if (prev) {
           verts.push(prev[0], prev[1], prev[2], cur[0], cur[1], cur[2]);
         }
         prev = cur;
       }
+      arcCurves.push(curvePts);
     }
   }
 
-  return new Float32Array(verts);
+  return { vertices: new Float32Array(verts), arcCurves };
 }
 
 export default function LiveTourGlobe() {
@@ -211,7 +264,7 @@ export default function LiveTourGlobe() {
     canvas.height = size * dpr;
     gl.viewport(0, 0, canvas.width, canvas.height);
 
-    // 1) Program for Light-Theme Blue Continent Dots
+    // 1) Program for Blue Continent Dots
     const vsPoints = `
       attribute vec3 aPos;
       uniform float uRotY;
@@ -228,7 +281,7 @@ export default function LiveTourGlobe() {
         float y2 = aPos.y * cx - z1 * sx;
         float z2 = aPos.y * sx + z1 * cx;
         vDepth = z2;
-        gl_Position = vec4(x1 * 0.86, y2 * 0.86, z2 * 0.5, 1.0);
+        gl_Position = vec4(x1 * 0.80, y2 * 0.80, z2 * 0.5, 1.0);
         gl_PointSize = uPointSize * (0.75 + 0.35 * max(z2, 0.0));
       }
     `;
@@ -246,7 +299,7 @@ export default function LiveTourGlobe() {
       }
     `;
 
-    // 2) Program for Glowing Sky-Blue Network Arcs
+    // 2) Program for Glowing Sky-Blue Network Arcs & Satellite Orbit Rings
     const vsLines = `
       attribute vec3 aPos;
       uniform float uRotY;
@@ -262,17 +315,35 @@ export default function LiveTourGlobe() {
         float y2 = aPos.y * cx - z1 * sx;
         float z2 = aPos.y * sx + z1 * cos(uRotX);
         vDepth = z2;
-        gl_Position = vec4(x1 * 0.86, y2 * 0.86, z2 * 0.5, 1.0);
+        gl_Position = vec4(x1 * 0.80, y2 * 0.80, z2 * 0.5, 1.0);
       }
     `;
 
     const fsLines = `
       precision mediump float;
       varying float vDepth;
+      uniform float uOpacity;
       void main() {
-        if (vDepth < 0.0) discard;
-        float alpha = smoothstep(0.0, 0.45, vDepth) * 0.48;
+        if (vDepth < -0.1) discard;
+        float alpha = smoothstep(-0.1, 0.45, vDepth) * uOpacity;
         gl_FragColor = vec4(0.06, 0.55, 0.96, alpha);
+      }
+    `;
+
+    // 3) Program for Glowing Satellites & Signal Pulses
+    const fsSatellites = `
+      precision mediump float;
+      varying float vDepth;
+      void main() {
+        if (vDepth < -0.15) discard;
+        vec2 cxy = 2.0 * gl_PointCoord - 1.0;
+        float r = dot(cxy, cxy);
+        if (r > 1.0) discard;
+        float core = smoothstep(0.35, 0.0, r);
+        float halo = smoothstep(1.0, 0.15, r) * 0.75;
+        vec3 col = mix(vec3(0.05, 0.65, 0.98), vec3(1.0, 1.0, 1.0), core);
+        float alpha = (core + halo) * smoothstep(-0.15, 0.25, vDepth);
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
       }
     `;
 
@@ -292,6 +363,11 @@ export default function LiveTourGlobe() {
     gl.attachShader(progLines, compile(gl.VERTEX_SHADER, vsLines));
     gl.attachShader(progLines, compile(gl.FRAGMENT_SHADER, fsLines));
     gl.linkProgram(progLines);
+
+    const progSatellites = gl.createProgram()!;
+    gl.attachShader(progSatellites, compile(gl.VERTEX_SHADER, vsPoints));
+    gl.attachShader(progSatellites, compile(gl.FRAGMENT_SHADER, fsSatellites));
+    gl.linkProgram(progSatellites);
 
     // Land dots buffer
     const pts: number[] = [];
@@ -315,12 +391,21 @@ export default function LiveTourGlobe() {
     gl.bindBuffer(gl.ARRAY_BUFFER, bufPoints);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
 
-    const arcData = buildNetworkArcVertices(
+    const { vertices: arcData, arcCurves } = buildNetworkArcs(
       toursRef.current.map((t) => [t.lat, t.lng])
     );
     const bufLines = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, bufLines);
     gl.bufferData(gl.ARRAY_BUFFER, arcData, gl.STATIC_DRAW);
+
+    const orbitRingData = buildOrbitRingVertices();
+    const bufOrbitRings = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufOrbitRings);
+    gl.bufferData(gl.ARRAY_BUFFER, orbitRingData, gl.STATIC_DRAW);
+
+    const bufSatellites = gl.createBuffer();
+    const satCount = SATELLITE_ORBITS.length * 2 + Math.min(arcCurves.length, 10);
+    const satArray = new Float32Array(satCount * 3);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -340,6 +425,7 @@ export default function LiveTourGlobe() {
     const render = () => {
       if (isVisible) {
         const now = performance.now();
+        const tSec = now * 0.001;
         if (!dragRef.current.active && now > dragRef.current.pausedUntil) {
           rotRef.current.y += 0.0018;
         }
@@ -347,7 +433,7 @@ export default function LiveTourGlobe() {
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
 
-        // Draw blue continent dots
+        // 1. Draw blue continent dots
         gl.useProgram(progPoints);
         gl.bindBuffer(gl.ARRAY_BUFFER, bufPoints);
         const aPosP = gl.getAttribLocation(progPoints, "aPos");
@@ -355,10 +441,10 @@ export default function LiveTourGlobe() {
         gl.vertexAttribPointer(aPosP, 3, gl.FLOAT, false, 0, 0);
         gl.uniform1f(gl.getUniformLocation(progPoints, "uRotY"), rotRef.current.y);
         gl.uniform1f(gl.getUniformLocation(progPoints, "uRotX"), rotRef.current.x);
-        gl.uniform1f(gl.getUniformLocation(progPoints, "uPointSize"), 4.2 * dpr);
+        gl.uniform1f(gl.getUniformLocation(progPoints, "uPointSize"), 4.0 * dpr);
         gl.drawArrays(gl.POINTS, 0, pts.length / 3);
 
-        // Draw blue network arcs
+        // 2. Draw blue network arcs
         gl.useProgram(progLines);
         gl.bindBuffer(gl.ARRAY_BUFFER, bufLines);
         const aPosL = gl.getAttribLocation(progLines, "aPos");
@@ -366,11 +452,57 @@ export default function LiveTourGlobe() {
         gl.vertexAttribPointer(aPosL, 3, gl.FLOAT, false, 0, 0);
         gl.uniform1f(gl.getUniformLocation(progLines, "uRotY"), rotRef.current.y);
         gl.uniform1f(gl.getUniformLocation(progLines, "uRotX"), rotRef.current.x);
+        gl.uniform1f(gl.getUniformLocation(progLines, "uOpacity"), 0.45);
         gl.drawArrays(gl.LINES, 0, arcData.length / 3);
+
+        // 3. Draw tilted satellite orbit rings
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufOrbitRings);
+        gl.vertexAttribPointer(aPosL, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(gl.getUniformLocation(progLines, "uOpacity"), 0.24);
+        gl.drawArrays(gl.LINES, 0, orbitRingData.length / 3);
+
+        // 4. Update & draw orbiting satellites + network signal pulses
+        let idx = 0;
+        for (const orbit of SATELLITE_ORBITS) {
+          const a1 = tSec * orbit.speed + orbit.phase;
+          const p1 = orbitPoint(orbit, a1);
+          satArray[idx++] = p1[0];
+          satArray[idx++] = p1[1];
+          satArray[idx++] = p1[2];
+
+          const p2 = orbitPoint(orbit, a1 + Math.PI);
+          satArray[idx++] = p2[0];
+          satArray[idx++] = p2[1];
+          satArray[idx++] = p2[2];
+        }
+        const activeArcCount = Math.min(arcCurves.length, 10);
+        for (let a = 0; a < activeArcCount; a++) {
+          const curve = arcCurves[a];
+          const progress = (tSec * 0.35 + a * 0.19) % 1;
+          const ptIndex = Math.min(
+            curve.length - 1,
+            Math.floor(progress * (curve.length - 1))
+          );
+          const p = curve[ptIndex];
+          satArray[idx++] = p[0];
+          satArray[idx++] = p[1];
+          satArray[idx++] = p[2];
+        }
+
+        gl.useProgram(progSatellites);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufSatellites);
+        gl.bufferData(gl.ARRAY_BUFFER, satArray, gl.DYNAMIC_DRAW);
+        const aPosS = gl.getAttribLocation(progSatellites, "aPos");
+        gl.enableVertexAttribArray(aPosS);
+        gl.vertexAttribPointer(aPosS, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(gl.getUniformLocation(progSatellites, "uRotY"), rotRef.current.y);
+        gl.uniform1f(gl.getUniformLocation(progSatellites, "uRotX"), rotRef.current.x);
+        gl.uniform1f(gl.getUniformLocation(progSatellites, "uPointSize"), 11.0 * dpr);
+        gl.drawArrays(gl.POINTS, 0, satCount);
 
         frameCount++;
         if (frameCount % 2 === 0 && toursRef.current.length > 0) {
-          const r = size * 0.43;
+          const r = size * 0.40;
           const cx = size / 2;
           const cy = size / 2;
           const nextPins = toursRef.current.map((t) => {
@@ -397,8 +529,11 @@ export default function LiveTourGlobe() {
       observer.disconnect();
       gl.deleteBuffer(bufPoints);
       gl.deleteBuffer(bufLines);
+      gl.deleteBuffer(bufOrbitRings);
+      gl.deleteBuffer(bufSatellites);
       gl.deleteProgram(progPoints);
       gl.deleteProgram(progLines);
+      gl.deleteProgram(progSatellites);
     };
   }, [isDesktop, tours.length]);
 
@@ -426,35 +561,42 @@ export default function LiveTourGlobe() {
           "linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)",
       }}
     >
-      {/* Left: Huge Light-Theme Blue Network WebGL Globe pinned to the left edge */}
+      {/* Left: Huge Light-Theme Blue Network WebGL Globe pinned to the left edge (interactive drag) */}
       <div
-        className="absolute -left-[250px] xl:-left-[190px] top-1/2 -translate-y-1/2 w-[820px] h-[820px] select-none cursor-grab active:cursor-grabbing z-10"
-        onMouseDown={(e) => {
+        className="absolute -left-[250px] xl:-left-[190px] top-1/2 -translate-y-1/2 w-[820px] h-[820px] select-none cursor-grab active:cursor-grabbing z-20 touch-none"
+        onPointerDown={(e) => {
+          // Don't hijack clicks on tour pin links
+          if ((e.target as HTMLElement).closest("a")) return;
           dragRef.current.active = true;
           dragRef.current.lastX = e.clientX;
           dragRef.current.lastY = e.clientY;
+          e.currentTarget.setPointerCapture(e.pointerId);
         }}
-        onMouseMove={(e) => {
+        onPointerMove={(e) => {
           if (!dragRef.current.active) return;
           const dx = e.clientX - dragRef.current.lastX;
           const dy = e.clientY - dragRef.current.lastY;
           dragRef.current.lastX = e.clientX;
           dragRef.current.lastY = e.clientY;
-          rotRef.current.y += dx * 0.005;
-          rotRef.current.x = Math.max(-0.75, Math.min(0.75, rotRef.current.x + dy * 0.005));
+          rotRef.current.y += dx * 0.0055;
+          rotRef.current.x = Math.max(-0.75, Math.min(0.75, rotRef.current.x + dy * 0.0055));
         }}
-        onMouseUp={() => {
+        onPointerUp={(e) => {
+          if (!dragRef.current.active) return;
           dragRef.current.active = false;
           dragRef.current.pausedUntil = performance.now() + 2500;
+          try {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {}
         }}
-        onMouseLeave={() => {
+        onPointerCancel={() => {
           dragRef.current.active = false;
         }}
       >
         {/* Bright Ice-Blue Sphere + Glowing Blue Atmospheric Rim */}
         <div
           aria-hidden="true"
-          className="absolute inset-[57px] rounded-full bg-[radial-gradient(circle_at_38%_30%,#ffffff_0%,#f0f9ff_52%,#dbeafe_100%)] border-2 border-sky-400/70 shadow-[0_0_65px_rgba(59,130,246,0.28),inset_0_0_45px_rgba(56,189,248,0.24)]"
+          className="absolute inset-[82px] rounded-full bg-[radial-gradient(circle_at_38%_30%,#ffffff_0%,#f0f9ff_52%,#dbeafe_100%)] border-2 border-sky-400/70 shadow-[0_0_65px_rgba(59,130,246,0.28),inset_0_0_45px_rgba(56,189,248,0.24)] pointer-events-none"
         />
         <canvas
           ref={canvasRef}
@@ -499,17 +641,17 @@ export default function LiveTourGlobe() {
         })}
       </div>
 
-      {/* Right: Explore Cards (with Boosted / Featured effect automatically applied via GigCard) */}
+      {/* Right: Explore Cards (pointer-events-none wrapper so globe drag is never blocked) */}
       {exploreCards.length > 0 && (
-        <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-8 flex justify-end">
-          <div className="w-[54%] xl:w-[52%] space-y-5">
+        <div className="relative z-30 max-w-7xl mx-auto px-6 lg:px-8 flex justify-end pointer-events-none">
+          <div className="w-[54%] xl:w-[52%] space-y-5 pointer-events-auto">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl xl:text-3xl font-black text-dark-900 font-display tracking-tight">
                   Live Tours on the Network
                 </h2>
                 <p className="text-sm text-dark-500 mt-1">
-                  Explore local guides around the world — boosted tours appear first.
+                  Drag the globe to explore · Boosted tours appear first.
                 </p>
               </div>
               <Link
