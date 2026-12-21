@@ -57,13 +57,11 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      const next = window.scrollY > 24;
+      setScrolled((prev) => (prev !== next ? next : prev));
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -135,20 +133,24 @@ export default function Navbar() {
     return pathname === href || pathname.startsWith(href + "/");
   };
 
+  const isDocked = scrolled || shouldShowSpacer;
+
   return (
     <>
       <div className="fixed top-0 inset-x-0 z-50 flex justify-center pointer-events-none">
         <nav className={cn(
-          "pointer-events-auto relative transition-all duration-300 rounded-b-[26px] flex items-center justify-between px-4 sm:px-8 bg-dark-950 whitespace-nowrap",
-          "w-[calc(100%-56px)] sm:w-[92%] lg:w-auto lg:max-w-[94vw] lg:gap-10",
-          (scrolled || shouldShowSpacer)
-            ? "shadow-2xl py-2.5"
-            : "py-3 shadow-xl shadow-black/20"
+          "pointer-events-auto relative transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center justify-between whitespace-nowrap",
+          isDocked
+            ? "bg-dark-950 rounded-b-[26px] shadow-2xl px-4 sm:px-8 py-2.5 w-[calc(100%-56px)] sm:w-[92%] lg:w-auto lg:max-w-[94vw] lg:gap-10"
+            : "bg-transparent shadow-none px-4 sm:px-8 py-4 w-full max-w-7xl gap-4"
         )}>
-        {/* Left & Right Concave Inverted Fillets (shown on both mobile and PC) */}
+        {/* Left & Right Concave Inverted Fillets (visible when docked/scrolled) */}
         <div
           aria-hidden="true"
-          className="block absolute -left-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
+          className={cn(
+            "block absolute -left-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none transition-opacity duration-300",
+            isDocked ? "opacity-100" : "opacity-0"
+          )}
           style={{
             WebkitMaskImage: "radial-gradient(circle at 0% 100%, transparent 24px, black 24.5px)",
             maskImage: "radial-gradient(circle at 0% 100%, transparent 24px, black 24.5px)",
@@ -156,50 +158,76 @@ export default function Navbar() {
         />
         <div
           aria-hidden="true"
-          className="block absolute -right-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none"
+          className={cn(
+            "block absolute -right-[24px] top-0 w-[26px] h-[24px] bg-dark-950 pointer-events-none transition-opacity duration-300",
+            isDocked ? "opacity-100" : "opacity-0"
+          )}
           style={{
             WebkitMaskImage: "radial-gradient(circle at 100% 100%, transparent 24px, black 24.5px)",
             maskImage: "radial-gradient(circle at 100% 100%, transparent 24px, black 24.5px)",
           }}
         />
 
-        {/* Left Group: Logo + Nav Links (flex, no overflow scrollbar) */}
-        <div className="flex items-center gap-5 lg:gap-6 flex-shrink-0">
-          <Link href="/" className="flex items-center group py-0.5 flex-shrink-0">
+        {/* Left Logo (pure white & transparent at top, glides inward when scrolled) */}
+        <div
+          className={cn(
+            "flex items-center flex-shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            isDocked ? "translate-x-0" : "-translate-x-1"
+          )}
+        >
+          <Link
+            href="/"
+            className="flex items-center group py-0.5 flex-shrink-0"
+          >
             <Image 
               src="/assets/assemble.webp" 
               alt="GuideBloc. Logo" 
               width={140}
               height={36}
               priority
-              className="h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
+              className={cn(
+                "h-8 md:h-9 w-auto object-contain transition-all duration-300 group-hover:scale-105",
+                !isDocked && "brightness-0 invert drop-shadow-[0_2px_10px_rgba(255,255,255,0.28)]"
+              )}
             />
           </Link>
-
-          {/* Menu Links */}
-          <div className="hidden lg:flex items-center gap-1.5 flex-shrink-0">
-            {navLinks.map((link) => {
-              const isActive = isLinkActive(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "relative px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 whitespace-nowrap",
-                    isActive 
-                      ? "text-white bg-primary shadow-lg shadow-primary/20" 
-                      : "text-white/75 hover:text-white hover:bg-white/10"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Right Action Menu */}
-        <div className="hidden lg:flex items-center gap-2.5 flex-shrink-0">
+        {/* Center Menu Links (no background at top, glides together when scrolled) */}
+        <div
+          className={cn(
+            "hidden lg:flex items-center flex-shrink-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            isDocked ? "gap-1.5 scale-100" : "gap-3 scale-[1.02]"
+          )}
+        >
+          {navLinks.map((link) => {
+            const isActive = isLinkActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "relative px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 whitespace-nowrap",
+                  isActive
+                    ? isDocked
+                      ? "text-white bg-primary shadow-lg shadow-primary/20"
+                      : "text-white bg-white/15 backdrop-blur-xs"
+                    : "text-white/85 hover:text-white hover:bg-white/10"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Right Action Menu (no background at top, glides inward when scrolled) */}
+        <div
+          className={cn(
+            "hidden lg:flex items-center gap-2.5 flex-shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            isDocked ? "translate-x-0" : "translate-x-1"
+          )}
+        >
           {session && isSuperAccount && (
             <div
               className="flex items-center gap-0.5 bg-white/5 border border-white/10 rounded-full p-0.5"
@@ -369,7 +397,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Action & Toggle Button */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-1.5">
           <ThemeToggle />
           <button
             className="p-2 rounded-full hover:bg-white/10 text-white transition-colors"

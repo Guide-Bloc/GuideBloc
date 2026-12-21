@@ -4,9 +4,14 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+
+const LiveTourGlobe = dynamic(() => import("@/components/home/LiveTourGlobe"), {
+  ssr: false,
+});
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import {
@@ -100,33 +105,6 @@ const categories = [
   { name: "Photography", Icon: CameraIcon, count: 87 },
 ];
 
-const heroDestinations = [
-  {
-    id: "paris",
-    name: "Eiffel Tower & Seine",
-    location: "Paris, France",
-    image: "https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?auto=format&fit=crop&w=1920&q=85",
-  },
-  {
-    id: "bali",
-    name: "Ubud Tropical Sanctuary",
-    location: "Bali, Indonesia",
-    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1920&q=85",
-  },
-  {
-    id: "rome",
-    name: "Colosseum & Ancient Rome",
-    location: "Rome, Italy",
-    image: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1920&q=85",
-  },
-  {
-    id: "swiss",
-    name: "Alpine Peaks & Valleys",
-    location: "Zermatt, Switzerland",
-    image: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1920&q=85",
-  },
-];
-
 export default function HomePage() {
   const router = useRouter();
   const { data: session } = useSession();
@@ -135,15 +113,6 @@ export default function HomePage() {
   const [experiences, setExperiences] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
   const [upcomingTours, setUpcomingTours] = useState<any[]>([]);
-  const [activeBgIndex, setActiveBgIndex] = useState(0);
-
-  // Auto transition hero background every 6.5 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveBgIndex((prev) => (prev + 1) % heroDestinations.length);
-    }, 6500);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     fetch("/api/experience")
@@ -215,27 +184,20 @@ export default function HomePage() {
         <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-dark-900 via-dark-800 to-primary/20 pt-32 sm:pt-40 md:pt-44 pb-48 sm:pb-52">
-        {/* Dynamic Hero Background Carousel with Smooth Crossfade */}
-        {heroDestinations.map((dest, idx) => (
-          <div
-            key={dest.id}
-            className={`absolute inset-0 transition-all duration-1000 ease-in-out pointer-events-none z-0 ${
-              activeBgIndex === idx ? "opacity-100 scale-100" : "opacity-0 scale-105"
-            }`}
-          >
-            <Image
-              src={dest.image}
-              alt={dest.name}
-              fill
-              priority
-              quality={80}
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </div>
-        ))}
-        <div className="absolute inset-0 bg-dark-950/65 z-[1]" />
+      <section className="relative overflow-hidden bg-slate-950 pt-32 sm:pt-40 md:pt-44 pb-48 sm:pb-52">
+        {/* Single Hero Background: BG.webp */}
+        <div className="absolute inset-0 pointer-events-none z-0">
+          <Image
+            src="/assets/BG.webp"
+            alt="GuideBloc Global Travel Background"
+            fill
+            priority
+            quality={85}
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/45 to-slate-950/75 z-[1]" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
 
             {/* Headline - Bold, executive, well-proportioned */}
@@ -310,34 +272,6 @@ export default function HomePage() {
               <ShieldCheck className="w-4 h-4" /> Verify On-Chain Proof
             </Link>
           </motion.div>
-
-          {/* Destination Switcher / Indicator Tag */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={loaded ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
-            className="flex flex-wrap items-center justify-center gap-3 z-10"
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-900/70 backdrop-blur-md border border-white/10 text-xs text-slate-300 shadow-xl">
-              <MapPin className="w-3.5 h-3.5 text-primary-400 animate-pulse" />
-              <span className="font-semibold text-white">{heroDestinations[activeBgIndex].name}</span>
-              <span className="text-slate-400">· {heroDestinations[activeBgIndex].location}</span>
-            </div>
-            <div className="flex items-center gap-1.5 bg-dark-900/50 backdrop-blur-md border border-white/10 px-2.5 py-1.5 rounded-full">
-              {heroDestinations.map((dest, i) => (
-                <button
-                  key={dest.id}
-                  onClick={() => setActiveBgIndex(i)}
-                  aria-label={`Switch background to ${dest.name}`}
-                  className={`transition-all duration-300 rounded-full cursor-pointer ${
-                    activeBgIndex === i
-                      ? "w-6 h-1.5 bg-primary shadow-sm shadow-primary/50"
-                      : "w-1.5 h-1.5 bg-white/40 hover:bg-white/80"
-                  }`}
-                />
-              ))}
-            </div>
-          </motion.div>
         </div>
 
         {/* Seamless Pure White Wave Divider */}
@@ -362,6 +296,11 @@ export default function HomePage() {
         <div className="absolute top-[25%] -right-32 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-[55%] left-10 w-96 h-96 bg-sky-100/50 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-[10%] right-10 w-96 h-96 bg-primary-100/30 rounded-full blur-3xl pointer-events-none" />
+
+        {/* PC-Only WebGL Dotted Globe */}
+        <div className="relative z-10">
+          <LiveTourGlobe />
+        </div>
 
         {/* Upcoming Tours Section (Logged-in Tourist with active upcoming bookings) */}
         {upcomingTours.length > 0 && (
