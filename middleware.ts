@@ -1,9 +1,36 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { checkApiRateLimit } from "@/lib/rateLimit";
 
 export async function middleware(req: NextRequest) {
   const host = req.headers.get("host") || "";
   const { pathname, searchParams } = req.nextUrl;
+
+  // ─── 0. Global API Rate Limiter (Anti-DDoS / Abuse) ──────────────────────
+  if (pathname.startsWith("/api/")) {
+    const clientIp =
+      req.headers.get("x-forwarded-for") ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const rl = await checkApiRateLimit(clientIp, pathname);
+    if (rl && !rl.allowed) {
+      return NextResponse.json(
+        {
+          error: "Too Many Requests",
+          message: `Rate limit exceeded. Please retry in ${rl.retryAfterSeconds}s.`,
+          retryAfter: rl.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rl.retryAfterSeconds),
+            "X-RateLimit-Limit": String(rl.limit),
+            "X-RateLimit-Remaining": "0",
+          },
+        }
+      );
+    }
+  }
 
   // ─── 1. Determine Local vs Real / Production Environment ─────────────────
   const isLocal =

@@ -36,7 +36,7 @@ interface IGuideBloc {
         bytes32 salt;
     }
 
-    /// @notice Stored booking. Field order is deliberate: it packs into exactly 5 storage slots.
+    /// @notice Stored booking. Field order is deliberate: it packs into 6 storage slots.
     struct Booking {
         // slot 1
         address tourist;
@@ -47,7 +47,7 @@ interface IGuideBloc {
         // slot 2
         address guide;
         uint64 tourEnd;
-        uint16 commissionBps;
+        uint16 feeBps;
         uint16 disputeBondBps;
         // slot 3
         address token;
@@ -59,7 +59,9 @@ interface IGuideBloc {
         uint64 disputedAt;
         uint16 defaultDisputeTouristBps;
         // slot 5
-        uint128 amount;
+        uint128 guideAmount;
+        uint128 platformFee;
+        // slot 6
         uint128 bondAmount;
     }
 
@@ -96,7 +98,8 @@ interface IGuideBloc {
         address indexed tourist,
         address indexed guide,
         address token,
-        uint256 amount,
+        uint256 guideAmount,
+        uint256 platformFee,
         uint64 tourStart,
         uint64 tourEnd
     );
@@ -105,10 +108,11 @@ interface IGuideBloc {
         Status indexed finalStatus,
         uint256 touristPayout,
         uint256 guidePayout,
-        uint256 commission
+        uint256 platformFee
     );
     event Credited(address indexed account, address indexed token, uint256 amount);
     event Withdrawn(address indexed account, address indexed to, address indexed token, uint256 amount);
+    event FeesWithdrawn(address indexed token, address indexed treasury, uint256 amount);
 
     event QuoteCancelled(address indexed guide, bytes32 indexed quoteDigest);
 
@@ -129,7 +133,7 @@ interface IGuideBloc {
         uint128 perBookingCap,
         uint128 tvlCap
     );
-    event CommissionBpsUpdated(uint16 oldBps, uint16 newBps);
+    event FeeBpsUpdated(uint16 oldBps, uint16 newBps);
     event DisputeBondBpsUpdated(uint16 oldBps, uint16 newBps);
     event DisputeWindowUpdated(uint32 oldWindow, uint32 newWindow);
     event ArbitrationWindowUpdated(uint32 oldWindow, uint32 newWindow);

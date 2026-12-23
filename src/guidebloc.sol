@@ -47,6 +47,8 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     bytes32 public constant ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
     /// @notice Role that may pause and unpause NEW deposits only.
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
+    /// @notice Role that may trigger gas-sponsored `withdrawFees` to `treasury`.
+    bytes32 public constant RELAYER_ROLE = keccak256("RELAYER_ROLE");
 
     /// @notice EIP-712 type hash of `Quote`. Field order must match `IGuideBloc.Quote`.
     bytes32 public constant QUOTE_TYPEHASH = keccak256(
@@ -79,8 +81,10 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
 
     /// @notice Token allowlist and limits.
     mapping(address token => TokenConfig) public tokenConfigs;
-    /// @notice Total tokens the contract owes for `token`: live bookings + bonds + all claimable balances.
+    /// @notice Total tokens the contract owes for `token`: live bookings + bonds + accumulatedFees + claimable balances.
     mapping(address token => uint256) public totalLocked;
+    /// @notice Explicit platform fees accumulated per token awaiting treasury withdrawal.
+    mapping(address token => uint256) public accumulatedFees;
     /// @notice Pull-payment balances.
     mapping(address account => mapping(address token => uint256)) public claimable;
     /// @notice Quotes invalidated by their guide (`guide => quoteDigest => cancelled`).
@@ -90,8 +94,8 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     /// @notice Pending payout address changes.
     mapping(address account => PendingPayoutChange) public pendingPayoutChange;
 
-    /// @notice Commission applied to FUTURE bookings (909 = 9.09%, matching +10% tourist markup so guide keeps 100% of listed price).
-    uint16 public commissionBps = 909;
+    /// @notice Explicit platform fee markup added on top of `guideAmount` for FUTURE bookings (1000 = +10.00%).
+    uint16 public feeBps = 1000;
     /// @notice Dispute bond percentage for FUTURE bookings (snapshotted at deposit).
     uint16 public disputeBondBps = 500;
     /// @notice Seconds after `tourEnd` during which a dispute may be opened (snapshotted at deposit).
@@ -126,6 +130,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     ) EIP712("GuideBloc", "1") {
         if (admin == address(0) || treasury_ == address(0)) revert ZeroAddress();
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
+        _grantRole(RELAYER_ROLE, admin);
         if (arbitrator != address(0)) _grantRole(ARBITRATOR_ROLE, arbitrator);
         if (pauser != address(0)) _grantRole(PAUSER_ROLE, pauser);
         treasury = treasury_;
@@ -202,8 +207,9 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         if (!cfg.permitSupported) revert PermitNotSupported();
 
         // A failed (or front-run) permit must not block the deposit if allowance is already enough.
-        try IERC20Permit(q.token).permit(msg.sender, address(this), q.amount, permitDeadline, v, r, s) {} catch {}
-        if (IERC20(q.token).allowance(msg.sender, address(this)) < q.amount) revert InsufficientAllowance();
+        uint256 totalRequired = q.amount + ((q.amount * feeBps) / BPS_DENOMINATOR);
+        try IERC20Permit(q.token).permit(msg.sender, address(this), totalRequired, permitDeadline, v, r, s) {} catch {}
+        if (IERC20(q.token).allowance(msg.sender, address(this)) < totalRequired) revert InsufficientAllowance();
 
         return _deposit(q, guideSig);
     }
@@ -255,7 +261,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
      * @notice Tourist confirms the tour was completed; 100% goes to the guide minus commission.
      * @param bookingId The booking to settle. Only the tourist, only `FUNDED`, only from `tourStart`.
      */
-    function confirmCompletion(bytes32 bookingId) external {
+    function confirmCompletion(bytes32 bookingId) external nonReentrant {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
         if (msg.sender != b.tourist) revert NotTourist();
@@ -269,7 +275,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
      *      At exactly `tourEnd + disputeWindow` this succeeds and `openDispute` reverts.
      * @param bookingId The booking to finalize.
      */
-    function finalize(bytes32 bookingId) external {
+    function finalize(bytes32 bookingId) external nonReentrant {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
         if (block.timestamp < uint256(b.tourEnd) + b.disputeWindow) revert FinalizationTooEarly();
@@ -292,7 +298,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         uint256 deadline,
         bytes calldata touristSig,
         bytes calldata guideSig
-    ) external {
+    ) external nonReentrant {
         Booking storage b = _bookings[bookingId];
         Status current = b.status;
         if (current != Status.FUNDED && current != Status.DISPUTED) revert InvalidStatus(current);
@@ -303,7 +309,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         if (!SignatureChecker.isValidSignatureNow(b.tourist, digest, touristSig)) revert InvalidSignature();
         if (!SignatureChecker.isValidSignatureNow(b.guide, digest, guideSig)) revert InvalidSignature();
 
-        _settle(bookingId, b, _touristShare(b.amount, touristBps), Status.SETTLED);
+        _settle(bookingId, b, _touristShare(b.guideAmount, touristBps), Status.SETTLED);
         if (current == Status.DISPUTED) {
             _creditBond(bookingId, b, _disputeOpener(b));
         }
@@ -316,22 +322,22 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     /**
      * @notice Tourist cancels before the tour starts, with a tiered refund.
      * @dev Before `fullRefundDeadline`: 100% refund. Before `partialRefundDeadline`: `partialRefundBps`
-     *      refund (remainder to the guide, commission on the guide portion). Afterwards, until `tourStart`: 0%.
+     *      refund (remainder to the guide, fee prorated on the guide portion). Afterwards, until `tourStart`: 0%.
      * @param bookingId The booking to cancel. Only the tourist, only `FUNDED`, only while `now < tourStart`.
      */
-    function cancelByTourist(bytes32 bookingId) external {
+    function cancelByTourist(bytes32 bookingId) external nonReentrant {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
         if (msg.sender != b.tourist) revert NotTourist();
         if (block.timestamp >= b.tourStart) revert TourAlreadyStarted();
 
-        uint256 touristAmount = 0; // tier 3 (after partialRefundDeadline): no refund
+        uint256 touristGuideShare = 0; // tier 3 (after partialRefundDeadline): no refund
         if (block.timestamp < b.fullRefundDeadline) {
-            touristAmount = b.amount;
+            touristGuideShare = b.guideAmount;
         } else if (block.timestamp < b.partialRefundDeadline) {
-            touristAmount = _touristShare(b.amount, b.partialRefundBps);
+            touristGuideShare = _touristShare(b.guideAmount, b.partialRefundBps);
         }
-        _settle(bookingId, b, touristAmount, Status.CANCELLED);
+        _settle(bookingId, b, touristGuideShare, Status.CANCELLED);
     }
 
     /**
@@ -351,18 +357,18 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
         if (msg.sender != b.guide) revert NotGuide();
-        _settle(bookingId, b, b.amount, Status.CANCELLED);
+        _settle(bookingId, b, b.guideAmount, Status.CANCELLED);
     }
 
     /**
-     * @notice Guide cancels; the tourist gets a full refund and no commission is charged.
+     * @notice Guide cancels; the tourist gets a full refund (guideAmount + platformFee).
      * @param bookingId The booking to cancel. Only the guide, STRICTLY `FUNDED` (never `DISPUTED`).
      */
-    function cancelByGuide(bytes32 bookingId) external {
+    function cancelByGuide(bytes32 bookingId) external nonReentrant {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
         if (msg.sender != b.guide) revert NotGuide();
-        _settle(bookingId, b, b.amount, Status.CANCELLED);
+        _settle(bookingId, b, b.guideAmount, Status.CANCELLED);
     }
 
     // ---------------------------------------------------------------------
@@ -414,14 +420,14 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
      * @param bookingId The disputed booking.
      * @param touristBps Tourist share of the escrowed amount in basis points (0..10_000).
      */
-    function resolveDispute(bytes32 bookingId, uint16 touristBps) external onlyRole(ARBITRATOR_ROLE) {
+    function resolveDispute(bytes32 bookingId, uint16 touristBps) external nonReentrant onlyRole(ARBITRATOR_ROLE) {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.DISPUTED) revert InvalidStatus(b.status);
         if (touristBps > BPS_DENOMINATOR) revert InvalidBps();
         if (block.timestamp >= uint256(b.disputedAt) + b.arbitrationWindow) revert ArbitrationWindowClosed();
 
         bool openedByGuide = b.disputeOpenedByGuide;
-        _settle(bookingId, b, _touristShare(b.amount, touristBps), Status.SETTLED);
+        _settle(bookingId, b, _touristShare(b.guideAmount, touristBps), Status.SETTLED);
 
         uint256 openerBps = openedByGuide ? BPS_DENOMINATOR - touristBps : touristBps;
         address opener = _disputeOpener(b);
@@ -437,13 +443,13 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
      *         gains a risk-free timeout windfall.
      * @param bookingId The disputed booking.
      */
-    function resolveExpiredDispute(bytes32 bookingId) external {
+    function resolveExpiredDispute(bytes32 bookingId) external nonReentrant {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.DISPUTED) revert InvalidStatus(b.status);
         if (block.timestamp < uint256(b.disputedAt) + b.arbitrationWindow) revert ArbitrationWindowOpen();
 
         uint16 touristBps = b.defaultDisputeTouristBps;
-        _settle(bookingId, b, _touristShare(b.amount, touristBps), Status.SETTLED);
+        _settle(bookingId, b, _touristShare(b.guideAmount, touristBps), Status.SETTLED);
 
         uint256 bond = b.bondAmount;
         address opener = _disputeOpener(b);
@@ -482,6 +488,19 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         address recipient = payoutAddress[account];
         if (recipient == address(0)) recipient = account;
         _withdraw(account, token, recipient);
+    }
+
+    /// @notice Withdraw accumulated platform fees for `token` to `treasury` (CEI pattern).
+    function withdrawFees(address token) external nonReentrant {
+        if (!hasRole(DEFAULT_ADMIN_ROLE, msg.sender) && !hasRole(RELAYER_ROLE, msg.sender)) {
+            revert AccessControlUnauthorizedAccount(msg.sender, RELAYER_ROLE);
+        }
+        uint256 amount = accumulatedFees[token];
+        if (amount == 0) revert NothingToWithdraw();
+        accumulatedFees[token] = 0;
+        totalLocked[token] -= amount;
+        IERC20(token).safeTransfer(treasury, amount);
+        emit FeesWithdrawn(token, treasury, amount);
     }
 
     // ---------------------------------------------------------------------
@@ -541,11 +560,11 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         _setTokenConfig(token, enabled, permitSupported, minAmount, perBookingCap, tvlCap);
     }
 
-    /// @notice Set the commission for FUTURE bookings (max `MAX_COMMISSION_BPS`).
-    function setCommissionBps(uint16 newBps) external onlyRole(DEFAULT_ADMIN_ROLE) {
+    /// @notice Set the explicit platform fee markup for FUTURE bookings (max `MAX_COMMISSION_BPS`).
+    function setFeeBps(uint16 newBps) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (newBps > MAX_COMMISSION_BPS) revert ValueOutOfBounds();
-        emit CommissionBpsUpdated(commissionBps, newBps);
-        commissionBps = newBps;
+        emit FeeBpsUpdated(feeBps, newBps);
+        feeBps = newBps;
     }
 
     /// @notice Set the dispute bond percentage for FUTURE bookings.
@@ -620,7 +639,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         b.status = Status.FUNDED;
         b.guide = q.guide;
         b.tourEnd = q.tourEnd;
-        b.commissionBps = commissionBps;
+        b.feeBps = feeBps;
         b.disputeBondBps = disputeBondBps;
         b.token = q.token;
         b.fullRefundDeadline = q.fullRefundDeadline;
@@ -628,12 +647,16 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         b.partialRefundDeadline = q.partialRefundDeadline;
         b.arbitrationWindow = arbitrationWindow;
         b.defaultDisputeTouristBps = defaultDisputeTouristBps;
-        b.amount = q.amount.toUint128();
-        totalLocked[q.token] += q.amount;
 
-        _pullExact(IERC20(q.token), msg.sender, q.amount);
+        uint256 fee = (q.amount * feeBps) / BPS_DENOMINATOR;
+        uint256 totalRequired = q.amount + fee;
+        b.guideAmount = q.amount.toUint128();
+        b.platformFee = fee.toUint128();
+        totalLocked[q.token] += totalRequired;
 
-        emit Deposited(bookingId, q.tourist, q.guide, q.token, q.amount, q.tourStart, q.tourEnd);
+        _pullExact(IERC20(q.token), msg.sender, totalRequired);
+
+        emit Deposited(bookingId, q.tourist, q.guide, q.token, q.amount, fee, q.tourStart, q.tourEnd);
     }
 
     function _validateQuote(Quote calldata q, bytes32 bookingId) internal view {
@@ -647,7 +670,8 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         if (!cfg.enabled) revert TokenNotAllowed();
         if (q.amount < cfg.minAmount) revert AmountOutOfBounds();
         if (q.amount > cfg.perBookingCap) revert PerBookingCapExceeded();
-        if (totalLocked[q.token] + q.amount > cfg.tvlCap) revert TvlCapExceeded();
+        uint256 totalRequired = q.amount + ((q.amount * feeBps) / BPS_DENOMINATOR);
+        if (totalLocked[q.token] + totalRequired > cfg.tvlCap) revert TvlCapExceeded();
 
         if (
             !(block.timestamp < q.fullRefundDeadline && q.fullRefundDeadline <= q.partialRefundDeadline
@@ -664,23 +688,43 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     }
 
     /**
-     * @dev The single settlement path. Splits `b.amount` into the tourist share and the guide gross share,
-     *      charges the snapshotted commission on the guide share only, and credits claimable balances.
-     *      `totalLocked` is unchanged: funds only move from a live booking into claimable balances.
+     * @dev Explicit split settlement path:
+     *      - `guideAmount` and `platformFee` are accounted separately from deposit time.
+     *      - On full tour completion (`totalTouristPayout == 0 && guideNet > 0`), `guideNet` (100% of `guideAmount`)
+     *        is transferred directly to the guide's payout wallet, while `platformFee` is accumulated in
+     *        `accumulatedFees[token]` (zero fee `safeTransfer` gas per settlement).
+     *      - On partial or full refunds/disputes, payouts use the pull-pattern `claimable` mapping so a
+     *        blacklisted account can never block another party's refund.
      */
-    function _settle(bytes32 bookingId, Booking storage b, uint256 touristAmount, Status finalStatus) internal {
-        uint256 guideGross = uint256(b.amount) - touristAmount;
-        uint256 commission = (guideGross * b.commissionBps) / BPS_DENOMINATOR;
-        uint256 guideNet = guideGross - commission;
+    function _settle(bytes32 bookingId, Booking storage b, uint256 touristGuideShare, Status finalStatus) internal {
+        uint256 guideGross = uint256(b.guideAmount);
+        uint256 feeTotal = uint256(b.platformFee);
+        uint256 guideNet = guideGross - touristGuideShare;
+
+        uint256 feeToTreasury = guideNet == guideGross
+            ? feeTotal
+            : (feeTotal * guideNet) / guideGross;
+        uint256 feeRefundToTourist = feeTotal - feeToTreasury;
+        uint256 totalTouristPayout = touristGuideShare + feeRefundToTourist;
 
         b.status = finalStatus;
 
         address token = b.token;
-        _credit(token, b.tourist, touristAmount);
-        _credit(token, b.guide, guideNet);
-        _credit(token, treasury, commission);
+        if (feeToTreasury > 0) {
+            accumulatedFees[token] += feeToTreasury;
+        }
 
-        emit Settled(bookingId, finalStatus, touristAmount, guideNet, commission);
+        if (totalTouristPayout == 0 && guideNet > 0) {
+            address recipient = payoutAddress[b.guide] != address(0) ? payoutAddress[b.guide] : b.guide;
+            totalLocked[token] -= guideNet;
+            IERC20(token).safeTransfer(recipient, guideNet);
+            emit Withdrawn(b.guide, recipient, token, guideNet);
+        } else {
+            _credit(token, b.tourist, totalTouristPayout);
+            _credit(token, b.guide, guideNet);
+        }
+
+        emit Settled(bookingId, finalStatus, totalTouristPayout, guideNet, feeToTreasury);
     }
 
     function _creditBond(bytes32 bookingId, Booking storage b, address recipient) internal {
@@ -709,8 +753,8 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     }
 
     function _bondFor(Booking storage b) internal view returns (uint256) {
-        uint256 bond = (uint256(b.amount) * b.disputeBondBps) / BPS_DENOMINATOR;
-        uint256 floor = MIN_DISPUTE_BOND < b.amount ? MIN_DISPUTE_BOND : b.amount;
+        uint256 bond = (uint256(b.guideAmount) * b.disputeBondBps) / BPS_DENOMINATOR;
+        uint256 floor = MIN_DISPUTE_BOND < b.guideAmount ? MIN_DISPUTE_BOND : b.guideAmount;
         return bond < floor ? floor : bond;
     }
 
@@ -753,7 +797,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         Status status
     ) {
         Booking storage b = _bookings[bookingId];
-        return (b.tourist, b.guide, b.token, uint256(b.amount), b.status);
+        return (b.tourist, b.guide, b.token, uint256(b.guideAmount), b.status);
     }
 
     function adminTreasury() external view returns (address) {
@@ -761,6 +805,6 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     }
 
     function COMMISSION_BPS() external view returns (uint256) {
-        return uint256(commissionBps);
+        return uint256(feeBps);
     }
 }
