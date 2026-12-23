@@ -58,39 +58,39 @@ import GigCard from "@/components/gigs/GigCard";
 const featuredDestinations = [
   {
     id: "1",
-    title: "Paris, France",
-    query: "Paris",
-    images: ["https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80"],
+    title: "Bali, Indonesia",
+    query: "Bali",
+    images: ["https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80"],
   },
   {
     id: "2",
-    title: "Bali, Indonesia",
-    query: "Bali",
-    images: ["https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80"],
+    title: "Bangkok, Thailand",
+    query: "Bangkok",
+    images: ["https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1200&q=80"],
   },
   {
     id: "3",
-    title: "Rome, Italy",
-    query: "Rome",
-    images: ["https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1200&q=80"],
+    title: "Ha Long Bay, Vietnam",
+    query: "Ha Long",
+    images: ["https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80"],
   },
   {
     id: "4",
-    title: "Swiss Alps, Switzerland",
-    query: "Zermatt",
-    images: ["https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1200&q=80"],
+    title: "Marina Bay, Singapore",
+    query: "Singapore",
+    images: ["https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1200&q=80"],
   },
   {
     id: "5",
-    title: "New York, USA",
-    query: "New York",
-    images: ["https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1200&q=80"],
+    title: "Kuala Lumpur, Malaysia",
+    query: "Kuala Lumpur",
+    images: ["https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1200&q=80"],
   },
   {
     id: "6",
-    title: "Tokyo, Japan",
-    query: "Tokyo",
-    images: ["https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80"],
+    title: "El Nido, Philippines",
+    query: "Philippines",
+    images: ["https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=1200&q=80"],
   },
 ];
 
@@ -528,9 +528,9 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-12">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold text-dark-900 mb-3">
-                Top Global Destinations
+                Top Southeast Asia Destinations
               </h2>
-              <p className="text-dark-500 text-lg">Explore iconic cities, cultural landmarks, and hidden gems across the world</p>
+              <p className="text-dark-500 text-lg">Explore iconic cities, cultural landmarks, and hidden gems across Southeast Asia</p>
             </div>
             <Link href="/explore" className="hidden md:inline-flex btn-outline items-center gap-2">
               View All Tours <ArrowRight className="w-4 h-4" />
