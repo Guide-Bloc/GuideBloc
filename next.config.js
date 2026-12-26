@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   compress: true,
+  serverExternalPackages: ["@prisma/client", "prisma"],
   images: {
     unoptimized: true,
     formats: ["image/avif", "image/webp"],

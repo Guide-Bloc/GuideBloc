@@ -1,6 +1,12 @@
 import { PrismaClient } from "@prisma/client";
+import { Pool, neonConfig } from "@neondatabase/serverless";
+import { PrismaNeon } from "@prisma/adapter-neon";
 import { cookies } from "next/headers";
 import { ACTIVE_NETWORK } from "./crypto/networkConfig";
+
+if (typeof WebSocket !== "undefined") {
+  neonConfig.webSocketConstructor = WebSocket;
+}
 
 // Default connection fallback strings
 export const MAINNET_DATABASE_URL =
@@ -59,10 +65,13 @@ function withPoolParams(url?: string): string | undefined {
 }
 
 function createClient(url?: string): PrismaClient {
-  const pooledUrl = withPoolParams(url);
-  return new PrismaClient({
-    datasources: pooledUrl ? { db: { url: pooledUrl } } : undefined,
-  });
+  const connectionString = withPoolParams(url);
+  if (!connectionString) {
+    return new PrismaClient();
+  }
+  const pool = new Pool({ connectionString });
+  const adapter = new PrismaNeon(pool);
+  return new PrismaClient({ adapter } as any);
 }
 
 /**
