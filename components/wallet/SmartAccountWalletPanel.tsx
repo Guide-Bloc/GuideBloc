@@ -233,9 +233,9 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-dark-900">{roleLabel} Smart Account</h1>
+          <h1 className="text-2xl font-bold text-dark-900">{roleLabel} Smart Wallet</h1>
           <p className="text-sm text-dark-500">
-            Powered by GuideBloc ERC-4337 &amp; Passkey Biometrics — 100% no MetaMask or browser extensions required.
+            Powered by GuideBloc Passkey Smart Wallet — no MetaMask or browser extensions required.
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold self-start sm:self-auto">
@@ -263,97 +263,15 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
         copied={copied}
       />
 
-      {/* Main Smart Account Address & Balance Card */}
-      <div className="card p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-bold text-dark-900 text-base">Safe Smart Account</h2>
-              <p className="text-xs text-dark-500">
-                {account?.hasPasskey
-                  ? "Protected by hardware Passkey"
-                  : "Counterfactual address ready — activate Passkey to sign transactions"}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleRefreshBalances}
-            disabled={refreshingBal}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-50 hover:bg-dark-100 border border-dark-200 text-xs font-bold text-dark-700 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshingBal ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
+      {/* Passkey activation notice when not yet activated */}
+      {!account?.hasPasskey && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+          <p className="font-bold">Step 1: Activate your Passkey Smart Wallet before depositing funds</p>
+          <p className="leading-relaxed text-amber-800">
+            To protect your funds, your permanent deposit address (Copy &amp; QR Code) is only unlocked after you activate your hardware Passkey below.
+          </p>
         </div>
-
-        {/* Address Bar — ONLY shown once Passkey is active so funds are never sent to a temporary/unlinked address */}
-        {account?.hasPasskey && account?.smartAccountAddress ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-dark-50 p-3.5 rounded-2xl border border-dark-200">
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-dark-400 block">
-                Smart Account Address (Permanent Passkey Wallet)
-              </span>
-              <span className="font-mono text-xs sm:text-sm font-semibold text-dark-900 break-all">
-                {account.smartAccountAddress}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap flex-shrink-0">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-dark-200 hover:border-primary text-xs font-bold text-dark-700 cursor-pointer"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? "Copied" : "Copy"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowQrModal(true)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white cursor-pointer shadow-xs"
-              >
-                <QrCode className="w-3.5 h-3.5" />
-                QR Code
-              </button>
-              <a
-                href={getExplorerAddressLink(account.smartAccountAddress)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-dark-200 hover:border-primary text-xs font-bold text-primary"
-              >
-                Explorer <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        ) : (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
-            <p className="font-bold">Step 1: Activate your Passkey Smart Account before depositing funds</p>
-            <p className="leading-relaxed text-amber-800">
-              To protect your funds, your permanent deposit address (Copy &amp; QR Code) is only unlocked after you activate your hardware Passkey below.
-            </p>
-          </div>
-        )}
-
-        {/* Token Balances */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/70">
-            <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">USDC Balance</span>
-            <p className="text-2xl font-black text-dark-900 font-mono mt-1">${balances.usdc}</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
-            <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">USDT Balance</span>
-            <p className="text-2xl font-black text-dark-900 font-mono mt-1">${balances.usdt}</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-dark-50 border border-dark-200">
-            <span className="text-xs font-bold text-dark-500 uppercase tracking-wider">{netCfg.nativeCurrency.symbol} (Gas Sponsored)</span>
-            <p className="text-2xl font-black text-dark-900 font-mono mt-1">{balances.avax}</p>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Passkey Biometric Signer & Recovery Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

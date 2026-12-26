@@ -146,10 +146,23 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
 
   if (role === "tourist" || isPlainGuidePage) {
     return (
-      <div className="min-h-screen bg-dark-50">
+      <div className="min-h-screen bg-dark-50 relative overflow-x-hidden">
         <Navbar />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        {/* Top BG.webp Backdrop with smooth bottom fade */}
+        <div
+          aria-hidden="true"
+          className="relative w-full h-40 sm:h-52 overflow-hidden pointer-events-none select-none"
+        >
+          <img
+            src="/assets/BG.webp"
+            alt=""
+            className="w-full h-full object-cover object-center -scale-x-100 opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/25 via-sky-50/30 to-dark-50" />
+        </div>
+
+        <div className="-mt-16 sm:-mt-24 relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pb-10 pt-2 transition-all duration-500 ease-out">
           {warnings.length > 0 && (
             <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
               {warnings.map((warn) => (
@@ -175,9 +188,23 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
   }
 
   return (
-    <div className="min-h-screen bg-dark-50">
+    <div className="min-h-screen bg-dark-50 relative overflow-x-hidden">
       <Navbar />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      {/* Top BG.webp Backdrop with smooth bottom fade */}
+      <div
+        aria-hidden="true"
+        className="relative w-full h-40 sm:h-52 overflow-hidden pointer-events-none select-none"
+      >
+        <img
+          src="/assets/BG.webp"
+          alt=""
+          className="w-full h-full object-cover object-center -scale-x-100 opacity-90"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/25 via-sky-50/30 to-dark-50" />
+      </div>
+
+      <div className="-mt-16 sm:-mt-24 relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pb-10 pt-2 transition-all duration-500 ease-out">
         <main className="min-w-0 space-y-6">
           {warnings.length > 0 && (
             <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
