@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="baseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#f0f7ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <radialGradient id="glow1" cx="15%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow2" cx="88%" cy="82%" r="60%">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#eff6ff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16" />
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.10" />
+    </linearGradient>
+    <linearGradient id="wave2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.24" />
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#93c5fd" stroke-width="0.6" stroke-opacity="0.25" />
+    </pattern>
+  </defs>
+
+  <!-- Pearl White & Sky Blue Base -->
+  <rect width="800" height="500" fill="url(#baseGrad)" />
+  <rect width="800" height="500" fill="url(#grid)" />
+  <rect width="800" height="500" fill="url(#glow1)" />
+  <rect width="800" height="500" fill="url(#glow2)" />
+
+  <!-- Flowing Glass Waves -->
+  <path d="M-40,340 C160,240 340,420 560,300 C690,230 760,270 840,210 L840,540 L-40,540 Z" fill="url(#wave1)" />
+  <path d="M-40,400 C180,310 380,460 600,350 C710,295 770,330 840,280 L840,540 L-40,540 Z" fill="url(#wave2)" />
+
+  <!-- Subtle Orbital Rings -->
+  <circle cx="670" cy="110" r="150" fill="none" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.14" />
+  <circle cx="670" cy="110" r="105" fill="none" stroke="#0ea5e9" stroke-width="1" stroke-opacity="0.18" />
+  <circle cx="110" cy="410" r="120" fill="none" stroke="#60a5fa" stroke-width="1" stroke-opacity="0.16" />
+</svg>

@@ -689,9 +689,9 @@ export default function TouristBookingsPage() {
 
         <div className="grid gap-6">
           {loading ? (
-            <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-dark-800 rounded-2xl border border-dark-200 dark:border-dark-700/80 space-y-3">
+            <div className="flex flex-col items-center justify-center p-12 bg-white rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
               <DotsLoader size="lg" />
-              <span className="text-xs font-semibold text-slate-500 dark:text-dark-300">Loading bookings...</span>
+              <span className="text-xs font-semibold text-slate-600">Loading bookings...</span>
             </div>
           ) : filteredBookings.length === 0 ? (
             <div className="p-12 text-center text-dark-500 bg-white rounded-2xl border border-dashed border-dark-200">

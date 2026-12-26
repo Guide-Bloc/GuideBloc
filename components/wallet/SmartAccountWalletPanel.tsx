@@ -27,6 +27,7 @@ import {
   type SmartAccountState,
 } from "@/lib/crypto/smartAccount";
 import { getNetworkConfig, getExplorerAddressLink, getExplorerTxLink } from "@/lib/crypto/networkConfig";
+import InteractiveWalletCard from "@/components/wallet/InteractiveWalletCard";
 
 interface SmartAccountWalletPanelProps {
   roleLabel: "Tourist" | "Tour Guide";
@@ -241,6 +242,26 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
           <Sparkles className="w-3.5 h-3.5" /> {netCfg.badgeLabel}
         </span>
       </div>
+
+      {/* Interactive 3D Flippable Wallet Card */}
+      <InteractiveWalletCard
+        holderName={user?.name || "GuideBloc User"}
+        roleLabel={roleLabel}
+        networkLabel={netCfg.badgeLabel}
+        nativeSymbol={netCfg.nativeCurrency.symbol}
+        smartAccountAddress={account?.smartAccountAddress}
+        hasPasskey={Boolean(account?.hasPasskey)}
+        balances={balances}
+        explorerUrl={
+          account?.smartAccountAddress
+            ? getExplorerAddressLink(account.smartAccountAddress)
+            : undefined
+        }
+        refreshing={refreshingBal}
+        onRefresh={handleRefreshBalances}
+        onCopyAddress={handleCopy}
+        copied={copied}
+      />
 
       {/* Main Smart Account Address & Balance Card */}
       <div className="card p-6 space-y-5">

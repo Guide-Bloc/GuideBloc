@@ -29,7 +29,7 @@ export default function DotsLoader({
   const trackColor =
     isDark === true
       ? "border-white/15"
-      : "border-blue-100 dark:border-white/15";
+      : "border-blue-100";
   const spinnerColor =
     isDark === true
       ? "border-t-white border-r-white/40"
