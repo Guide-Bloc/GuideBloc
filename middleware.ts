@@ -94,11 +94,13 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // ─── 2.5. Subdomain Routing (guide.guidebloc.com & tourist.guidebloc.com) ─
+  // ─── 2.5. Subdomain Routing (adm, guide & tourist.guidebloc.com) ─────────
   const cleanHost = host.split(":")[0].toLowerCase();
   const isMainDomain = cleanHost === "guidebloc.com" || cleanHost === "www.guidebloc.com";
   const isGuideSubdomain = cleanHost === "guide.guidebloc.com";
   const isTouristSubdomain = cleanHost === "tourist.guidebloc.com";
+  const isAdminSubdomain = cleanHost === "adm.guidebloc.com";
+  const ADMIN_ALLOWED_EMAIL = "rayhan@guidebloc.com";
   const isStaticOrApi =
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next/") ||
@@ -106,8 +108,16 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/auth/");
 
   if (!isStaticOrApi) {
-    // Redirect root domain /dashboard/tourist/* and /dashboard/guide/* to their dedicated subdomains
+    // Redirect root domain /dashboard/tourist/*, /dashboard/guide/*, /admin* to dedicated subdomains
     if (isMainDomain) {
+      if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+        const subPath = pathname === "/admin" || pathname === "/admin/dashboard"
+          ? "/dashboard"
+          : pathname.slice("/admin".length);
+        return NextResponse.redirect(
+          new URL(`https://adm.guidebloc.com${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)
+        );
+      }
       if (pathname === "/dashboard/tourist" || pathname.startsWith("/dashboard/tourist/")) {
         const subPath = pathname.slice("/dashboard/tourist".length) || "/bookings";
         return NextResponse.redirect(
@@ -119,6 +129,38 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(
           new URL(`https://guide.guidebloc.com/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)
         );
+      }
+    }
+
+    if (isAdminSubdomain) {
+      const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+      if (!token) {
+        const loginUrl = new URL("/auth/login", req.url);
+        loginUrl.searchParams.set("callbackUrl", "https://adm.guidebloc.com/dashboard");
+        return NextResponse.redirect(loginUrl);
+      }
+      const tokenEmail = String(token.email || "").trim().toLowerCase();
+      if (tokenEmail !== ADMIN_ALLOWED_EMAIL || token.role !== "ADMIN") {
+        const fallback =
+          token.role === "GUIDE"
+            ? "https://guide.guidebloc.com/dashboard/overview"
+            : token.role === "TOURIST"
+            ? "https://tourist.guidebloc.com/dashboard/bookings"
+            : "https://guidebloc.com/";
+        return NextResponse.redirect(new URL(fallback));
+      }
+
+      if (pathname === "/") {
+        return NextResponse.redirect(new URL("/dashboard", req.url));
+      }
+      if (pathname === "/dashboard") {
+        return NextResponse.rewrite(new URL("/admin/dashboard", req.url));
+      }
+      if (pathname === "/users" || pathname === "/revenue" || pathname === "/wallet") {
+        return NextResponse.rewrite(new URL(`/admin${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
+      }
+      if (pathname.startsWith("/admin/")) {
+        return NextResponse.next();
       }
     }
 
