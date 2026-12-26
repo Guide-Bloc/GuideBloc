@@ -94,6 +94,40 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // ─── 2.5. Subdomain Routing (guide.guidebloc.com & tourist.guidebloc.com) ─
+  const cleanHost = host.split(":")[0].toLowerCase();
+  const isGuideSubdomain = cleanHost === "guide.guidebloc.com";
+  const isTouristSubdomain = cleanHost === "tourist.guidebloc.com";
+  const isStaticOrApi =
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/_next/") ||
+    pathname.startsWith("/assets/") ||
+    pathname.startsWith("/auth/");
+
+  if (!isStaticOrApi) {
+    if (isGuideSubdomain) {
+      if (pathname === "/") {
+        const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+        if (token && (token.role === "GUIDE" || token.role === "ADMIN")) {
+          return NextResponse.redirect(new URL("/dashboard/guide/overview", req.url));
+        }
+        return NextResponse.rewrite(new URL("/freelancer", req.url));
+      }
+      if (pathname.startsWith("/dashboard/tourist")) {
+        return NextResponse.redirect(new URL(`https://tourist.guidebloc.com${pathname}${req.nextUrl.search}`));
+      }
+    }
+
+    if (isTouristSubdomain) {
+      if (pathname === "/") {
+        return NextResponse.rewrite(new URL("/explore", req.url));
+      }
+      if (pathname.startsWith("/dashboard/guide")) {
+        return NextResponse.redirect(new URL(`https://guide.guidebloc.com${pathname}${req.nextUrl.search}`));
+      }
+    }
+  }
+
   // ─── 3. Role-Based Route Protection for Local / Active Platform ──────────
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) {
     const token = await getToken({

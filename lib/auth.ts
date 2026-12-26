@@ -277,6 +277,41 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/auth/login",
   },
+  ...(process.env.NEXTAUTH_URL?.includes("guidebloc.com")
+    ? {
+        useSecureCookies: true,
+        cookies: {
+          sessionToken: {
+            name: "__Secure-next-auth.session-token",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: true,
+              domain: ".guidebloc.com",
+            },
+          },
+          callbackUrl: {
+            name: "__Secure-next-auth.callback-url",
+            options: {
+              sameSite: "lax" as const,
+              path: "/",
+              secure: true,
+              domain: ".guidebloc.com",
+            },
+          },
+          csrfToken: {
+            name: "__Host-next-auth.csrf-token",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: true,
+            },
+          },
+        },
+      }
+    : {}),
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days

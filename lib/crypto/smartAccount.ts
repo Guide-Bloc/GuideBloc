@@ -82,6 +82,14 @@ function extractP256Coordinates(spkiBuffer: ArrayBuffer): { x: string; y: string
   };
 }
 
+function getPasskeyRpId(): string {
+  const host = window.location.hostname;
+  if (host === "guidebloc.com" || host.endsWith(".guidebloc.com")) {
+    return "guidebloc.com";
+  }
+  return host;
+}
+
 /**
  * Registers a hardware-backed WebAuthn Passkey (FaceID / Fingerprint / Windows Hello / PIN)
  * and computes the deterministic Safe Smart Account address via Candide AbstractionKit.
@@ -103,7 +111,7 @@ export async function registerPasskeySmartAccount(
       challenge,
       rp: {
         name: "GuideBloc.",
-        id: window.location.hostname,
+        id: getPasskeyRpId(),
       },
       user: {
         id: new TextEncoder().encode(userId),
@@ -164,7 +172,7 @@ export async function signChallengeWithPasskey(
   const assertion = (await navigator.credentials.get({
     publicKey: {
       challenge: challengeBytes as unknown as BufferSource,
-      rpId: window.location.hostname,
+      rpId: getPasskeyRpId(),
       allowCredentials: [
         {
           id: credBytes as unknown as BufferSource,
