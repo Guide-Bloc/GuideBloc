@@ -96,6 +96,7 @@ export async function middleware(req: NextRequest) {
 
   // ─── 2.5. Subdomain Routing (guide.guidebloc.com & tourist.guidebloc.com) ─
   const cleanHost = host.split(":")[0].toLowerCase();
+  const isMainDomain = cleanHost === "guidebloc.com" || cleanHost === "www.guidebloc.com";
   const isGuideSubdomain = cleanHost === "guide.guidebloc.com";
   const isTouristSubdomain = cleanHost === "tourist.guidebloc.com";
   const isStaticOrApi =
@@ -105,16 +106,42 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/auth/");
 
   if (!isStaticOrApi) {
+    // Redirect root domain /dashboard/tourist/* and /dashboard/guide/* to their dedicated subdomains
+    if (isMainDomain) {
+      if (pathname === "/dashboard/tourist" || pathname.startsWith("/dashboard/tourist/")) {
+        const subPath = pathname.slice("/dashboard/tourist".length) || "/bookings";
+        return NextResponse.redirect(
+          new URL(`https://tourist.guidebloc.com/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)
+        );
+      }
+      if (pathname === "/dashboard/guide" || pathname.startsWith("/dashboard/guide/")) {
+        const subPath = pathname.slice("/dashboard/guide".length) || "/overview";
+        return NextResponse.redirect(
+          new URL(`https://guide.guidebloc.com/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)
+        );
+      }
+    }
+
     if (isGuideSubdomain) {
       if (pathname === "/") {
         const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
         if (token && (token.role === "GUIDE" || token.role === "ADMIN")) {
-          return NextResponse.redirect(new URL("/dashboard/guide/overview", req.url));
+          return NextResponse.redirect(new URL("/dashboard/overview", req.url));
         }
         return NextResponse.rewrite(new URL("/freelancer", req.url));
       }
-      if (pathname.startsWith("/dashboard/tourist")) {
-        return NextResponse.redirect(new URL(`https://tourist.guidebloc.com${pathname}${req.nextUrl.search}`));
+      if (pathname === "/dashboard") {
+        return NextResponse.redirect(new URL("/dashboard/overview", req.url));
+      }
+      if (pathname === "/dashboard/guide" || pathname.startsWith("/dashboard/guide/")) {
+        const subPath = pathname.slice("/dashboard/guide".length) || "/overview";
+        return NextResponse.redirect(new URL(`/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
+      }
+      if (pathname === "/dashboard/tourist" || pathname.startsWith("/dashboard/tourist/")) {
+        const subPath = pathname.slice("/dashboard/tourist".length) || "/bookings";
+        return NextResponse.redirect(
+          new URL(`https://tourist.guidebloc.com/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)
+        );
       }
     }
 
@@ -122,8 +149,18 @@ export async function middleware(req: NextRequest) {
       if (pathname === "/") {
         return NextResponse.rewrite(new URL("/explore", req.url));
       }
-      if (pathname.startsWith("/dashboard/guide")) {
-        return NextResponse.redirect(new URL(`https://guide.guidebloc.com${pathname}${req.nextUrl.search}`));
+      if (pathname === "/dashboard") {
+        return NextResponse.redirect(new URL("/dashboard/bookings", req.url));
+      }
+      if (pathname === "/dashboard/tourist" || pathname.startsWith("/dashboard/tourist/")) {
+        const subPath = pathname.slice("/dashboard/tourist".length) || "/bookings";
+        return NextResponse.redirect(new URL(`/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
+      }
+      if (pathname === "/dashboard/guide" || pathname.startsWith("/dashboard/guide/")) {
+        const subPath = pathname.slice("/dashboard/guide".length) || "/overview";
+        return NextResponse.redirect(
+          new URL(`https://guide.guidebloc.com/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)
+        );
       }
     }
   }
@@ -137,8 +174,33 @@ export async function middleware(req: NextRequest) {
 
     if (!token) {
       const loginUrl = new URL("/auth/login", req.url);
-      loginUrl.searchParams.set("callbackUrl", pathname);
+      loginUrl.searchParams.set("callbackUrl", req.url);
       return NextResponse.redirect(loginUrl);
+    }
+
+    // Rewrite clean subdomain paths:
+    // guide.guidebloc.com/dashboard/* -> /dashboard/guide/*
+    // tourist.guidebloc.com/dashboard/* -> /dashboard/tourist/*
+    if (isGuideSubdomain && pathname.startsWith("/dashboard/") && !pathname.startsWith("/dashboard/meeting-point")) {
+      if (token.role === "TOURIST") {
+        return NextResponse.redirect(new URL("https://tourist.guidebloc.com/dashboard/bookings"));
+      }
+      if (token.role !== "GUIDE" && token.role !== "ADMIN") {
+        return NextResponse.redirect(new URL("/auth/login", req.url));
+      }
+      const targetPath = `/dashboard/guide${pathname.slice("/dashboard".length)}`;
+      return NextResponse.rewrite(new URL(`${targetPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
+    }
+
+    if (isTouristSubdomain && pathname.startsWith("/dashboard/") && !pathname.startsWith("/dashboard/meeting-point")) {
+      if (token.role === "GUIDE") {
+        return NextResponse.redirect(new URL("https://guide.guidebloc.com/dashboard/overview"));
+      }
+      if (token.role !== "TOURIST" && token.role !== "ADMIN") {
+        return NextResponse.redirect(new URL("/auth/login", req.url));
+      }
+      const targetPath = `/dashboard/tourist${pathname.slice("/dashboard".length)}`;
+      return NextResponse.rewrite(new URL(`${targetPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
     }
 
     // Guide dashboard protection
