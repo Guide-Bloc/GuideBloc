@@ -61,13 +61,11 @@ function UsdtLogo({ className = "w-4 h-4" }: { className?: string }) {
 
 function AvaxLogo({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <circle cx="16" cy="16" r="16" fill="#E84142" />
-      <path
-        d="M21.4 21.8h3.1c.6 0 .9-.4.6-1l-1.5-2.7c-.3-.5-.8-.5-1.1 0l-1.6 2.7c-.3.6 0 1 .5 1zm-5.1-11.2c-.3-.6-.9-.6-1.2 0L8.5 21.8c-.3.6 0 1 .6 1h3.2c.5 0 .9-.3 1.1-.7l3.9-6.9c.2-.4.2-.9 0-1.3l-1-3.3z"
-        fill="#FFFFFF"
-      />
-    </svg>
+    <img
+      src="https://cryptologos.cc/logos/avalanche-avax-logo.png"
+      alt="Avalanche"
+      className={`${className} object-contain`}
+    />
   );
 }
 

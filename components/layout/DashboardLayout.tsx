@@ -147,22 +147,22 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
   if (role === "tourist" || isPlainGuidePage) {
     return (
       <div className="min-h-screen bg-dark-50 relative overflow-x-hidden">
-        <Navbar />
-
-        {/* Top BG.webp Backdrop with smooth bottom fade */}
+        {/* Top BG.webp Backdrop anchored to very top behind Navbar */}
         <div
           aria-hidden="true"
-          className="relative w-full h-40 sm:h-52 overflow-hidden pointer-events-none select-none"
+          className="absolute top-0 left-0 right-0 h-56 sm:h-72 overflow-hidden pointer-events-none select-none z-0"
         >
           <img
             src="/assets/BG.webp"
             alt=""
-            className="w-full h-full object-cover object-center -scale-x-100 opacity-90"
+            className="w-full h-full object-cover object-center -scale-x-100 opacity-95"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/25 via-sky-50/30 to-dark-50" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-sky-50/25 to-dark-50" />
         </div>
 
-        <div className="-mt-16 sm:-mt-24 relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pb-10 pt-2 transition-all duration-500 ease-out">
+        <Navbar />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-10 transition-all duration-500 ease-out">
           {warnings.length > 0 && (
             <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
               {warnings.map((warn) => (
@@ -189,22 +189,22 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
 
   return (
     <div className="min-h-screen bg-dark-50 relative overflow-x-hidden">
-      <Navbar />
-
-      {/* Top BG.webp Backdrop with smooth bottom fade */}
+      {/* Top BG.webp Backdrop anchored to very top behind Navbar */}
       <div
         aria-hidden="true"
-        className="relative w-full h-40 sm:h-52 overflow-hidden pointer-events-none select-none"
+        className="absolute top-0 left-0 right-0 h-56 sm:h-72 overflow-hidden pointer-events-none select-none z-0"
       >
         <img
           src="/assets/BG.webp"
           alt=""
-          className="w-full h-full object-cover object-center -scale-x-100 opacity-90"
+          className="w-full h-full object-cover object-center -scale-x-100 opacity-95"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/25 via-sky-50/30 to-dark-50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-sky-50/25 to-dark-50" />
       </div>
 
-      <div className="-mt-16 sm:-mt-24 relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pb-10 pt-2 transition-all duration-500 ease-out">
+      <Navbar />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-10 transition-all duration-500 ease-out">
         <main className="min-w-0 space-y-6">
           {warnings.length > 0 && (
             <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
