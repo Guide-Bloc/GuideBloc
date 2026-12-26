@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { Zap, AlertTriangle, Compass, Star } from "lucide-react";
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 import AdminGasRelayerAlert from "@/components/admin/AdminGasRelayerAlert";
 
 interface DashboardLayoutProps {
@@ -146,7 +147,7 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
 
   if (role === "tourist" || isPlainGuidePage) {
     return (
-      <div className="min-h-screen bg-dark-50 relative overflow-x-hidden">
+      <div className="min-h-screen flex flex-col bg-dark-50 relative overflow-x-hidden">
         {/* Top BG.webp Backdrop anchored to very top behind Navbar */}
         <div
           aria-hidden="true"
@@ -162,7 +163,7 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
 
         <Navbar />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-10 transition-all duration-500 ease-out">
+        <div className="flex-1 w-full relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 transition-all duration-500 ease-out">
           {warnings.length > 0 && (
             <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
               {warnings.map((warn) => (
@@ -183,12 +184,13 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
             {children}
           </main>
         </div>
+        {!pathname?.includes("/messages") && <Footer />}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-dark-50 relative overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-dark-50 relative overflow-x-hidden">
       {/* Top BG.webp Backdrop anchored to very top behind Navbar */}
       <div
         aria-hidden="true"
@@ -204,7 +206,7 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
 
       <Navbar />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-10 transition-all duration-500 ease-out">
+      <div className="flex-1 w-full relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 transition-all duration-500 ease-out">
         <main className="min-w-0 space-y-6">
           {warnings.length > 0 && (
             <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
@@ -230,6 +232,7 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
           {children}
         </main>
       </div>
+      {!pathname?.includes("/messages") && <Footer />}
     </div>
   );
 }
