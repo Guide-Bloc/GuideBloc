@@ -150,14 +150,14 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
         {/* Top BG.webp Backdrop anchored to very top behind Navbar */}
         <div
           aria-hidden="true"
-          className="absolute top-0 left-0 right-0 h-56 sm:h-72 overflow-hidden pointer-events-none select-none z-0"
+          className="absolute top-0 left-0 right-0 h-44 sm:h-56 overflow-hidden pointer-events-none select-none z-0"
         >
           <img
             src="/assets/BG.webp"
             alt=""
-            className="w-full h-full object-cover object-center -scale-x-100 opacity-95"
+            className="w-full h-full object-cover object-center -scale-x-100 opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-sky-50/25 to-dark-50" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/15 via-white/80 via-55% to-dark-50" />
         </div>
 
         <Navbar />
@@ -192,14 +192,14 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
       {/* Top BG.webp Backdrop anchored to very top behind Navbar */}
       <div
         aria-hidden="true"
-        className="absolute top-0 left-0 right-0 h-56 sm:h-72 overflow-hidden pointer-events-none select-none z-0"
+        className="absolute top-0 left-0 right-0 h-44 sm:h-56 overflow-hidden pointer-events-none select-none z-0"
       >
         <img
           src="/assets/BG.webp"
           alt=""
-          className="w-full h-full object-cover object-center -scale-x-100 opacity-95"
+          className="w-full h-full object-cover object-center -scale-x-100 opacity-85"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-sky-50/25 to-dark-50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/15 via-white/80 via-55% to-dark-50" />
       </div>
 
       <Navbar />

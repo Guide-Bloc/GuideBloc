@@ -238,7 +238,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
             Powered by GuideBloc Passkey Smart Wallet — no MetaMask or browser extensions required.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold self-start sm:self-auto">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-blue-200/80 text-blue-700 shadow-xs text-xs font-bold self-start sm:self-auto">
           <Sparkles className="w-3.5 h-3.5" /> {netCfg.badgeLabel}
         </span>
       </div>
