@@ -118,9 +118,19 @@ function VerifyGuideContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#dce7f9] flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      <div className="w-full max-w-[1040px] rounded-[28px] sm:rounded-[32px] overflow-hidden bg-white shadow-2xl border border-slate-200/80 grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Visual Column */}
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden relative flex flex-col lg:flex-row lg:items-center lg:justify-center lg:p-5 overflow-x-hidden bg-white lg:bg-transparent">
+      {/* Full-screen Vietnam Backdrop (Desktop) */}
+      <div aria-hidden="true" className="hidden lg:block fixed inset-0 -z-10 pointer-events-none select-none">
+        <img
+          src="/assets/vietnam-auth.jpg"
+          alt="Ha Long Bay, Vietnam"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-slate-950/60" />
+      </div>
+
+      <div className="w-full max-w-[1120px] flex-1 lg:flex-none flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 items-stretch lg:items-center">
+        {/* Left Editorial Column (Desktop) / Top Vietnam Banner (Mobile) */}
         <div className="lg:col-span-6">
           <AuthVisualSide
             variant="verification"
@@ -129,14 +139,14 @@ function VerifyGuideContent() {
           />
         </div>
 
-        {/* Right Form Column */}
-        <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
+        {/* Right Floating Form Card (Desktop) / Bottom Sheet (Mobile) */}
+        <div className="flex-1 lg:flex-none lg:col-span-6 -mt-7 lg:mt-0 relative z-20 rounded-t-[32px] lg:rounded-[30px] p-6 sm:p-8 lg:p-8 flex flex-col justify-center bg-white shadow-[0_-12px_40px_rgba(15,23,42,0.18)] lg:shadow-[0_30px_90px_rgba(15,23,42,0.38)] border border-slate-100 lg:border-white/80">
           {/* Header Content */}
-          <div className="mb-6">
+          <div className="mb-4">
             <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 block mb-1">
               ONE LAST STEP
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display">
+            <h1 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight font-display">
               Verify your guide credentials
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -146,7 +156,7 @@ function VerifyGuideContent() {
           </div>
 
           {/* Google Account Connected Status Card */}
-          <div className="border border-slate-200 bg-slate-50/70 rounded-xl p-3 sm:p-3.5 flex items-center justify-between mb-6 shadow-2xs">
+          <div className="border border-slate-200 bg-slate-50/70 rounded-xl p-3 flex items-center justify-between mb-4 shadow-2xs">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-2xs shrink-0">
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -204,7 +214,7 @@ function VerifyGuideContent() {
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-2xl p-8 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none group ${
+                  className={`border-2 border-dashed rounded-2xl p-6 sm:p-7 flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none group ${
                     isDragging
                       ? "border-blue-600 bg-blue-50/60"
                       : "border-blue-300 hover:border-blue-500 bg-blue-50/20 hover:bg-blue-50/40"
@@ -260,7 +270,7 @@ function VerifyGuideContent() {
             </div>
 
             {/* Secure Info Note */}
-            <div className="flex items-start gap-2.5 mt-4 mb-6">
+            <div className="flex items-start gap-2.5 mt-3.5 mb-4">
               <Lock className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
               <div>
                 <h5 className="text-xs font-semibold text-slate-700">
@@ -290,7 +300,7 @@ function VerifyGuideContent() {
           </form>
 
           {/* Bottom Support Link */}
-          <p className="text-center text-xs text-slate-500 mt-6">
+          <p className="text-center text-xs text-slate-500 mt-4">
             Having trouble?{" "}
             <Link href="/help-center" className="text-blue-600 font-medium hover:underline">
               Contact guide support
