@@ -7,6 +7,9 @@ import { ACTIVE_NETWORK } from "./crypto/networkConfig";
 if (typeof WebSocket !== "undefined") {
   neonConfig.webSocketConstructor = WebSocket;
 }
+// Use stateless HTTP fetch for Pool queries so Cloudflare Workers never fail with
+// cross-request WebSocket I/O errors ("Cannot perform I/O on behalf of a different request").
+neonConfig.poolQueryViaFetch = true;
 
 // Default connection fallback strings
 export const MAINNET_DATABASE_URL =
@@ -152,27 +155,33 @@ export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
 });
 
 /**
- * Lazy getter for Mainnet Prisma client (Aiven Cloud)
+ * Lazy getter for Mainnet Prisma client (Aiven / Neon Cloud).
+ * Never caches Pool in globalThis in production/Cloudflare Workers to avoid cross-request I/O 500 errors.
  */
 export function getPrismaMainnet(): PrismaClient {
-  if (!globalForPrisma.prismaMainnet) {
-    globalForPrisma.prismaMainnet = createClient(
-      process.env.DATABASE_URL_MAINNET || MAINNET_DATABASE_URL
-    );
+  const url = process.env.DATABASE_URL_MAINNET || MAINNET_DATABASE_URL;
+  if (process.env.NODE_ENV === "development") {
+    if (!globalForPrisma.prismaMainnet) {
+      globalForPrisma.prismaMainnet = createClient(url);
+    }
+    return globalForPrisma.prismaMainnet;
   }
-  return globalForPrisma.prismaMainnet;
+  return createClient(url);
 }
 
 /**
- * Lazy getter for Testnet Prisma client (Neon Cloud)
+ * Lazy getter for Testnet Prisma client (Neon Cloud).
+ * Never caches Pool in globalThis in production/Cloudflare Workers to avoid cross-request I/O 500 errors.
  */
 export function getPrismaTestnet(): PrismaClient {
-  if (!globalForPrisma.prismaTestnet) {
-    globalForPrisma.prismaTestnet = createClient(
-      process.env.DATABASE_URL_TESTNET || TESTNET_DATABASE_URL
-    );
+  const url = process.env.DATABASE_URL_TESTNET || TESTNET_DATABASE_URL;
+  if (process.env.NODE_ENV === "development") {
+    if (!globalForPrisma.prismaTestnet) {
+      globalForPrisma.prismaTestnet = createClient(url);
+    }
+    return globalForPrisma.prismaTestnet;
   }
-  return globalForPrisma.prismaTestnet;
+  return createClient(url);
 }
 
 /**

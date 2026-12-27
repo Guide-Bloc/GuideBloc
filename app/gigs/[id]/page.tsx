@@ -128,7 +128,11 @@ export default function GigDetailPage() {
 
   const fetchGig = async () => {
     try {
-      const res = await fetch(`/api/gigs/${params.id}`);
+      const res = await fetch(`/api/gigs/${params.id}`, { cache: "no-store" });
+      if (!res.ok) {
+        setGig(null);
+        return;
+      }
       const data = await res.json();
       setGig(data);
       if (data?.title) {

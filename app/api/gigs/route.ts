@@ -6,6 +6,8 @@ import { recalculateGigRankingScore } from "@/lib/ranking";
 import { PRESET_CATEGORIES, dedupeCategories, resolveCanonicalCategory } from "@/lib/category";
 import { ethers } from "ethers";
 
+export const dynamic = "force-dynamic";
+
 let cachedCountries: { data: string[]; timestamp: number } | null = null;
 const COUNTRIES_CACHE_TTL = 60_000;
 

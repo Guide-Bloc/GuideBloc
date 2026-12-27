@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { PRESET_CATEGORIES, dedupeCategories, resolveCanonicalCategory } from "@/lib/category";
 import { ethers } from "ethers";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }

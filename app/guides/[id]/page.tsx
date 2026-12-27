@@ -180,12 +180,9 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
                 />
 
                 {guide.certificationText && (
-                  <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-start gap-2.5 text-xs text-indigo-900 mt-2">
-                    <Shield className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-bold">Official License / Certification</p>
-                      <p className="text-indigo-700">{guide.certificationText}</p>
-                    </div>
+                  <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-center gap-2.5 text-xs text-indigo-900 mt-2">
+                    <Shield className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <p className="font-bold">Official License / Certification</p>
                   </div>
                 )}
               </div>

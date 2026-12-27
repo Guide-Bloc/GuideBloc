@@ -58,7 +58,11 @@ function ExploreContent() {
       params.set("sortBy", sortBy);
       params.set("page", page.toString());
 
-      const res = await fetch(`/api/gigs?${params}`);
+      const res = await fetch(`/api/gigs?${params}`, { cache: "no-store" });
+      if (!res.ok) {
+        setGigs([]);
+        return;
+      }
       const data = await res.json();
       setGigs(Array.isArray(data.gigs) ? data.gigs : []);
       setTotalPages(data.totalPages || 1);
