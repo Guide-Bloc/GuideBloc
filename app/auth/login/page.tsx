@@ -90,8 +90,18 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#dce7f9] flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      <div className="w-full max-w-[1040px] rounded-[28px] sm:rounded-[32px] overflow-hidden bg-white shadow-2xl border border-slate-200/80 grid grid-cols-1 lg:grid-cols-12">
+    <div className="min-h-screen relative flex items-center justify-center p-3.5 sm:p-6 lg:p-10 overflow-x-hidden">
+      {/* Full-screen SEA Background (visible on both Mobile & Desktop) */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none select-none">
+        <img
+          src="/assets/BG.webp"
+          alt=""
+          className="w-full h-full object-cover object-center -scale-x-100"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-950/45 via-blue-950/30 to-sky-900/40 backdrop-blur-[3px]" />
+      </div>
+
+      <div className="w-full max-w-[1040px] rounded-[26px] sm:rounded-[32px] overflow-hidden bg-white/95 backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.32)] border border-white/60 grid grid-cols-1 lg:grid-cols-12">
         {/* Left Visual Column */}
         <div className="lg:col-span-6">
           <AuthVisualSide
