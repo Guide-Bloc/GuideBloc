@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { ethers } from "ethers";
 import { SafeAccountV0_3_0 } from "abstractionkit";
+import { findAvailableUsername } from "@/lib/username";
 
 export async function POST(req: Request) {
   try {
@@ -71,10 +72,12 @@ export async function POST(req: Request) {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
+    const username = await findAvailableUsername(prisma, name.trim());
 
     const user = await prisma.user.create({
       data: {
         name: name.trim(),
+        username,
         email: cleanEmail,
         password: hashedPassword,
         role: isApplyingGuide ? "GUIDE" : "TOURIST",

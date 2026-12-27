@@ -9,11 +9,13 @@ import { cn } from "@/lib/utils";
 import DotsLoader from "@/components/ui/DotsLoader";
 import { COUNTRIES } from "@/lib/countries";
 import { SocialLinksInputs } from "@/components/profile/SocialLinks";
+import ProfileLinkInput from "@/components/profile/ProfileLinkInput";
 import { uploadImageFile } from "@/lib/uploadImage";
  
 export default function GuideProfilePage() {
   const { data: session, update: updateSession } = useSession();
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
   const [country, setCountry] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -50,6 +52,7 @@ export default function GuideProfilePage() {
       if (res.ok) {
         const data = await res.json();
         setName(data.name || "");
+        setUsername(data.username || "");
         setBio(data.bio || "");
         setCountry(data.country || "");
         setAvatar(data.avatar || null);
@@ -85,6 +88,7 @@ export default function GuideProfilePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           name, 
+          username,
           bio, 
           country, 
           avatar,
@@ -98,10 +102,13 @@ export default function GuideProfilePage() {
       });
  
       if (res.ok) {
+        const updated = await res.json().catch(() => null);
+        if (updated?.username) setUsername(updated.username);
         toast.success("Profile updated successfully!");
         await updateSession();
       } else {
-        toast.error("Failed to update profile");
+        const errData = await res.json().catch(() => null);
+        toast.error(errData?.message || "Failed to update profile");
       }
     } catch (err) {
       console.error(err);
@@ -251,6 +258,12 @@ export default function GuideProfilePage() {
                   ))}
                 </select>
               </div>
+              <ProfileLinkInput
+                rolePath="guides"
+                username={username}
+                setUsername={setUsername}
+              />
+
               <SocialLinksInputs
                 instagramUrl={instagramUrl}
                 setInstagramUrl={setInstagramUrl}

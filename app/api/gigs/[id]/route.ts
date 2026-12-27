@@ -17,6 +17,7 @@ export async function GET(
         guide: {
           select: {
             id: true,
+            username: true,
             name: true,
             avatar: true,
             country: true,

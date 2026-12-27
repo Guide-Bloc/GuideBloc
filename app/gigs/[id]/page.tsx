@@ -650,7 +650,7 @@ export default function GigDetailPage() {
                 </div>
 
                 <Link
-                  href={`/guides/${gig.guide.id}`}
+                  href={`/guides/${gig.guide.username || gig.guide.id}`}
                   className="btn-outline text-xs sm:text-sm px-4 py-2 text-center rounded-xl font-bold shrink-0 hover:bg-primary hover:text-white transition-all self-start sm:self-auto"
                 >
                   View Profile

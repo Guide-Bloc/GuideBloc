@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeSocialUrl } from "@/lib/social";
+import { findAvailableUsername, validateCustomUsername } from "@/lib/username";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,7 @@ export async function GET() {
       where: { id: userId },
       select: {
         id: true,
+        username: true,
         name: true,
         email: true,
         walletAddress: true,
@@ -89,6 +91,16 @@ export async function GET() {
 
     if (!dbUser) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
+    }
+
+    // Auto-assign LinkedIn-style username if missing
+    if (!dbUser.username) {
+      const generated = await findAvailableUsername(prisma, dbUser.name, dbUser.id);
+      await prisma.user.update({
+        where: { id: dbUser.id },
+        data: { username: generated },
+      });
+      (dbUser as any).username = generated;
     }
 
     // Calculate pending payout balance for guides based on COMPLETED bookings
@@ -147,11 +159,34 @@ export async function PUT(req: Request) {
     const user = session.user as any;
     const body = await req.json();
 
+    let validatedUsername: string | undefined = undefined;
+    if (body.username !== undefined && typeof body.username === "string" && body.username.trim() !== "") {
+      const check = validateCustomUsername(body.username);
+      if (!check.valid || !check.value) {
+        return NextResponse.json({ message: check.error || "Invalid username" }, { status: 400 });
+      }
+      const taken = await prisma.user.findFirst({
+        where: {
+          username: check.value,
+          NOT: { id: user.id },
+        },
+        select: { id: true },
+      });
+      if (taken) {
+        return NextResponse.json(
+          { message: "This profile username is already taken. Please choose another." },
+          { status: 409 }
+        );
+      }
+      validatedUsername = check.value;
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
         walletAddress: body.walletAddress !== undefined ? body.walletAddress : undefined,
         name: body.name !== undefined ? body.name : undefined,
+        username: validatedUsername,
         bio: body.bio !== undefined ? body.bio : undefined,
         country: body.country !== undefined ? body.country : undefined,
         avatar: body.avatar !== undefined ? body.avatar : undefined,

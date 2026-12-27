@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -17,6 +17,7 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
   const guide = await prisma.user.findFirst({
     where: {
       OR: [
+        { username: id },
         { id: id },
         { email: id },
       ],
@@ -39,6 +40,10 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
 
   if (!guide) {
     notFound();
+  }
+
+  if (guide.username && id !== guide.username) {
+    redirect(`/guides/${guide.username}`);
   }
 
   const reviewCount = guide.reviewsReceived.length;
