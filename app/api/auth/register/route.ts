@@ -7,7 +7,18 @@ import { findAvailableUsername } from "@/lib/username";
 
 export async function POST(req: Request) {
   try {
-    const { name, email, password, role, country, certificationText, certificationFile } = await req.json();
+    const {
+      name,
+      email,
+      password,
+      role,
+      country,
+      bio,
+      workingHours,
+      experienceYears,
+      certificationText,
+      certificationFile,
+    } = await req.json();
 
     if (!name || !email || !password) {
       return NextResponse.json(
@@ -74,6 +85,14 @@ export async function POST(req: Request) {
     const hashedPassword = await bcrypt.hash(password, 12);
     const username = await findAvailableUsername(prisma, name.trim());
 
+    const cleanBio = typeof bio === "string" && bio.trim() ? bio.trim() : null;
+    const guideMetaParts = [
+      experienceYears ? `Experience: ${String(experienceYears).trim()}` : "",
+      workingHours ? `Availability: ${String(workingHours).trim()}` : "",
+      certificationText ? String(certificationText).trim() : "",
+    ].filter(Boolean);
+    const fullCertText = guideMetaParts.length > 0 ? guideMetaParts.join(" · ") : null;
+
     const user = await prisma.user.create({
       data: {
         name: name.trim(),
@@ -82,9 +101,10 @@ export async function POST(req: Request) {
         password: hashedPassword,
         role: isApplyingGuide ? "GUIDE" : "TOURIST",
         guideStatus: isApplyingGuide ? "PENDING" : "NONE",
-        certificationText: isApplyingGuide ? certificationText : null,
+        certificationText: isApplyingGuide ? fullCertText : null,
         certificationFile: isApplyingGuide ? certificationFile : null,
         country: country || null,
+        bio: cleanBio,
       },
     });
 
