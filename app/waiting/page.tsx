@@ -6,12 +6,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  CheckCircle2,
+  Check,
   ShieldCheck,
   RefreshCw,
   HelpCircle,
   LogOut,
-  Lock,
   AlertTriangle,
   Sparkles,
 } from "lucide-react";
@@ -274,96 +273,94 @@ export default function GuideWaitingPage() {
                   Hi <span className="font-bold text-slate-800">{user?.name || "Guide"}</span>, your guide dashboard is locked while our team verifies your certification. This page updates automatically once approved.
                 </p>
 
-                {/* Animated 3-Step Verification Progress */}
-                <div className="w-full space-y-2.5 mb-5 text-left">
-                  {/* Step 1 */}
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/75 border border-emerald-200/80">
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                        <CheckCircle2 className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">
-                          Registration &amp; Documents Submitted
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          Profile &amp; certification received
-                        </p>
-                      </div>
+                {/* Blue Circle & Line Stepper */}
+                <div className="w-full mb-6 px-1">
+                  <div className="relative flex items-start justify-between">
+                    {/* Connecting Line 1 -> 2 (Completed Blue) */}
+                    <div className="absolute top-5 left-[16.66%] right-[50%] h-[3px] bg-blue-600 rounded-full z-0" />
+                    {/* Connecting Line 2 -> 3 (Pending Soft Blue) */}
+                    <div className="absolute top-5 left-[50%] right-[16.66%] h-[3px] bg-blue-100 rounded-full z-0 overflow-hidden">
+                      <motion.div
+                        className="h-full w-1/2 bg-gradient-to-r from-blue-600 via-sky-400 to-blue-200 rounded-full"
+                        animate={{ x: ["-100%", "220%"] }}
+                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                      />
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                      Done
-                    </span>
-                  </div>
 
-                  {/* Step 2 (Active Animated Spinner) */}
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-blue-50/80 border border-blue-200">
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-xl bg-white border border-blue-200 flex items-center justify-center shrink-0">
+                    {/* Step 1: Done (Blue Circle with Checkmark) */}
+                    <div className="relative z-10 flex flex-col items-center w-1/3 text-center px-1">
+                      <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/25 ring-4 ring-white">
+                        <Check className="w-5 h-5 stroke-[2.75]" />
+                      </div>
+                      <p className="text-xs font-bold text-slate-900 mt-2.5">
+                        Submitted
+                      </p>
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
+                        Docs received
+                      </p>
+                    </div>
+
+                    {/* Step 2: Active Reviewing (Blue Pulsing Ring Circle) */}
+                    <div className="relative z-10 flex flex-col items-center w-1/3 text-center px-1">
+                      <div className="relative">
                         <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{
-                            duration: 1.4,
-                            repeat: Infinity,
-                            ease: "linear",
-                          }}
-                          className="w-4 h-4 rounded-full border-2 border-blue-600 border-t-transparent"
+                          className="absolute inset-0 rounded-full bg-blue-500/25"
+                          animate={{ scale: [1, 1.45], opacity: [0.7, 0] }}
+                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
                         />
+                        <div className="relative w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-600 text-blue-600 flex items-center justify-center font-extrabold text-sm ring-4 ring-white shadow-sm">
+                          2
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">
-                          Admin Credential Review
-                        </p>
-                        <p className="text-[11px] text-blue-700 font-medium">
-                          Waiting for administrator approval...
-                        </p>
-                      </div>
+                      <p className="text-xs font-bold text-blue-700 mt-2.5">
+                        Admin Review
+                      </p>
+                      <p className="text-[11px] text-blue-600/80 font-medium leading-tight mt-0.5">
+                        Verifying profile
+                      </p>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">
-                      Reviewing
-                    </span>
-                  </div>
 
-                  {/* Step 3 (Locked) */}
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
-                        <Lock className="w-3.5 h-3.5" />
+                    {/* Step 3: Pending Approval (Soft Blue Outline Circle) */}
+                    <div className="relative z-10 flex flex-col items-center w-1/3 text-center px-1">
+                      <div className="w-10 h-10 rounded-full bg-white border-2 border-blue-200 text-blue-400 flex items-center justify-center font-bold text-sm ring-4 ring-white">
+                        3
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-700">
-                          Guide Dashboard Access
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          Unlocks automatically once approved
-                        </p>
-                      </div>
+                      <p className="text-xs font-bold text-slate-600 mt-2.5">
+                        Approved
+                      </p>
+                      <p className="text-[11px] text-slate-400 leading-tight mt-0.5">
+                        Dashboard unlocks
+                      </p>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">
-                      Locked
-                    </span>
                   </div>
                 </div>
 
-                {/* Animated Shimmering Progress Bar */}
-                <div className="w-full mb-5">
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                    <motion.div
-                      className="h-full w-1/3 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-blue-600"
-                      animate={{ x: ["-100%", "320%"] }}
-                      transition={{
-                        duration: 1.8,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                    />
+                {/* Animated Waiting Wave Loader (1kodum-inspired CSS/Motion Loader) */}
+                <div className="w-full mb-5 bg-blue-50/50 border border-blue-100 rounded-2xl py-3.5 px-4">
+                  <div className="flex items-center justify-center gap-1.5 h-7 mb-2" aria-label="Waiting animation">
+                    {[0, 1, 2, 3, 4].map((idx) => (
+                      <motion.span
+                        key={idx}
+                        className="w-1.5 rounded-full bg-gradient-to-t from-blue-600 to-sky-400"
+                        animate={{
+                          height: ["8px", "24px", "8px"],
+                          opacity: [0.45, 1, 0.45],
+                        }}
+                        transition={{
+                          duration: 1.05,
+                          repeat: Infinity,
+                          delay: idx * 0.14,
+                          ease: "easeInOut",
+                        }}
+                      />
+                    ))}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
-                    <span className="inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
+                      <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                       Auto-checking every 12s
                     </span>
-                    {lastChecked && <span>Last checked: {lastChecked}</span>}
+                    {lastChecked && <span className="text-slate-400">Last checked: {lastChecked}</span>}
                   </div>
                 </div>
 
