@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
 import DotsLoader from "@/components/ui/DotsLoader";
 import { COUNTRIES } from "@/lib/countries";
+import { SocialLinksInputs } from "@/components/profile/SocialLinks";
  
 export default function GuideProfilePage() {
   const { data: session, update: updateSession } = useSession();
@@ -15,6 +16,10 @@ export default function GuideProfilePage() {
   const [bio, setBio] = useState("");
   const [country, setCountry] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
+  const [xUrl, setXUrl] = useState("");
+  const [linkedinUrl, setLinkedinUrl] = useState("");
   
   // Verification states
   const [passportNumber, setPassportNumber] = useState("");
@@ -47,6 +52,10 @@ export default function GuideProfilePage() {
         setBio(data.bio || "");
         setCountry(data.country || "");
         setAvatar(data.avatar || null);
+        setInstagramUrl(data.instagramUrl || "");
+        setFacebookUrl(data.facebookUrl || "");
+        setXUrl(data.xUrl || "");
+        setLinkedinUrl(data.linkedinUrl || "");
         setPassportNumber(data.passportNumber || "");
         setPassportPhoto(data.passportPhoto || null);
         setIdCardNumber(data.idCardNumber || "");
@@ -78,6 +87,10 @@ export default function GuideProfilePage() {
           bio, 
           country, 
           avatar,
+          instagramUrl,
+          facebookUrl,
+          xUrl,
+          linkedinUrl,
           passportNumber,
           idCardNumber
         }),
@@ -235,6 +248,16 @@ export default function GuideProfilePage() {
                   ))}
                 </select>
               </div>
+              <SocialLinksInputs
+                instagramUrl={instagramUrl}
+                setInstagramUrl={setInstagramUrl}
+                facebookUrl={facebookUrl}
+                setFacebookUrl={setFacebookUrl}
+                xUrl={xUrl}
+                setXUrl={setXUrl}
+                linkedinUrl={linkedinUrl}
+                setLinkedinUrl={setLinkedinUrl}
+              />
               <button 
                 onClick={handleSave}
                 disabled={saving}

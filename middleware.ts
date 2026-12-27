@@ -108,7 +108,8 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/auth/");
 
   if (!isStaticOrApi) {
-    // Redirect root domain /dashboard/tourist/*, /dashboard/guide/*, /admin* to dedicated subdomains
+    // Redirect logged-in users away from main domain (guidebloc.com / www.guidebloc.com)
+    // to their dedicated role subdomain so guidebloc.com is reserved for unauthenticated visitors.
     if (isMainDomain) {
       if (pathname === "/admin" || pathname.startsWith("/admin/")) {
         const subPath = pathname === "/admin" || pathname === "/admin/dashboard"
@@ -129,6 +130,27 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(
           new URL(`https://guide.guidebloc.com/dashboard${subPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)
         );
+      }
+
+      const mainToken = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+      if (mainToken) {
+        const mainTokenEmail = String(mainToken.email || "").trim().toLowerCase();
+        const qs = searchParams.toString() ? `?${searchParams.toString()}` : "";
+
+        if (mainToken.role === "ADMIN" && mainTokenEmail === ADMIN_ALLOWED_EMAIL) {
+          return NextResponse.redirect(new URL(`https://adm.guidebloc.com/dashboard${qs}`));
+        }
+        if (mainToken.role === "GUIDE" || mainToken.role === "ADMIN") {
+          return NextResponse.redirect(new URL(`https://guide.guidebloc.com/dashboard/overview${qs}`));
+        }
+        if (
+          pathname === "/explore" ||
+          pathname.startsWith("/gigs/") ||
+          pathname.startsWith("/guides/")
+        ) {
+          return NextResponse.redirect(new URL(`https://tourist.guidebloc.com${pathname}${qs}`));
+        }
+        return NextResponse.redirect(new URL(`https://tourist.guidebloc.com/dashboard/bookings${qs}`));
       }
     }
 

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { getCountryFlag, formatCurrency } from "@/lib/utils";
+import { SocialLinksBadges } from "@/components/profile/SocialLinks";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +51,21 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
     : ["English", "Indonesian"];
 
   return (
-    <div className="min-h-screen bg-dark-50 flex flex-col justify-between">
-      <div>
+    <div className="min-h-screen bg-dark-50 flex flex-col justify-between relative overflow-x-hidden">
+      {/* Top BG.webp Backdrop anchored to very top behind Navbar */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-0 right-0 h-44 sm:h-56 overflow-hidden pointer-events-none select-none z-0"
+      >
+        <img
+          src="/assets/BG.webp"
+          alt=""
+          className="w-full h-full object-cover object-center -scale-x-100 opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/15 via-white/80 via-55% to-dark-50" />
+      </div>
+
+      <div className="relative z-10">
         <Navbar />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -148,6 +162,13 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
                 <p className="text-sm text-dark-600 leading-relaxed whitespace-pre-line">
                   {guide.bio || `${guide.name} is a passionate, background-checked local guide dedicated to providing authentic travel experiences, hidden gems, and cultural storytelling.`}
                 </p>
+
+                <SocialLinksBadges
+                  instagramUrl={guide.instagramUrl}
+                  facebookUrl={guide.facebookUrl}
+                  xUrl={guide.xUrl}
+                  linkedinUrl={guide.linkedinUrl}
+                />
 
                 {guide.certificationText && (
                   <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-start gap-2.5 text-xs text-indigo-900 mt-2">

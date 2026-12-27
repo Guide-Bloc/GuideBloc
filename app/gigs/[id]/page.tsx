@@ -629,9 +629,9 @@ export default function GigDetailPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/guides/${gig.guide.id}`} className="font-display font-bold text-dark-900 text-base sm:text-lg hover:text-primary transition-colors truncate">
+                      <span className="font-display font-bold text-dark-900 text-base sm:text-lg truncate">
                         {gig.guide.name}
-                      </Link>
+                      </span>
                       <span className="bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0">
                         <ShieldCheck className="w-3 h-3 text-emerald-600" />
                         Verified Guide

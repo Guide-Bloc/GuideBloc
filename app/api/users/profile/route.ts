@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { normalizeSocialUrl } from "@/lib/social";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,10 @@ export async function GET() {
         guideStatus: "NONE",
         xp: 1500,
         level: 2,
+        instagramUrl: null,
+        facebookUrl: null,
+        xUrl: null,
+        linkedinUrl: null,
         savedMembers: [],
         warnings: [],
       });
@@ -43,6 +48,10 @@ export async function GET() {
         bio: true,
         country: true,
         avatar: true,
+        instagramUrl: true,
+        facebookUrl: true,
+        xUrl: true,
+        linkedinUrl: true,
         role: true,
         guideStatus: true,
         passportNumber: true,
@@ -146,6 +155,10 @@ export async function PUT(req: Request) {
         bio: body.bio !== undefined ? body.bio : undefined,
         country: body.country !== undefined ? body.country : undefined,
         avatar: body.avatar !== undefined ? body.avatar : undefined,
+        instagramUrl: body.instagramUrl !== undefined ? normalizeSocialUrl(body.instagramUrl, "instagram") : undefined,
+        facebookUrl: body.facebookUrl !== undefined ? normalizeSocialUrl(body.facebookUrl, "facebook") : undefined,
+        xUrl: body.xUrl !== undefined ? normalizeSocialUrl(body.xUrl, "x") : undefined,
+        linkedinUrl: body.linkedinUrl !== undefined ? normalizeSocialUrl(body.linkedinUrl, "linkedin") : undefined,
         passportNumber: body.passportNumber !== undefined ? body.passportNumber : undefined,
         passportPhoto: body.passportPhoto !== undefined ? body.passportPhoto : undefined,
         idCardNumber: body.idCardNumber !== undefined ? body.idCardNumber : undefined,

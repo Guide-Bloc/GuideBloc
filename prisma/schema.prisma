@@ -28,6 +28,10 @@ model User {
   bio             String?
   country         String?
   language        String[]
+  instagramUrl    String?
+  facebookUrl     String?
+  xUrl            String?
+  linkedinUrl     String?
   createdAt       DateTime @default(now())
   guideStatus       GuideStatus @default(NONE)
   certificationText String?
