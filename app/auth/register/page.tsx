@@ -235,19 +235,19 @@ function RegisterContent() {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center p-3.5 pb-20 sm:p-6 lg:p-10 overflow-x-hidden">
-      {/* Full-screen SEA Background (visible on both Mobile & Desktop) */}
-      <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none select-none">
+    <div className="min-h-screen relative flex flex-col lg:flex-row lg:items-center lg:justify-center lg:p-8 pb-20 lg:pb-8 overflow-x-hidden bg-white lg:bg-transparent">
+      {/* Full-screen Vietnam Backdrop (Desktop) */}
+      <div aria-hidden="true" className="hidden lg:block fixed inset-0 -z-10 pointer-events-none select-none">
         <img
-          src="/assets/BG.webp"
-          alt=""
-          className="w-full h-full object-cover object-center -scale-x-100"
+          src="/assets/vietnam-auth.jpg"
+          alt="Ha Long Bay, Vietnam"
+          className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-950/45 via-blue-950/30 to-sky-900/40 backdrop-blur-[3px]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-900/40 to-slate-950/55" />
       </div>
 
-      <div className="w-full max-w-[1040px] rounded-[26px] sm:rounded-[32px] overflow-hidden bg-white/95 backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.32)] border border-white/60 grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Visual Column */}
+      <div className="w-full max-w-[1120px] grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-center">
+        {/* Left Editorial Column (Desktop) / Top Vietnam Banner (Mobile) */}
         <div className="lg:col-span-6">
           <AuthVisualSide
             variant="story"
@@ -256,8 +256,8 @@ function RegisterContent() {
           />
         </div>
 
-        {/* Right Form Column */}
-        <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
+        {/* Right Floating Form Card (Desktop) / Bottom Sheet (Mobile) */}
+        <div className="lg:col-span-6 -mt-7 lg:mt-0 relative z-20 rounded-t-[32px] lg:rounded-[30px] p-6 sm:p-10 lg:p-11 flex flex-col justify-center bg-white shadow-[0_-12px_40px_rgba(15,23,42,0.18)] lg:shadow-[0_30px_90px_rgba(15,23,42,0.38)] border border-slate-100 lg:border-white/80">
           {/* Top Toggle Switcher Pill */}
             <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200 self-end mb-5">
               <Link
