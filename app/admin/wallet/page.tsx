@@ -94,21 +94,23 @@ export default function AdminWalletPage() {
       const provider = new ethers.BrowserProvider((window as any).ethereum);
       const signer = await provider.getSigner();
 
-      const loadId = toast.loading(`Please confirm ${amountAvax} AVAX transfer in MetaMask...`);
+      const nativeSym = getNetworkConfig().nativeCurrency.symbol;
+      const netName = getNetworkConfig().name;
+      const loadId = toast.loading(`Please confirm ${amountAvax} ${nativeSym} transfer in MetaMask...`);
       const tx = await signer.sendTransaction({
         to: relayerInfo.relayerAddress,
         value: ethers.parseEther(amountAvax),
       });
 
-      toast.loading("Awaiting block confirmation on Avalanche...", { id: loadId });
+      toast.loading(`Awaiting block confirmation on ${netName}...`, { id: loadId });
       await tx.wait(1);
 
       toast.dismiss(loadId);
-      toast.success(`Successfully funded ${amountAvax} AVAX to relayer!`);
+      toast.success(`Successfully funded ${amountAvax} ${nativeSym} to relayer!`);
       fetchStatus();
     } catch (err: any) {
       console.error(err);
-      toast.error(err.reason || err.message || "Failed to send AVAX");
+      toast.error(err.reason || err.message || "Failed to send native gas token");
     }
   };
 
@@ -260,7 +262,17 @@ export default function AdminWalletPage() {
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-dark-700">Active Blockchain:</span>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white rounded-xl border border-dark-200 shadow-sm text-xs font-bold text-dark-900">
-            <img src="https://cryptologos.cc/logos/avalanche-avax-logo.png" alt="AVAX" className="w-4 h-4 object-contain" />
+            {cfg.nativeCurrency.symbol === "AVAX" ? (
+              <img src="https://cryptologos.cc/logos/avalanche-avax-logo.png" alt="AVAX" className="w-4 h-4 object-contain" />
+            ) : (
+              <svg viewBox="0 0 32 32" className="w-4 h-4" aria-hidden="true">
+                <circle cx="16" cy="16" r="16" fill="#627EEA" />
+                <path d="M16 6v7.4l6.2 2.8L16 6z" fill="#FFFFFF" fillOpacity="0.7" />
+                <path d="M16 6L9.8 16.2l6.2-2.8V6z" fill="#FFFFFF" />
+                <path d="M16 21.3v4.7l6.2-8.6L16 21.3z" fill="#FFFFFF" fillOpacity="0.7" />
+                <path d="M16 26v-4.7l-6.2-3.9L16 26z" fill="#FFFFFF" />
+              </svg>
+            )}
             {cfg.badgeLabel} (Chain ID: {cfg.chainIdDecimal})
           </div>
         </div>
@@ -321,8 +333,8 @@ export default function AdminWalletPage() {
                       <p className="font-bold text-xl text-dark-950 mt-1 font-mono">{Number(status.usdcBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC</p>
                     </div>
                     <div className="p-4 bg-dark-50 rounded-2xl border border-dark-100">
-                      <p className="text-xs text-dark-400 font-semibold">Treasury AVAX Gas</p>
-                      <p className="font-bold text-xl text-dark-950 mt-1 font-mono">{Number(status.nativeBalance).toFixed(4)} AVAX</p>
+                      <p className="text-xs text-dark-400 font-semibold">Treasury {cfg.nativeCurrency.symbol} Gas</p>
+                      <p className="font-bold text-xl text-dark-950 mt-1 font-mono">{Number(status.nativeBalance).toFixed(4)} {cfg.nativeCurrency.symbol}</p>
                     </div>
                   </div>
                 </>
@@ -373,13 +385,13 @@ export default function AdminWalletPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 bg-dark-50 rounded-2xl border border-dark-100 space-y-2">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs text-dark-500 font-semibold">Relayer Gas Balance (AVAX)</p>
+                    <p className="text-xs text-dark-500 font-semibold">Relayer Gas Balance ({cfg.nativeCurrency.symbol})</p>
                     {relayerInfo?.isGasCritical && (
                       <span className="text-[10px] font-black text-rose-600 uppercase">Top Up Required</span>
                     )}
                   </div>
                   <p className="font-bold text-2xl font-mono text-dark-900">
-                    {relayerInfo ? Number(relayerInfo.relayerAvaxBalance).toFixed(6) : "0.000000"} AVAX
+                    {relayerInfo ? Number(relayerInfo.relayerAvaxBalance).toFixed(6) : "0.000000"} {cfg.nativeCurrency.symbol}
                   </p>
                   <p className="text-[11px] text-dark-400 font-mono truncate">
                     Wallet: {relayerInfo ? formatAddress(relayerInfo.relayerAddress) : "..."}
@@ -392,7 +404,7 @@ export default function AdminWalletPage() {
                       onClick={() => handleTopUpRelayer("0.01")}
                       className="w-full py-2.5 px-3 bg-dark-900 hover:bg-dark-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                     >
-                      <ArrowRightLeft className="w-3.5 h-3.5" /> Fund 0.01 AVAX via MetaMask
+                      <ArrowRightLeft className="w-3.5 h-3.5" /> Fund 0.01 {cfg.nativeCurrency.symbol} via MetaMask
                     </button>
                   </div>
                 </div>
@@ -545,7 +557,7 @@ export default function AdminWalletPage() {
                           : "border-dark-200 text-dark-600 hover:border-dark-350"
                       }`}
                     >
-                      {t === "NATIVE" ? "AVAX" : t}
+                      {t === "NATIVE" ? cfg.nativeCurrency.symbol : t}
                     </button>
                   ))}
                 </div>
@@ -576,7 +588,7 @@ export default function AdminWalletPage() {
                     className="input-field w-full pr-16 text-sm font-mono"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-dark-400">
-                    {token === "NATIVE" ? "AVAX" : token}
+                    {token === "NATIVE" ? cfg.nativeCurrency.symbol : token}
                   </span>
                 </div>
               </div>
