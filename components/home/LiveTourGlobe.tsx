@@ -210,6 +210,8 @@ function buildNetworkArcs(tourCoords: Array<[number, number]>) {
 export default function LiveTourGlobe() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const globeParallaxRef = useRef<HTMLDivElement | null>(null);
+  const introRef = useRef<HTMLDivElement | null>(null);
+  const cardsRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   const [tours, setTours] = useState<GlobeTour[]>([]);
@@ -538,7 +540,9 @@ export default function LiveTourGlobe() {
     };
   }, [isDesktop, tours.length]);
 
-  // Scroll-driven parallax: starts ~1/4 peeking top-center, glides smoothly to the left on scroll
+  // Scroll-driven parallax:
+  // Start: globe centered horizontally + intro headline visible; cards hidden
+  // Scrolled: intro fades out, globe glides to the left, Explore cards reveal on the right
   useEffect(() => {
     if (!isDesktop) return;
     let raf = 0;
@@ -551,16 +555,33 @@ export default function LiveTourGlobe() {
 
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const raw = (vh * 0.92 - rect.top) / (vh * 0.72);
+      const vw = window.innerWidth || 1280;
+      const raw = (vh * 0.78 - rect.top) / (vh * 0.58);
       const p = Math.max(0, Math.min(1, raw));
       const eased = 1 - Math.pow(1 - p, 3);
 
-      const startX = Math.min(520, Math.round((window.innerWidth || 1280) * 0.36));
+      const baseLeft = vw >= 1280 ? -190 : -250;
+      const startX = Math.round(vw / 2 - (baseLeft + 410));
       const tx = Math.round((1 - eased) * startX);
-      const ty = Math.round((1 - eased) * -210);
-      const sc = (0.92 + eased * 0.08).toFixed(3);
+      const ty = Math.round((1 - eased) * -90);
+      const sc = (0.94 + eased * 0.06).toFixed(3);
 
       globeEl.style.transform = `translate3d(${tx}px, calc(-50% + ${ty}px), 0) scale(${sc})`;
+
+      if (introRef.current) {
+        const introOpacity = Math.max(0, 1 - eased * 1.85);
+        const introY = Math.round(-eased * 36);
+        introRef.current.style.opacity = introOpacity.toFixed(3);
+        introRef.current.style.transform = `translate3d(0, ${introY}px, 0)`;
+      }
+
+      if (cardsRef.current) {
+        const cardProgress = Math.max(0, Math.min(1, (eased - 0.3) / 0.7));
+        const cardX = Math.round((1 - cardProgress) * 48);
+        cardsRef.current.style.opacity = cardProgress.toFixed(3);
+        cardsRef.current.style.transform = `translate3d(${cardX}px, 0, 0)`;
+        cardsRef.current.style.pointerEvents = cardProgress > 0.35 ? "auto" : "none";
+      }
     };
 
     const onScroll = () => {
@@ -683,10 +704,30 @@ export default function LiveTourGlobe() {
         })}
       </div>
 
-      {/* Right: Explore Cards (pointer-events-none wrapper so globe drag is never blocked) */}
+      {/* Centered Intro Copy (visible when globe starts centered, fades out on scroll) */}
+      <div
+        ref={introRef}
+        className="relative z-30 max-w-2xl mx-auto px-6 text-center pointer-events-none mb-8"
+      >
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/90 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider shadow-xs">
+          Global Tour Network
+        </span>
+        <h2 className="mt-3 text-3xl xl:text-4xl font-black text-dark-900 font-display tracking-tight">
+          Discover Live Tours Worldwide
+        </h2>
+        <p className="mt-2 text-sm xl:text-base text-dark-600 max-w-xl mx-auto leading-relaxed">
+          Verified local guides and smart-escrow experiences across the globe. Scroll down to explore live listings.
+        </p>
+      </div>
+
+      {/* Right: Explore Cards (fade/slide in as globe moves left) */}
       {exploreCards.length > 0 && (
         <div className="relative z-30 max-w-7xl mx-auto px-6 lg:px-8 flex justify-end pointer-events-none">
-          <div className="w-[54%] xl:w-[52%] space-y-5 pointer-events-auto">
+          <div
+            ref={cardsRef}
+            className="w-[54%] xl:w-[52%] space-y-5 will-change-transform"
+            style={{ opacity: 0 }}
+          >
             <div className="flex items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl xl:text-3xl font-black text-dark-900 font-display tracking-tight">
