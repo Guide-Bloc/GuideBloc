@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { Search, Shield, FileText, Check, X, Users as UsersIcon, ShieldAlert, UserX, UserCheck, AlertTriangle } from "lucide-react";
+import { Search, Shield, FileText, Check, X, Users as UsersIcon, ShieldAlert, UserX, UserCheck, AlertTriangle, ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
 
 interface User {
@@ -33,6 +33,7 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [openActionUserId, setOpenActionUserId] = useState<string | null>(null);
   const [selectedIdentityUser, setSelectedIdentityUser] = useState<User | null>(null);
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [rejectReasonText, setRejectReasonText] = useState("");
@@ -268,45 +269,100 @@ export default function AdminUsersPage() {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        {user.guideStatus === "PENDING" && (
-                          <button 
-                            onClick={() => setSelectedUser(user)}
-                            className="btn-outline text-xs py-1.5 px-3 flex items-center gap-1 hover:border-primary/50 cursor-pointer"
+                      {user.role === "ADMIN" &&
+                      user.guideStatus !== "PENDING" &&
+                      user.verificationStatus !== "PENDING" ? (
+                        <span className="text-xs text-dark-400">—</span>
+                      ) : (
+                        <div className="relative inline-block text-left">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenActionUserId((prev) => (prev === user.id ? null : user.id))
+                            }
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dark-200 bg-white hover:bg-dark-50 text-xs font-semibold text-dark-700 shadow-2xs transition-colors cursor-pointer"
                           >
-                            <FileText className="w-3.5 h-3.5" /> Review Application
+                            <span>Actions</span>
+                            <ChevronDown className="w-3.5 h-3.5 text-dark-400" />
                           </button>
-                        )}
-                        {user.verificationStatus === "PENDING" && (
-                          <button 
-                            onClick={() => setSelectedIdentityUser(user)}
-                            className="btn-outline text-xs py-1.5 px-3 flex items-center gap-1 hover:border-primary/50 cursor-pointer"
-                          >
-                          </button>
-                        )}
-                        {user.role !== "ADMIN" && (
-                          <>
-                            <button
-                              onClick={() => setWarningUser(user)}
-                              className="p-1.5 rounded-lg border border-yellow-250 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 transition-colors cursor-pointer"
-                              title="Send Warning Letter"
-                            >
-                              <AlertTriangle className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleBlockUnblock(user.id, user.isBlocked)}
-                              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                                user.isBlocked 
-                                  ? "border-green-200 bg-green-50 text-green-600 hover:bg-green-100" 
-                                  : "border-red-200 bg-red-50 text-red-600 hover:bg-red-100"
-                              }`}
-                              title={user.isBlocked ? "Activate User" : "Suspend User"}
-                            >
-                              {user.isBlocked ? <UserCheck className="w-4 h-4" /> : <UserX className="w-4 h-4" />}
-                            </button>
-                          </>
-                        )}
-                      </div>
+
+                          {openActionUserId === user.id && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-20"
+                                onClick={() => setOpenActionUserId(null)}
+                              />
+                              <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-white border border-dark-200 shadow-xl py-1.5 z-30">
+                                {user.guideStatus === "PENDING" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedUser(user);
+                                      setOpenActionUserId(null);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-dark-800 hover:bg-dark-50 flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <FileText className="w-3.5 h-3.5 text-primary" />
+                                    Review Application
+                                  </button>
+                                )}
+                                {user.verificationStatus === "PENDING" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedIdentityUser(user);
+                                      setOpenActionUserId(null);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-dark-800 hover:bg-dark-50 flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Shield className="w-3.5 h-3.5 text-blue-600" />
+                                    Verify Identity
+                                  </button>
+                                )}
+                                {user.role !== "ADMIN" && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setWarningUser(user);
+                                        setOpenActionUserId(null);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-left text-xs font-medium text-amber-700 hover:bg-amber-50 flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                                      Send Warning Letter
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenActionUserId(null);
+                                        handleBlockUnblock(user.id, user.isBlocked);
+                                      }}
+                                      className={`w-full px-3.5 py-2 text-left text-xs font-medium flex items-center gap-2 cursor-pointer ${
+                                        user.isBlocked
+                                          ? "text-emerald-700 hover:bg-emerald-50"
+                                          : "text-rose-700 hover:bg-rose-50"
+                                      }`}
+                                    >
+                                      {user.isBlocked ? (
+                                        <>
+                                          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                          Activate User
+                                        </>
+                                      ) : (
+                                        <>
+                                          <UserX className="w-3.5 h-3.5 text-rose-600" />
+                                          Suspend User
+                                        </>
+                                      )}
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

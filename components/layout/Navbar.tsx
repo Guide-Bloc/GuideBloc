@@ -12,7 +12,7 @@ import ThemeToggle from "@/components/theme/ThemeToggle";
 import { toast } from "sonner";
 
 export default function Navbar() {
-  const { data: session, update } = useSession();
+  const { data: session, status: sessionStatus, update } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [switchingRole, setSwitchingRole] = useState(false);
@@ -407,6 +407,8 @@ export default function Navbar() {
                 </AnimatePresence>
               </div>
             </>
+          ) : sessionStatus === "loading" ? (
+            <div className="w-28 h-8 rounded-full bg-white/10 animate-pulse" />
           ) : (
             <>
               <Link 
@@ -528,7 +530,9 @@ export default function Navbar() {
                     Sign Out
                   </button>
                 </>
-              ) : (
+              ) : sessionStatus === "loading" ? (
+            <div className="w-28 h-8 rounded-full bg-white/10 animate-pulse" />
+          ) : (
                 <div className="grid grid-cols-2 gap-2 pt-2">
                   <Link 
                     href="/auth/login" 

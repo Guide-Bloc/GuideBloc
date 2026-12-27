@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UploadCloud, Lock, Check, X, Loader2, FileText, ImageIcon } from "lucide-react";
+import { UploadCloud, Lock, Check, X, Loader2, ShieldCheck } from "lucide-react";
 import AuthVisualSide from "@/components/auth/AuthVisualSide";
 import toast from "react-hot-toast";
 
@@ -26,10 +26,11 @@ function VerifyGuideContent() {
     }
   }, [status, session]);
 
+  const [country, setCountry] = useState<string>("");
+  const [experienceYears, setExperienceYears] = useState<string>("");
+  const [birthDate, setBirthDate] = useState<string>("");
+  const [bio, setBio] = useState<string>("");
   const [certificationFile, setCertificationFile] = useState<string>("");
-  const [certFileName, setCertFileName] = useState<string>("");
-  const [certFileSize, setCertFileSize] = useState<string>("");
-  const [certFileType, setCertFileType] = useState<string>("");
   const [isDragging, setIsDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -47,15 +48,6 @@ function VerifyGuideContent() {
       toast.error("Please upload a PDF, JPG, or PNG document.");
       return;
     }
-
-    const sizeFormatted =
-      file.size > 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.round(file.size / 1024)} KB`;
-
-    setCertFileName(file.name);
-    setCertFileSize(sizeFormatted);
-    setCertFileType(file.type);
 
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -82,9 +74,6 @@ function VerifyGuideContent() {
 
   const removeSelectedFile = () => {
     setCertificationFile("");
-    setCertFileName("");
-    setCertFileSize("");
-    setCertFileType("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -93,6 +82,22 @@ function VerifyGuideContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!country.trim()) {
+      toast.error("Please select your country.");
+      return;
+    }
+    if (!experienceYears.trim()) {
+      toast.error("Please select your guiding experience.");
+      return;
+    }
+    if (!birthDate) {
+      toast.error("Please enter your date of birth.");
+      return;
+    }
+    if (bio.trim().length < 10) {
+      toast.error("Please write a short bio (at least 10 characters).");
+      return;
+    }
     if (!certificationFile) {
       toast.error("Please upload your professional guide certification.");
       return;
@@ -106,7 +111,10 @@ function VerifyGuideContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           certificationFile,
-          certificationText: `Submitted via Google Guide Onboarding: ${certFileName}`,
+          country: country.trim(),
+          experienceYears: experienceYears.trim(),
+          birthDate,
+          bio: bio.trim(),
           userEmail: session?.user?.email || undefined,
         }),
       });
@@ -154,7 +162,7 @@ function VerifyGuideContent() {
         </div>
 
         {/* Right Floating Form Card (Desktop) / Bottom Sheet (Mobile) */}
-        <div className="flex-1 lg:flex-none lg:col-span-6 -mt-7 lg:mt-0 relative z-20 rounded-t-[32px] lg:rounded-[30px] p-6 sm:p-8 lg:p-8 flex flex-col justify-center bg-white shadow-[0_-12px_40px_rgba(15,23,42,0.18)] lg:shadow-[0_30px_90px_rgba(15,23,42,0.38)] border border-slate-100 lg:border-white/80">
+        <div className="flex-1 lg:flex-none lg:col-span-6 -mt-7 lg:mt-0 relative z-20 rounded-t-[32px] lg:rounded-[30px] p-6 sm:p-8 lg:p-7 flex flex-col justify-center bg-white shadow-[0_-12px_40px_rgba(15,23,42,0.18)] lg:shadow-[0_30px_90px_rgba(15,23,42,0.38)] border border-slate-100 lg:border-white/80 lg:max-h-[92vh] lg:overflow-y-auto">
           {/* Header Content */}
           <div className="mb-4">
             <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 block mb-1">
@@ -208,10 +216,83 @@ function VerifyGuideContent() {
           </div>
 
           {/* Verification Form */}
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Country *
+                </label>
+                <select
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 outline-none focus:border-blue-500"
+                  required
+                >
+                  <option value="">Select country</option>
+                  <option value="Indonesia">Indonesia</option>
+                  <option value="Vietnam">Vietnam</option>
+                  <option value="Thailand">Thailand</option>
+                  <option value="Malaysia">Malaysia</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Philippines">Philippines</option>
+                  <option value="Cambodia">Cambodia</option>
+                  <option value="Laos">Laos</option>
+                  <option value="Japan">Japan</option>
+                  <option value="South Korea">South Korea</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Guiding Experience *
+                </label>
+                <select
+                  value={experienceYears}
+                  onChange={(e) => setExperienceYears(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 outline-none focus:border-blue-500"
+                  required
+                >
+                  <option value="">Select experience</option>
+                  <option value="Less than 1 year">Less than 1 year</option>
+                  <option value="1 - 2 years">1 - 2 years</option>
+                  <option value="3 - 5 years">3 - 5 years</option>
+                  <option value="5+ years">5+ years</option>
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-2">
-                Professional certification
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Date of Birth *
+              </label>
+              <input
+                type="date"
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                max={new Date().toISOString().split("T")[0]}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 outline-none focus:border-blue-500"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Short Guide Bio *
+              </label>
+              <textarea
+                rows={2}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Tell travelers about your local expertise, languages, and favorite spots..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 outline-none focus:border-blue-500 resize-none"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Professional certification *
               </label>
 
               <input
@@ -228,7 +309,7 @@ function VerifyGuideContent() {
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-2xl p-6 sm:p-7 flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none group ${
+                  className={`border-2 border-dashed rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none group ${
                     isDragging
                       ? "border-blue-600 bg-blue-50/60"
                       : "border-blue-300 hover:border-blue-500 bg-blue-50/20 hover:bg-blue-50/40"
@@ -257,18 +338,18 @@ function VerifyGuideContent() {
                   </button>
                 </div>
               ) : (
-                <div className="border border-blue-200 bg-blue-50/40 rounded-2xl p-4 flex items-center justify-between">
+                <div className="border border-blue-200 bg-blue-50/40 rounded-2xl p-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-3 overflow-hidden">
-                    <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                      {certFileType.includes("pdf") ? (
-                        <FileText className="w-5 h-5" />
-                      ) : (
-                        <ImageIcon className="w-5 h-5" />
-                      )}
+                    <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div className="truncate">
-                      <p className="text-xs font-bold text-slate-800 truncate">{certFileName}</p>
-                      <p className="text-[11px] text-slate-500">{certFileSize}</p>
+                      <p className="text-xs font-bold text-slate-800">
+                        Verification document attached
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Encrypted &amp; ready for private admin review
+                      </p>
                     </div>
                   </div>
 

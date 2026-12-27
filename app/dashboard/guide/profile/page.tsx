@@ -461,7 +461,7 @@ export default function GuideProfilePage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-dark-700 mb-1">
                     License / Certification Number

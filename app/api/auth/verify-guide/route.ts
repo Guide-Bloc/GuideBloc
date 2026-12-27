@@ -1,14 +1,23 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
+import crypto from "crypto";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isR2Configured, uploadBufferToR2 } from "@/lib/r2";
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
 
     const body = await req.json();
-    const { certificationFile, certificationText, country, userEmail } = body;
+    const {
+      certificationFile,
+      country,
+      bio,
+      experienceYears,
+      birthDate,
+      userEmail,
+    } = body;
     const targetEmail = session?.user?.email || userEmail;
 
     if (!targetEmail) {
@@ -21,6 +30,42 @@ export async function POST(req: Request) {
     if (!certificationFile) {
       return NextResponse.json(
         { message: "A valid certificate file is required." },
+        { status: 400 }
+      );
+    }
+
+    if (!country || !String(country).trim()) {
+      return NextResponse.json(
+        { message: "Country is required." },
+        { status: 400 }
+      );
+    }
+
+    if (!experienceYears || !String(experienceYears).trim()) {
+      return NextResponse.json(
+        { message: "Experience is required." },
+        { status: 400 }
+      );
+    }
+
+    if (!birthDate) {
+      return NextResponse.json(
+        { message: "Date of birth is required." },
+        { status: 400 }
+      );
+    }
+
+    const parsedBirthDate = new Date(birthDate);
+    if (isNaN(parsedBirthDate.getTime())) {
+      return NextResponse.json(
+        { message: "Invalid date of birth." },
+        { status: 400 }
+      );
+    }
+
+    if (!bio || String(bio).trim().length < 10) {
+      return NextResponse.json(
+        { message: "Please provide a short bio (at least 10 characters)." },
         { status: 400 }
       );
     }
@@ -50,15 +95,45 @@ export async function POST(req: Request) {
       );
     }
 
-    // Update user to Guide with PENDING status and store certification
+    // Upload certificate to Cloudflare R2 with opaque key (never store original filename)
+    let storedCertUrl = String(certificationFile);
+    if (typeof certificationFile === "string" && certificationFile.startsWith("data:")) {
+      const match = certificationFile.match(/^data:([^;]+);base64,(.+)$/);
+      if (!match) {
+        return NextResponse.json(
+          { message: "Invalid certificate file format." },
+          { status: 400 }
+        );
+      }
+      const mimeType = match[1];
+      const base64Data = match[2];
+      const extMap: Record<string, string> = {
+        "application/pdf": "pdf",
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+      };
+      const ext = extMap[mimeType] || "bin";
+      const fileBuffer = Buffer.from(base64Data, "base64");
+
+      if (isR2Configured()) {
+        const opaqueKey = `certificates/${user.id}/${crypto.randomUUID()}.${ext}`;
+        const uploaded = await uploadBufferToR2(fileBuffer, opaqueKey, mimeType);
+        storedCertUrl = uploaded.url;
+      }
+    }
+
+    // Update user to Guide with PENDING status and store R2 certificate URL + profile details
     const updatedUser = await prisma.user.update({
       where: { email: targetEmail },
       data: {
         role: "GUIDE",
         guideStatus: "PENDING",
-        certificationFile: certificationFile,
-        certificationText: certificationText || "Submitted via Google Tour Guide Onboarding",
-        ...(country ? { country } : {}),
+        certificationFile: storedCertUrl,
+        certificationText: `Experience: ${String(experienceYears).trim()} · Submitted via Tour Guide Onboarding`,
+        country: String(country).trim(),
+        bio: String(bio).trim(),
+        birthDate: parsedBirthDate,
       },
     });
 

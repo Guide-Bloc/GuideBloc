@@ -7,6 +7,14 @@ export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
   // ─── 0. Global API Rate Limiter (Anti-DDoS / Abuse) ──────────────────────
+  // Never rate-limit or cache NextAuth session/auth endpoints (prevents random client logouts)
+  if (pathname.startsWith("/api/auth/")) {
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.headers.set("Pragma", "no-cache");
+    return res;
+  }
+
   if (pathname.startsWith("/api/")) {
     const clientIp =
       req.headers.get("x-forwarded-for") ||
