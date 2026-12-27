@@ -107,6 +107,32 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/assets/") ||
     pathname.startsWith("/auth/");
 
+  // Prevent logged-in guides (especially PENDING/REJECTED) from re-entering login/register/verify-guide
+  if (
+    pathname === "/auth/login" ||
+    pathname === "/auth/register" ||
+    pathname === "/auth/verify-guide"
+  ) {
+    const authToken = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+    if (authToken && authToken.role === "GUIDE") {
+      if (authToken.guideStatus !== "APPROVED") {
+        const waitingTarget =
+          isMainDomain || isTouristSubdomain || isAdminSubdomain
+            ? "https://guide.guidebloc.com/waiting"
+            : "/waiting";
+        return NextResponse.redirect(new URL(waitingTarget, req.url));
+      }
+      if (pathname === "/auth/verify-guide") {
+        const dashTarget = isGuideSubdomain
+          ? "/dashboard/overview"
+          : isMainDomain || isTouristSubdomain || isAdminSubdomain
+          ? "https://guide.guidebloc.com/dashboard/overview"
+          : "/dashboard/guide/overview";
+        return NextResponse.redirect(new URL(dashTarget, req.url));
+      }
+    }
+  }
+
   if (!isStaticOrApi) {
     // Redirect logged-in users away from main domain (guidebloc.com / www.guidebloc.com)
     // to their dedicated role subdomain so guidebloc.com is reserved for unauthenticated visitors.

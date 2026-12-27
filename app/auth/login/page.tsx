@@ -65,9 +65,14 @@ function LoginContent() {
       // Fast role-based redirect
       const roleRes = await fetch(`/api/auth/user-role?email=${encodeURIComponent(cleanEmail)}`);
       if (roleRes.ok) {
-        const { role } = await roleRes.json();
+        const { role, guideStatus } = await roleRes.json();
         if (role === "ADMIN") {
           window.location.href = "/admin/dashboard";
+          return;
+        }
+        if (role === "GUIDE") {
+          window.location.href =
+            guideStatus === "APPROVED" ? "/dashboard/guide/overview" : "/waiting";
           return;
         }
       }

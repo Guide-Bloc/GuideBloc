@@ -472,3 +472,46 @@ export async function triggerNewBookingForGuideEmail(
   const html = getEmailLayout("New Booking Order", content);
   return sendTransactionalEmail({ to: recipientEmail, subject, html });
 }
+
+/**
+ * Notifies a Tour Guide via email when an administrator approves their application.
+ */
+export async function triggerGuideApprovedEmail(
+  recipientEmail: string,
+  userName?: string | null
+): Promise<boolean> {
+  const safeName = userName || "Guide";
+  const subject = "Your GuideBloc Tour Guide Application is Approved!";
+
+  const content = `
+    <h2 style="margin: 0 0 12px 0; font-size: 20px; color: #0f172a;">Congratulations, ${safeName}!</h2>
+    <p style="margin: 0 0 16px 0; color: #475569;">
+      Great news! Our verification team has reviewed and <strong>approved</strong> your Tour Guide credentials on GuideBloc.
+    </p>
+
+    <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 18px 20px; margin: 20px 0;">
+      <p style="margin: 0; font-size: 13px; color: #166534; font-weight: 600;">
+        Your Guide Dashboard is now unlocked:
+      </p>
+      <ul style="margin: 10px 0 0 0; padding-left: 18px; color: #15803d; font-size: 13px; line-height: 1.7;">
+        <li>Create and publish your local tour experiences</li>
+        <li>Accept bookings protected by automated USD escrow</li>
+        <li>Receive 90% direct payouts to your GuideBloc Wallet</li>
+      </ul>
+    </div>
+
+    <div style="margin: 26px 0; text-align: center;">
+      <a href="https://guide.guidebloc.com/dashboard/overview" style="background-color: #2563eb; color: #ffffff; padding: 12px 28px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
+        Open Guide Dashboard &rarr;
+      </a>
+    </div>
+
+    <p style="font-size: 13px; color: #64748b; margin-top: 20px;">
+      Welcome aboard,<br/>
+      <strong>The GuideBloc Team</strong>
+    </p>
+  `;
+
+  const html = getEmailLayout("Guide Application Approved", content);
+  return sendTransactionalEmail({ to: recipientEmail, subject, html });
+}

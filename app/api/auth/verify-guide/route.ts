@@ -37,6 +37,19 @@ export async function POST(req: Request) {
       );
     }
 
+    // Enforce single verification request per guide
+    if (
+      user.guideStatus === "PENDING" ||
+      user.guideStatus === "APPROVED" ||
+      user.guideStatus === "REJECTED" ||
+      Boolean(user.certificationFile)
+    ) {
+      return NextResponse.json(
+        { message: "Verification request already submitted. Only one submission is allowed." },
+        { status: 409 }
+      );
+    }
+
     // Update user to Guide with PENDING status and store certification
     const updatedUser = await prisma.user.update({
       where: { email: targetEmail },

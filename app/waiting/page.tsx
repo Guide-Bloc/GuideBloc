@@ -6,7 +6,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Compass,
   CheckCircle2,
   ShieldCheck,
   RefreshCw,
@@ -112,7 +111,7 @@ export default function GuideWaitingPage() {
   }, [status, guideStatus, checkLiveStatus]);
 
   return (
-    <div className="min-h-screen relative flex flex-col justify-between overflow-x-hidden bg-slate-950 text-slate-900">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden relative flex flex-col justify-between overflow-x-hidden bg-slate-950 text-slate-900">
       {/* Subtle SEA Vietnam Backdrop with Deep Atmospheric Overlay */}
       <div
         aria-hidden="true"
@@ -158,12 +157,12 @@ export default function GuideWaitingPage() {
       </header>
 
       {/* Main Centered Animated Waiting Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-4 sm:py-6">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-lg rounded-[28px] bg-white/95 backdrop-blur-xl border border-white/80 shadow-[0_30px_90px_rgba(0,0,0,0.45)] p-6 sm:p-9 text-center"
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full max-w-lg rounded-[26px] bg-white/95 backdrop-blur-xl border border-white/80 shadow-[0_30px_90px_rgba(0,0,0,0.45)] p-5 sm:p-7 text-center"
         >
           <AnimatePresence mode="wait">
             {guideStatus === "APPROVED" ? (
@@ -268,52 +267,10 @@ export default function GuideWaitingPage() {
                 transition={{ duration: 0.35 }}
                 className="flex flex-col items-center"
               >
-                {/* Animated Radar Pulse + Orbital Ring + Floating Badge */}
-                <div className="relative w-28 h-28 flex items-center justify-center mb-5">
-                  {/* Outer Ripple Pulse 1 */}
-                  <motion.div
-                    className="absolute inset-2 rounded-full bg-blue-500/20 border border-blue-400/40"
-                    animate={{ scale: [1, 1.55], opacity: [0.75, 0] }}
-                    transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
-                  />
-                  {/* Outer Ripple Pulse 2 (Delayed) */}
-                  <motion.div
-                    className="absolute inset-2 rounded-full bg-sky-400/15 border border-sky-300/30"
-                    animate={{ scale: [1, 1.8], opacity: [0.55, 0] }}
-                    transition={{
-                      duration: 2.2,
-                      delay: 0.75,
-                      repeat: Infinity,
-                      ease: "easeOut",
-                    }}
-                  />
-                  {/* Rotating Orbital Dashed Ring */}
-                  <motion.div
-                    className="absolute inset-3 rounded-full border-2 border-dashed border-blue-300/80"
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-                  />
-
-                  {/* Center Floating Badge */}
-                  <motion.div
-                    animate={{ y: [0, -4, 0] }}
-                    transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-                    className="relative z-10 w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 via-sky-500 to-indigo-600 flex items-center justify-center shadow-xl shadow-blue-500/30 text-white"
-                  >
-                    <Compass className="w-8 h-8" />
-                  </motion.div>
-                </div>
-
-                {/* Live Status Pill */}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold uppercase tracking-wider mb-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
-                  Waiting for Approval
-                </span>
-
-                <h1 className="text-2xl sm:text-[26px] font-display font-black text-slate-900 tracking-tight mb-2">
+                <h1 className="text-2xl sm:text-[26px] font-display font-black text-slate-900 tracking-tight mb-1.5">
                   Your Guide Account is in Queue
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-5 max-w-md">
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4 max-w-md">
                   Hi <span className="font-bold text-slate-800">{user?.name || "Guide"}</span>, your guide dashboard is locked while our team verifies your certification. This page updates automatically once approved.
                 </p>
 

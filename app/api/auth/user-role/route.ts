@@ -30,14 +30,14 @@ export async function GET(req: Request) {
           mode: "insensitive",
         },
       },
-      select: { role: true },
+      select: { role: true, guideStatus: true },
     });
 
     if (!user) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ role: user.role });
+    return NextResponse.json({ role: user.role, guideStatus: user.guideStatus });
   } catch (error) {
     console.error("User role fetch error:", error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });

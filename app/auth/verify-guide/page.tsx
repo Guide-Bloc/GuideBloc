@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, Suspense } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -9,8 +9,22 @@ import AuthVisualSide from "@/components/auth/AuthVisualSide";
 import toast from "react-hot-toast";
 
 function VerifyGuideContent() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
+
+  // Enforce 1-time submission: redirect if guide already submitted or approved
+  useEffect(() => {
+    if (status === "authenticated" && session?.user) {
+      const u = session.user as any;
+      if (u.role === "GUIDE") {
+        if (u.guideStatus === "APPROVED") {
+          window.location.href = "/dashboard/guide/overview";
+        } else {
+          window.location.href = "/waiting";
+        }
+      }
+    }
+  }, [status, session]);
 
   const [certificationFile, setCertificationFile] = useState<string>("");
   const [certFileName, setCertFileName] = useState<string>("");

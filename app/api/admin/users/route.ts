@@ -104,6 +104,15 @@ export async function PUT(req: Request) {
           guideStatus: "APPROVED"
         }
       });
+
+      // Notify the guide via email (non-fatal)
+      try {
+        const { triggerGuideApprovedEmail } = await import("@/lib/email");
+        await triggerGuideApprovedEmail(user.email, user.name);
+      } catch (emailErr) {
+        console.warn("Guide approval email error (non-fatal):", emailErr);
+      }
+
       return NextResponse.json({ message: "User approved as a Guide successfully" });
     } else if (action === "REJECT") {
       await prisma.user.update({

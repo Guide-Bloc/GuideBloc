@@ -58,6 +58,9 @@ function CallbackContent() {
         .then((data) => {
           if (data.role === "ADMIN") {
             window.location.href = "/admin/dashboard";
+          } else if (data.role === "GUIDE") {
+            window.location.href =
+              data.guideStatus === "APPROVED" ? "/dashboard/guide/overview" : "/waiting";
           } else {
             window.location.href = "/explore";
           }
