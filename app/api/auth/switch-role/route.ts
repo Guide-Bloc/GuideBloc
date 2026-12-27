@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     }
 
     const email = session.user.email.trim().toLowerCase();
-    const masterEmail = process.env.MASTER_ACCOUNT_EMAIL?.trim().toLowerCase();
+    const masterEmail = (process.env.MASTER_ACCOUNT_EMAIL || "rayhan@guidebloc.com").trim().toLowerCase();
     if (!masterEmail || email !== masterEmail) {
       return NextResponse.json(
         { message: "Role switching is restricted to the master account." },

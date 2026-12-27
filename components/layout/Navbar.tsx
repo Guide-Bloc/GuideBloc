@@ -32,7 +32,13 @@ export default function Navbar() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role: targetRole }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: any = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error(`Unexpected response (${res.status}). Please refresh and try again.`);
+      }
       if (!res.ok) {
         throw new Error(data.message || "Failed to switch role");
       }
@@ -40,6 +46,19 @@ export default function Navbar() {
       setUserMenuOpen(false);
       setMobileOpen(false);
       toast.success(`Switched mode to ${targetRole}`);
+      const isProdDomain =
+        typeof window !== "undefined" &&
+        window.location.hostname.endsWith("guidebloc.com");
+      if (isProdDomain) {
+        const subUrl =
+          targetRole === "ADMIN"
+            ? "https://adm.guidebloc.com/dashboard"
+            : targetRole === "GUIDE"
+            ? "https://guide.guidebloc.com/dashboard/overview"
+            : "https://tourist.guidebloc.com/explore";
+        window.location.href = subUrl;
+        return;
+      }
       const targetUrl =
         targetRole === "ADMIN"
           ? "/admin/dashboard"
@@ -71,9 +90,12 @@ export default function Navbar() {
         setAvatar(user.avatar);
       }
       fetch("/api/users/profile")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return res.json();
+        })
         .then((data) => {
-          if (data.avatar) {
+          if (data?.avatar) {
             setAvatar(data.avatar);
           }
         })

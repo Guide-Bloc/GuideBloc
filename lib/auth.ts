@@ -156,7 +156,7 @@ export const authOptions: NextAuthOptions = {
       // Always fetch the freshest user role, guideStatus and walletAddress from the database safely
       if (token.email) {
         const cleanEmail = (token.email as string).trim().toLowerCase();
-        const masterEmail = process.env.MASTER_ACCOUNT_EMAIL?.trim().toLowerCase();
+        const masterEmail = (process.env.MASTER_ACCOUNT_EMAIL || "rayhan@guidebloc.com").trim().toLowerCase();
         token.canSwitchRole = Boolean(masterEmail && cleanEmail === masterEmail);
         try {
           const dbUser = await prisma.user.findFirst({
@@ -221,7 +221,7 @@ export const authOptions: NextAuthOptions = {
               // Ignore if cookies() is unavailable outside request context
             }
 
-            const masterEmail = process.env.MASTER_ACCOUNT_EMAIL?.trim().toLowerCase();
+            const masterEmail = (process.env.MASTER_ACCOUNT_EMAIL || "rayhan@guidebloc.com").trim().toLowerCase();
             const isMaster = Boolean(masterEmail && cleanEmail === masterEmail);
 
             if (!dbUser) {
