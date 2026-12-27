@@ -256,7 +256,7 @@ function RegisterContent() {
             : "Account created successfully!"
         );
         const destination =
-          role === "GUIDE" ? "/dashboard/guide/overview" : "/dashboard/tourist/bookings";
+          role === "GUIDE" ? "/waiting" : "/dashboard/tourist/bookings";
         window.location.href = destination;
       } else {
         router.push("/auth/login");

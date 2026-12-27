@@ -140,7 +140,14 @@ export async function middleware(req: NextRequest) {
         if (mainToken.role === "ADMIN" && mainTokenEmail === ADMIN_ALLOWED_EMAIL) {
           return NextResponse.redirect(new URL(`https://adm.guidebloc.com/dashboard${qs}`));
         }
-        if (mainToken.role === "GUIDE" || mainToken.role === "ADMIN") {
+        if (mainToken.role === "GUIDE") {
+          const target =
+            mainToken.guideStatus !== "APPROVED"
+              ? `https://guide.guidebloc.com/waiting${qs}`
+              : `https://guide.guidebloc.com/dashboard/overview${qs}`;
+          return NextResponse.redirect(new URL(target));
+        }
+        if (mainToken.role === "ADMIN") {
           return NextResponse.redirect(new URL(`https://guide.guidebloc.com/dashboard/overview${qs}`));
         }
         if (
@@ -165,7 +172,9 @@ export async function middleware(req: NextRequest) {
       if (tokenEmail !== ADMIN_ALLOWED_EMAIL || token.role !== "ADMIN") {
         const fallback =
           token.role === "GUIDE"
-            ? "https://guide.guidebloc.com/dashboard/overview"
+            ? token.guideStatus !== "APPROVED"
+              ? "https://guide.guidebloc.com/waiting"
+              : "https://guide.guidebloc.com/dashboard/overview"
             : token.role === "TOURIST"
             ? "https://tourist.guidebloc.com/dashboard/bookings"
             : "https://guidebloc.com/";
@@ -187,9 +196,24 @@ export async function middleware(req: NextRequest) {
     }
 
     if (isGuideSubdomain) {
+      const guideToken = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+      if (guideToken && guideToken.role === "GUIDE" && guideToken.guideStatus !== "APPROVED") {
+        if (pathname !== "/waiting") {
+          return NextResponse.redirect(new URL("/waiting", req.url));
+        }
+        return NextResponse.next();
+      }
+      if (pathname === "/waiting") {
+        if (!guideToken) {
+          return NextResponse.redirect(new URL("/auth/login", req.url));
+        }
+        if (guideToken.role === "TOURIST") {
+          return NextResponse.redirect(new URL("https://tourist.guidebloc.com/dashboard/bookings"));
+        }
+        return NextResponse.redirect(new URL("/dashboard/overview", req.url));
+      }
       if (pathname === "/") {
-        const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
-        if (token && (token.role === "GUIDE" || token.role === "ADMIN")) {
+        if (guideToken && (guideToken.role === "GUIDE" || guideToken.role === "ADMIN")) {
           return NextResponse.redirect(new URL("/dashboard/overview", req.url));
         }
         return NextResponse.rewrite(new URL("/freelancer", req.url));
@@ -210,6 +234,14 @@ export async function middleware(req: NextRequest) {
     }
 
     if (isTouristSubdomain) {
+      const touristToken = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+      if (touristToken && touristToken.role === "GUIDE") {
+        const target =
+          touristToken.guideStatus !== "APPROVED"
+            ? "https://guide.guidebloc.com/waiting"
+            : "https://guide.guidebloc.com/dashboard/overview";
+        return NextResponse.redirect(new URL(target));
+      }
       if (pathname === "/") {
         return NextResponse.rewrite(new URL("/explore", req.url));
       }
@@ -230,6 +262,23 @@ export async function middleware(req: NextRequest) {
   }
 
   // ─── 3. Role-Based Route Protection for Local / Active Platform ──────────
+  if (pathname === "/waiting") {
+    const token = await getToken({
+      req,
+      secret: process.env.NEXTAUTH_SECRET,
+    });
+    if (!token) {
+      return NextResponse.redirect(new URL("/auth/login", req.url));
+    }
+    if (token.role === "TOURIST") {
+      return NextResponse.redirect(new URL("/dashboard/tourist/bookings", req.url));
+    }
+    if (token.role === "GUIDE" && token.guideStatus === "APPROVED") {
+      return NextResponse.redirect(new URL("/dashboard/guide/overview", req.url));
+    }
+    return NextResponse.next();
+  }
+
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) {
     const token = await getToken({
       req,
@@ -240,6 +289,11 @@ export async function middleware(req: NextRequest) {
       const loginUrl = new URL("/auth/login", req.url);
       loginUrl.searchParams.set("callbackUrl", req.url);
       return NextResponse.redirect(loginUrl);
+    }
+
+    // Lock unapproved guides to /waiting on all dashboard routes (including meeting-point)
+    if (token.role === "GUIDE" && token.guideStatus !== "APPROVED") {
+      return NextResponse.redirect(new URL("/waiting", req.url));
     }
 
     // Rewrite clean subdomain paths:

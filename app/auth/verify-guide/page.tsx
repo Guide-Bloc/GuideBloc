@@ -109,8 +109,8 @@ function VerifyGuideContent() {
       try {
         localStorage.removeItem("guidebloc_role_intent");
       } catch {}
-      // Redirect to guide overview
-      window.location.href = "/dashboard/guide/overview";
+      // Redirect to guide waiting page until admin approves
+      window.location.href = "/waiting";
     } catch {
       toast.error("An error occurred while uploading. Please try again.");
       setLoading(false);
