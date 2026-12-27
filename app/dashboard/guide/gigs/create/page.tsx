@@ -782,27 +782,30 @@ function CreateGigContent() {
     <DashboardLayout role="guide">
       <div className="max-w-4xl mx-auto space-y-8 pb-20">
         
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-1.5 border border-primary/20">
-              <Sparkles className="w-3.5 h-3.5" /> Guide Creator Studio
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-dark-900 tracking-tight font-display">
-              Create New Tour Gig
-            </h1>
-            <p className="text-sm text-dark-500 mt-0.5">
-              Follow the guided steps below to craft a professional, high-converting tour listing.
-            </p>
+        {/* Top Header (Editorial, Containerless) */}
+        <div className="space-y-2 pt-1">
+          <div className="flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+              <Sparkles className="w-3.5 h-3.5" />
+              Guide Creator Studio
+            </span>
+
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard/guide/gigs")}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-dark-600 hover:text-dark-900 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to My Gigs</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => router.push("/dashboard/guide/gigs")}
-            className="text-xs font-bold text-dark-500 hover:text-dark-800 transition-colors self-start sm:self-auto cursor-pointer"
-          >
-            ✕ Exit to My Gigs
-          </button>
+          <h1 className="text-3xl sm:text-4xl font-black text-dark-900 tracking-tight font-display">
+            {editGigId ? "Edit Tour Gig" : "Create New Tour Gig"}
+          </h1>
+          <p className="text-sm sm:text-base text-dark-600 max-w-2xl leading-relaxed">
+            Follow the guided steps below to craft a professional, high-converting tour listing.
+          </p>
         </div>
 
         {/* Payout Destination Selector (Smart Account Gasless vs Custom Wallet/Exchange) */}
