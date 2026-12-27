@@ -189,7 +189,7 @@ export default function GuideOverviewPage() {
                   <StatCard
                     title="Total Earnings"
                     value={`$${stats.totalEarnings.toFixed(2)}`}
-                    subtitle="USDT (Lifetime)"
+                    subtitle="USD (Lifetime)"
                     change="Calculated"
                     positive
                     icon={DollarSign}
@@ -198,7 +198,7 @@ export default function GuideOverviewPage() {
                   <StatCard
                     title="Pending Release"
                     value={`$${stats.pendingRelease.toFixed(2)}`}
-                    subtitle="USDT"
+                    subtitle="USD"
                     change="Awaiting tour"
                     positive={false}
                     icon={TrendingUp}
@@ -324,7 +324,7 @@ export default function GuideOverviewPage() {
                     <div className="text-center">
                       <BarChart3 className="w-10 h-10 text-dark-300 mx-auto mb-2" />
                       <p className="text-dark-500 text-sm">Monthly chart will update dynamically based on completed bookings</p>
-                      <p className="text-xs text-dark-400 mt-1">Lifetime total: ${stats.totalEarnings.toFixed(2)} USDT</p>
+                      <p className="text-xs text-dark-400 mt-1">Lifetime total: ${stats.totalEarnings.toFixed(2)} USD</p>
                     </div>
                   </div>
                 </div>

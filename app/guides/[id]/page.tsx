@@ -217,7 +217,7 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Identity Verified
                     </li>
                     <li className="flex items-center gap-1.5 font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Decentralized Escrow Guarantee
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Protected Escrow Guarantee
                     </li>
                     <li className="flex items-center gap-1.5 font-medium">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> 100% Background Checked
@@ -236,7 +236,7 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
                   Tours & Experiences by {guide.name}
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-500 mt-0.5">
-                  Book direct with decentralized smart contract protection
+                  Book direct with GuideBloc payment protection
                 </p>
               </div>
               <span className="text-xs font-bold px-3 py-1 rounded-full bg-dark-100 text-dark-700">

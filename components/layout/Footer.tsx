@@ -28,35 +28,8 @@ export default function Footer() {
                 />
               </Link>
               <p className="text-sm text-dark-400 leading-relaxed">
-                Explore the world with local guides. Pay securely with crypto.
+                Explore the world with local guides. Book securely with protected escrow.
               </p>
-              
-              {/* Accepted Tokens & Avalanche Badges */}
-              <div className="flex gap-2 items-center">
-                <div className="bg-dark-800 border border-dark-700 hover:border-primary/50 p-2 rounded-xl flex items-center justify-center transition-all shadow-sm" title="USDT Accepted">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/0/01/USDT_Logo.png" alt="USDT" loading="lazy" decoding="async" className="h-5 w-5 object-contain" />
-                </div>
-                <div className="bg-dark-800 border border-dark-700 hover:border-primary/50 p-2 rounded-xl flex items-center justify-center transition-all shadow-sm" title="USDC Accepted">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Circle_USDC_Logo.svg/1280px-Circle_USDC_Logo.svg.png" alt="USDC" loading="lazy" decoding="async" className="h-5 w-5 object-contain" />
-                </div>
-                <div className="bg-dark-800 border border-dark-700 hover:border-primary/50 p-2 rounded-xl flex items-center justify-center transition-all shadow-sm" title="Avalanche C-Chain Supported">
-                  <img src="https://cryptologos.cc/logos/avalanche-avax-logo.png" alt="Avalanche" loading="lazy" decoding="async" className="h-5 w-5 object-contain" />
-                </div>
-              </div>
-
-              {/* Faucet Action Button */}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsFaucetOpen(true)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-primary/15 via-cyan-500/15 to-emerald-500/15 hover:from-primary/25 hover:via-cyan-500/25 hover:to-emerald-500/25 border border-primary/30 hover:border-primary text-xs font-semibold text-primary hover:text-white transition-all shadow-sm hover:shadow-primary/20 group"
-                  title="Claim free testnet USDC and USDT on Avalanche Fuji"
-                >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>Claim Testnet USDC / USDT</span>
-                  <Sparkles className="w-3.5 h-3.5 text-primary group-hover:rotate-12 transition-transform" />
-                </button>
-              </div>
 
               <div className="pt-2">
                 <a 
@@ -104,7 +77,7 @@ export default function Footer() {
                 <li><a href="mailto:admin@guidebloc.com" className="text-sm hover:text-primary transition-colors text-cyan-400 font-medium flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-cyan-400 inline-block" /> admin@guidebloc.com</a></li>
                 <li><a href="mailto:rayhan@guidebloc.com" className="text-sm hover:text-primary transition-colors text-cyan-400 font-medium flex items-center gap-1.5"><User className="w-3.5 h-3.5 text-cyan-400 inline-block" /> rayhan@guidebloc.com</a></li>
                 <li><Link href="/safety" className="text-sm hover:text-primary transition-colors">Safety &amp; Escrow</Link></li>
-                <li><Link href="/verify" className="text-sm hover:text-primary transition-colors">Verify On-Chain Proof</Link></li>
+                <li><Link href="/verify" className="text-sm hover:text-primary transition-colors">Verify Booking Receipt</Link></li>
                 <li><Link href="/terms-of-service" className="text-sm hover:text-primary transition-colors">Terms of Service</Link></li>
                 <li><Link href="/privacy-policy" className="text-sm hover:text-primary transition-colors">Privacy Policy</Link></li>
                 <li>
@@ -114,7 +87,7 @@ export default function Footer() {
                     className="text-sm hover:text-primary transition-colors text-emerald-400 font-medium flex items-center gap-1.5"
                   >
                     <Droplet className="w-3.5 h-3.5 inline-block text-emerald-400" />
-                    Testnet Faucet (USDC/USDT)
+                    Testnet Demo Balance
                   </button>
                 </li>
               </ul>
@@ -126,7 +99,7 @@ export default function Footer() {
               &copy; {new Date().getFullYear()} GuideBloc. All rights reserved.
             </p>
             <p className="text-sm text-dark-500">
-              Built with <HeartFilledIcon className="w-3.5 h-3.5 text-danger inline-block" /> - Where Adventure Meets Web3
+              Built with <HeartFilledIcon className="w-3.5 h-3.5 text-danger inline-block" /> - Trusted Local Travel Worldwide
             </p>
           </div>
         </div>

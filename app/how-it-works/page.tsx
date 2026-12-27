@@ -52,14 +52,14 @@ const TOURIST_STEPS: TutorialStep[] = [
   },
   {
     step: "Step 02",
-    title: "Fund Your Smart Wallet with USDC or USDT",
-    subtitle: "Copy your Smart Account address or scan its QR code from any wallet or exchange.",
+    title: "Top Up Your GuideBloc Wallet (USD)",
+    subtitle: "Copy your wallet address or scan its QR code to add USD balance anytime.",
     icon: Wallet,
     accent: "bg-indigo-50 text-indigo-600 border-indigo-200",
     checklist: [
-      "Switch between Testnet (Sepolia) and Mainnet (Avalanche C-Chain) using the bottom-right network switcher.",
       "Open Wallet → click Copy or QR Code to display your scannable deposit address.",
-      "Send USDC or USDT on the matching network—gas fees for bookings are sponsored automatically.",
+      "Add USD balance to your GuideBloc Wallet—platform network fees for bookings are covered automatically.",
+      "You can also visit the dedicated Wallet & Verification pages anytime for full transaction details.",
     ],
     ctaLabel: "Open Wallet",
     ctaHref: "/dashboard/tourist/wallet",
@@ -73,7 +73,7 @@ const TOURIST_STEPS: TutorialStep[] = [
     checklist: [
       "Browse tours on Explore and inspect each guide's Identity KYC and Local Guide License badges.",
       "Select your tour date, start time, and guest count, then click Book Now.",
-      "Confirm the 1-click Passkey transaction—your payment is safely locked in the Smart Contract Escrow (never sent upfront).",
+      "Confirm the 1-click Passkey payment—your funds are safely held in Protected Escrow (never sent upfront).",
     ],
     ctaLabel: "Explore Tours",
     ctaHref: "/explore",
@@ -87,7 +87,7 @@ const TOURIST_STEPS: TutorialStep[] = [
     checklist: [
       "Immediately after payment, view your white-and-blue GuideBloc Tour Ticket on screen or anytime in My Bookings.",
       "Check your email inbox for your official PDF Receipt and click Add Tour to Google Calendar (or open the .ics attachment).",
-      "Use the Verify link on your ticket to inspect the live on-chain transaction on /verify.",
+      "Use the Verify link on your ticket to inspect your official transaction receipt on /verify.",
     ],
     ctaLabel: "View My Bookings",
     ctaHref: "/dashboard/tourist/bookings",
@@ -103,7 +103,7 @@ const TOURIST_STEPS: TutorialStep[] = [
       "During the tour, optionally enable Emergency Safety Live Share (automatically wiped once the tour ends).",
       "When finished, scan your guide's completion QR code or confirm completion to release escrow—or cancel/dispute under tiered protection rules.",
     ],
-    ctaLabel: "Verify On-Chain Proof",
+    ctaLabel: "Verify Booking Receipt",
     ctaHref: "/verify",
   },
 ];
@@ -125,14 +125,14 @@ const GUIDE_STEPS: TutorialStep[] = [
   },
   {
     step: "Step 02",
-    title: "Activate Your Smart Wallet for Instant Payouts",
-    subtitle: "Receive 90% of every booking directly in USDC or USDT with zero seed-phrase management.",
+    title: "Activate Your GuideBloc Wallet for Instant Payouts",
+    subtitle: "Receive 90% of every booking in USD with biometric Passkey security and zero seed phrases.",
     icon: Wallet,
     accent: "bg-blue-50 text-blue-600 border-blue-200",
     checklist: [
-      "Go to Wallet in your Guide dashboard and activate your Passkey Smart Account.",
-      "You can also choose a custom payout address per gig when creating your tour.",
-      "Use QR Code or Gasless Send anytime to withdraw your earnings to any personal wallet or exchange.",
+      "Go to Wallet in your Guide dashboard and activate your Passkey Wallet.",
+      "You can also link a custom payout address per gig when creating your tour.",
+      "Use QR Code or Send anytime to transfer your earnings to your personal account or exchange.",
     ],
     ctaLabel: "Open Guide Wallet",
     ctaHref: "/dashboard/guide/wallet",
@@ -140,13 +140,13 @@ const GUIDE_STEPS: TutorialStep[] = [
   {
     step: "Step 03",
     title: "Create & Publish Your Tour Gig with Map Pin",
-    subtitle: "Showcase your itinerary, set transparent pricing, and pin the exact meeting location.",
+    subtitle: "Showcase your itinerary, set transparent USD pricing, and pin the exact meeting location.",
     icon: MapPin,
     accent: "bg-indigo-50 text-indigo-600 border-indigo-200",
     checklist: [
       "Open Gigs from the top navbar and create your tour listing with photos, duration, max guests, and category.",
       "Pin the exact Meeting Point on the interactive map so travelers can navigate directly via Google Maps.",
-      "Publish your gig so global travelers on Mainnet or Testnet can discover and book it.",
+      "Publish your gig so global travelers can discover and book it immediately.",
     ],
     ctaLabel: "Manage Gigs",
     ctaHref: "/dashboard/guide/gigs",
@@ -158,7 +158,7 @@ const GUIDE_STEPS: TutorialStep[] = [
     icon: QrCode,
     accent: "bg-amber-50 text-amber-700 border-amber-200",
     checklist: [
-      "Receive an instant email and dashboard alert as soon as the traveler's USDC/USDT is locked in escrow.",
+      "Receive an instant email and dashboard alert as soon as the traveler's payment is secured in escrow.",
       "Coordinate with your traveler via in-app Messages and meet at the pinned Meeting Point.",
       "Tap Start Tour when you meet up so the booking enters IN_PROGRESS status.",
     ],
@@ -209,7 +209,7 @@ export default function TutorialPage() {
             Guide<span className="text-primary">Bloc.</span> User Tutorial
           </h1>
           <p className="text-base sm:text-lg text-dark-200 max-w-2xl mx-auto leading-relaxed">
-            Follow our interactive step-by-step walkthrough for Travelers and Local Tour Guides—from 1-click Passkey Smart Wallet setup to on-chain escrow settlement.
+            Follow our interactive step-by-step walkthrough for Travelers and Local Tour Guides—from 1-click Passkey Wallet setup to protected escrow payouts.
           </p>
 
           {/* Role Toggle Tabs */}
@@ -283,7 +283,7 @@ export default function TutorialPage() {
               <p className="text-sm sm:text-base text-dark-600 leading-relaxed">
                 {isTourist
                   ? "Use your Passkey Smart Wallet to book verified local guides in one click, receive your official Tour Ticket and Google Calendar invite, and stay protected with GPS Meeting Points and Live Safety Share."
-                  : "Verify your identity and local guide license, publish your tour with an interactive Meeting Point map pin, and collect 90% instant USDC/USDT payouts the moment your tour completes."}
+                  : "Verify your identity and local guide license, publish your tour with an interactive Meeting Point map pin, and collect 90% instant USD payouts the moment your tour completes."}
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
                 <Link

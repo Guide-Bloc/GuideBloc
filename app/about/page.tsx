@@ -38,7 +38,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-lg sm:text-xl text-dark-300 max-w-3xl mx-auto leading-relaxed font-sans">
-            Where authentic Southeast Asian exploration meets Web3 financial technology. Eliminating booking scams and cross-border payment friction through ERC-4337 Passkey Smart Accounts, automated Avalanche escrow, and instant guide payouts.
+            Where authentic Southeast Asian exploration meets modern travel payment protection. Eliminating booking scams and cross-border payment friction with biometric Passkey security, automated escrow, and instant guide payouts.
           </p>
         </HeroReveal>
 
@@ -75,15 +75,15 @@ export default function AboutPage() {
                 Traditional online travel agencies (OTAs) charge predatory 25% to 40% commissions and hold local guide earnings for weeks through slow cross-border wire transfers. Travelers risk cancellation scams, while local guides struggle with platform delays.
               </p>
               <p className="text-dark-600 leading-relaxed text-base sm:text-lg">
-                GuideBloc reimagines travel commerce across Southeast Asia (SEA) by replacing middlemen with ERC-4337 Passkey Smart Accounts and decentralized smart contract escrows on Avalanche C-Chain. With 1-click gasless USDC/USDT bookings, tiered on-chain refund rules, temporary Live Safety Share, and QR mutual handshakes, funds release directly to local guides the second a tour finishes.
+                GuideBloc reimagines travel commerce across Southeast Asia (SEA) by replacing middlemen with biometric Passkey Wallets and automated protected escrow. With 1-click USD bookings, tiered refund rules, temporary Live Safety Share, and QR mutual handshakes, funds release directly to local guides the second a tour finishes.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-5">
               {[
                 { icon: Globe, title: "Southeast Asia", desc: "Primary SEA travel hubs", gradient: "from-primary/15 via-primary/5 to-transparent", color: "bg-primary/10 text-primary border-primary/20" },
-                { icon: Fingerprint, title: "ERC-4337", desc: "1-click Passkey Smart Wallet", gradient: "from-emerald-500/15 via-emerald-500/5 to-transparent", color: "bg-emerald-50 text-emerald-600 border-emerald-200/60" },
-                { icon: Zap, title: "0 Delay", desc: "Instant USDC/USDT payouts", gradient: "from-amber-500/15 via-amber-500/5 to-transparent", color: "bg-amber-50 text-amber-600 border-amber-200/60" },
+                { icon: Fingerprint, title: "Passkey", desc: "1-click Biometric Wallet", gradient: "from-emerald-500/15 via-emerald-500/5 to-transparent", color: "bg-emerald-50 text-emerald-600 border-emerald-200/60" },
+                { icon: Zap, title: "0 Delay", desc: "Instant USD payouts", gradient: "from-amber-500/15 via-amber-500/5 to-transparent", color: "bg-amber-50 text-amber-600 border-amber-200/60" },
                 { icon: Scale, title: "90% Net", desc: "Kept by local guides", gradient: "from-rose-500/15 via-rose-500/5 to-transparent", color: "bg-rose-50 text-rose-600 border-rose-200/60" },
               ].map((stat) => (
                 <div key={stat.title} className="relative bg-white p-7 rounded-3xl border border-dark-100 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgb(29,78,216,0.08)] hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden text-center">

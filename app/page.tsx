@@ -428,13 +428,13 @@ export default function HomePage() {
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider shadow-xs">
               <ShieldCheck className="w-4 h-4 text-primary" />
-              <span>Decentralized Escrow Protection</span>
+              <span>Protected Escrow Guarantee</span>
             </div>
             <h2 className="text-3xl md:text-5xl font-black text-dark-900 tracking-tight font-display">
               Why Travelers & Guides Trust Guide<span className="text-primary">Bloc.</span>
             </h2>
             <p className="text-dark-500 text-base md:text-lg leading-relaxed max-w-2xl mx-auto font-normal">
-              We leverage Avalanche C-Chain smart contract technology to ensure 100% payout security, zero upfront payment risk, and seamless peer-to-peer travel.
+              We use automated escrow protection to ensure 100% payout security, zero upfront payment risk, and seamless peer-to-peer travel.
             </p>
           </div>
 
@@ -447,9 +447,9 @@ export default function HomePage() {
               <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mb-6 shadow-xs group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300">
                 <Lock className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Smart Contract Escrow</h3>
+              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Protected Escrow</h3>
               <p className="text-dark-500 text-sm leading-relaxed">
-                Tour funds remain safely locked in a smart contract and are only released to the guide once you complete your trip.
+                Tour funds remain safely held in escrow and are only released to the guide once you complete your trip.
               </p>
             </div>
 
@@ -461,7 +461,7 @@ export default function HomePage() {
               </div>
               <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Escrow Dispute Protection</h3>
               <p className="text-dark-500 text-sm leading-relaxed">
-                Cryptographic transaction verification helps prevent fake payment receipts, chargeback scams, and unauthorized cancellations.
+                Verified digital receipts prevent fake payment proofs, chargeback fraud, and unauthorized cancellations.
               </p>
             </div>
 
@@ -485,7 +485,7 @@ export default function HomePage() {
               </div>
               <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">Low 10% Platform Fee</h3>
               <p className="text-dark-500 text-sm leading-relaxed">
-                Guides keep 90% of their earnings with automatic Avalanche stablecoin payouts directly to their Web3 EVM wallet.
+                Guides keep 90% of their earnings with automatic USD payouts directly to their GuideBloc Wallet.
               </p>
             </div>
 
@@ -603,7 +603,7 @@ export default function HomePage() {
                 {[
                   { icon: Search, title: "Discover", desc: "Browse tours by destination, category, or rating." },
                   { icon: Calendar, title: "Book", desc: "Choose your date, group size, and confirm." },
-                  { icon: CreditCard, title: "Pay with Crypto", desc: "Settle securely with USDT/USDC on Avalanche C-Chain." },
+                  { icon: CreditCard, title: "Pay with Escrow", desc: "Settle securely in USD with zero hidden fees." },
                 ].map((step, i) => (
                   <div key={step.title} className="flex gap-4">
                     <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
@@ -630,7 +630,7 @@ export default function HomePage() {
                 {[
                   { icon: MapPin, title: "List Your Tour", desc: "Create gigs with photos, pricing, and details." },
                   { icon: Users, title: "Accept Bookings", desc: "Review requests and manage your schedule." },
-                  { icon: Wallet, title: "Get Paid", desc: "Receive USDT/USDC directly to your wallet." },
+                  { icon: Wallet, title: "Get Paid", desc: "Receive instant USD payouts directly to your wallet." },
                 ].map((step, i) => (
                   <div key={step.title} className="flex gap-4">
                     <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
@@ -736,7 +736,7 @@ export default function HomePage() {
               Loved by Travelers & Guides
             </h2>
             <p className="text-dark-500 text-base md:text-lg leading-relaxed font-sans">
-              Reviews from completed smart contract escrow bookings.
+              Reviews from completed escrow-protected bookings.
             </p>
           </div>
 

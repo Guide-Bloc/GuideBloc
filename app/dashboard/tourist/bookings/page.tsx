@@ -234,7 +234,7 @@ export default function TouristBookingsPage() {
 
   const handleCancelBooking = async (bookingId: string) => {
     setIsProcessing(bookingId);
-    const toastId = toast.info("Processing cancellation and on-chain escrow refund...");
+    const toastId = toast.info("Processing cancellation and escrow refund...");
     
     try {
       const res = await fetch(`/api/bookings/${bookingId}`, {
@@ -253,7 +253,7 @@ export default function TouristBookingsPage() {
         setCancelConfirmBooking(null);
         toast.success(
           updated.refundTxHash
-            ? "Booking cancelled & refunded on-chain!"
+            ? "Booking cancelled & refunded to your wallet!"
             : "Booking cancelled successfully!",
           { id: toastId }
         );
@@ -426,7 +426,7 @@ export default function TouristBookingsPage() {
                         <span style="color: #64748b;">Booking ID</span>
                         <span style="font-weight: 600; color: #0f172a; font-family: 'SF Mono', 'Courier New', monospace; font-size: 10px;">${booking.id}</span>
                         <span style="color: #64748b;">Method</span>
-                        <span style="font-weight: 700; color: #4f46e5;">Crypto Escrow (USDC/USDT)</span>
+                        <span style="font-weight: 700; color: #4f46e5;">Protected Escrow (USD)</span>
                         <span style="color: #64748b;">Network</span>
                         <span style="font-weight: 600; color: #0f172a;">${booking.paymentNetwork || 'Avalanche C-Chain'}</span>
                         <span style="color: #64748b;">Date</span>
@@ -1425,7 +1425,7 @@ export default function TouristBookingsPage() {
                       Your Active Refund Tier ({activeTier.label})
                     </p>
                     <p className="text-sm font-black text-dark-900">
-                      ${refundUsd} USDC ({activeTier.touristPct}% Refund to Your Wallet)
+                      ${refundUsd} USD ({activeTier.touristPct}% Refund to Your Wallet)
                     </p>
                     {activeTier.guidePct > 0 && (
                       <p className="text-dark-600">

@@ -71,7 +71,7 @@ export default function AuthVisualSide({
 
             {/* Subtitle */}
             <p className="hidden sm:block text-white/90 text-sm sm:text-base leading-relaxed max-w-md drop-shadow-xs">
-              Explore hidden emerald bays, lantern towns, and authentic street food tours backed by smart-contract escrow.
+              Explore hidden emerald bays, lantern towns, and authentic street food tours backed by protected escrow.
             </p>
 
             {/* Destination Pills (Desktop) */}

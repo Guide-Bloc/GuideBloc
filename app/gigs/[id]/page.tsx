@@ -537,7 +537,7 @@ export default function GigDetailPage() {
                 </div>
                 <div className="absolute top-4 right-4 z-10">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                    ≈ {gig.priceUSD.toFixed(0)} USDT
+                    ${gig.priceUSD.toFixed(0)} USD
                   </span>
                 </div>
                 {gig.images.length > 1 && (
@@ -583,12 +583,7 @@ export default function GigDetailPage() {
                   <CategoryIcon category={gig.category} className="w-3.5 h-3.5" /> {gig.category}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                  <img 
-                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Circle_USDC_Logo.svg/1280px-Circle_USDC_Logo.svg.png" 
-                    alt="USDC" 
-                    className="w-3.5 h-3.5 object-contain inline-block" 
-                  />
-                  ≈ {totalPrice.toFixed(0)} USDC / USDT
+                  ${totalPrice.toFixed(0)} USD
                 </span>
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-dark-900 mb-4">{gig.title}</h1>
@@ -864,12 +859,7 @@ export default function GigDetailPage() {
 
               <div className="flex items-center gap-2 text-sm">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                  <img 
-                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Circle_USDC_Logo.svg/1280px-Circle_USDC_Logo.svg.png" 
-                    alt="USDC" 
-                    className="w-3.5 h-3.5 object-contain inline-block" 
-                  />
-                  ≈ {basePerPersonPrice.toFixed(0)} USDC / USDT
+                  ${basePerPersonPrice.toFixed(0)} USD
                 </span>
                 <span className="text-dark-400 text-xs">per person</span>
               </div>
@@ -945,11 +935,6 @@ export default function GigDetailPage() {
                     <span>-${discountAmount.toFixed(2)}</span>
                   </div>
                 )}
-
-                <div className="flex justify-between text-xs text-dark-500">
-                  <span>Crypto equivalent</span>
-                  <span className="text-secondary font-bold">{totalPrice.toFixed(2)} USDT</span>
-                </div>
 
                 <div className="flex justify-between font-bold text-dark-900 pt-2 border-t border-dark-100 text-base">
                   <span>Total Due</span>
@@ -1213,7 +1198,7 @@ export default function GigDetailPage() {
             </div>
             
             <h2 className="text-2xl font-bold text-center text-dark-900 mb-2">Payment Successful!</h2>
-            <p className="text-center text-dark-500 mb-6">Your funds are securely locked in the smart contract escrow.</p>
+            <p className="text-center text-dark-500 mb-6">Your payment is safely held in protected escrow until your tour completes.</p>
             
             <div className="bg-dark-50 rounded-xl p-5 mb-6 space-y-3">
               <div className="flex items-center gap-2 text-dark-900 font-semibold mb-2">
@@ -1233,10 +1218,10 @@ export default function GigDetailPage() {
               </div>
               <div className="border-t border-dark-200 my-2 pt-2 flex justify-between text-sm font-bold text-dark-900">
                 <span>Total Paid</span>
-                <span className="text-secondary">{totalPrice.toFixed(0)} USDC</span>
+                <span className="text-secondary">${totalPrice.toFixed(2)} USD</span>
               </div>
               <div className="text-[10px] text-dark-400 font-mono break-all mt-2 pt-2 border-t border-dark-100">
-                Tx: {txHash}
+                Ref: {txHash}
               </div>
             </div>
             
@@ -1268,7 +1253,7 @@ export default function GigDetailPage() {
         guideAddress={gig?.payoutAddress || gig?.guide?.walletAddress || undefined}
         onConfirm={async (hash, network) => {
           setTxHash(hash);
-          const toastId = toast.loading("Confirming booking on-chain and generating receipt...");
+          const toastId = toast.loading("Confirming booking and generating receipt...");
           try {
             if (currentBookingId) {
               const patchRes = await fetch(`/api/bookings/${currentBookingId}`, {

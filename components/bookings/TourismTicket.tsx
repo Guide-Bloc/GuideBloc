@@ -161,7 +161,7 @@ export default function TourismTicket({
                 Escrow Protected
               </p>
               <p className="font-mono font-black text-blue-700 text-sm sm:text-base">
-                ${Number(totalPriceUSD || 0).toFixed(2)} {tokenSymbol || "USDC"}
+                ${Number(totalPriceUSD || 0).toFixed(2)} USD
               </p>
             </div>
 

@@ -159,7 +159,7 @@ export default function GuideBookingsPage() {
             { label: "Pending Requests", count: pendingCount, color: "bg-yellow-500" },
             { label: "Confirmed Tours", count: confirmedCount, color: "bg-blue-500" },
             { label: "Completed Tours", count: completedCount, color: "bg-green-500" },
-            { label: "Total Completed Revenue", count: `${totalRevenue.toFixed(2)} USDC`, color: "bg-secondary" },
+            { label: "Total Completed Revenue", count: `$${totalRevenue.toFixed(2)} USD`, color: "bg-secondary" },
           ].map((stat) => (
             <div key={stat.label} className="card p-4">
               <div className={`w-2 h-2 rounded-full ${stat.color} mb-2`} />
@@ -242,7 +242,7 @@ export default function GuideBookingsPage() {
                           Earnings
                         </p>
                         <p className="font-mono font-black text-emerald-600 text-sm">
-                          {totalGuide.toFixed(2)} USDC
+                          ${totalGuide.toFixed(2)} USD
                         </p>
                       </div>
                       <span className="px-3.5 py-2 rounded-xl bg-dark-50 group-hover:bg-primary group-hover:text-white text-dark-700 text-xs font-bold transition-colors whitespace-nowrap">
