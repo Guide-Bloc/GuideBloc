@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getNetworkConfig, getExplorerTxLink } from "@/lib/crypto/networkConfig";
+import AdminGuideReports from "@/components/admin/AdminGuideReports";
 
 export const dynamic = "force-dynamic";
 
@@ -424,6 +425,9 @@ export default async function AdminDashboardPage() {
                 </div>
               )}
             </div>
+
+            {/* Guide Performance Reports Moderation */}
+            <AdminGuideReports />
 
             {/* Platform Feedback Reviews Feed */}
             <div className="card p-6 space-y-4">

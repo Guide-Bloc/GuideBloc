@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { 
   CheckCircle, MapPin, Calendar, ExternalLink, Download, Loader2, 
   MessageSquare, Compass, X, Star, Upload, ChevronDown, Trash2, 
-  ShieldCheck, Clock, FileCheck, QrCode, AlertTriangle, Mail, Ticket 
+  ShieldCheck, Clock, FileCheck, QrCode, AlertTriangle, Mail, Ticket, Flag 
 } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
@@ -19,6 +19,7 @@ import MeetInterface from "@/components/meet/MeetInterface";
 import TourVerificationModal from "@/components/verification/TourVerificationModal";
 import TipModal from "@/components/payment/TipModal";
 import TourismTicket from "@/components/bookings/TourismTicket";
+import ReportGuideModal from "@/components/reports/ReportGuideModal";
 import { getExplorerTxLink, getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 function formatRemainingTime(expiresAt?: string, createdAt?: string): string {
@@ -74,6 +75,7 @@ export default function TouristBookingsPage() {
 
   // Dispute modal states (optional photo evidence per specification)
   const [disputeBooking, setDisputeBooking] = useState<any | null>(null);
+  const [reportBooking, setReportBooking] = useState<any | null>(null);
   const [ticketBooking, setTicketBooking] = useState<any | null>(null);
   const [disputeReason, setDisputeReason] = useState("");
   const [disputePhoto, setDisputePhoto] = useState("");
@@ -946,6 +948,18 @@ export default function TouristBookingsPage() {
                                 </button>
                               )}
 
+                              {["CONFIRMED", "PAID", "FUNDED", "IN_PROGRESS", "COMPLETED"].includes(booking.status) && (
+                                <button
+                                  onClick={() => {
+                                    setReportBooking(booking);
+                                    setOpenDropdownId(null);
+                                  }}
+                                  className="w-full text-left px-4 py-2.5 text-xs text-dark-200 hover:bg-dark-800 flex items-center gap-2 cursor-pointer font-medium transition-colors border-t border-dark-800/80"
+                                >
+                                  <Flag className="w-3.5 h-3.5 text-amber-400" /> Report Guide
+                                </button>
+                              )}
+
                               {["CANCELLED", "REJECTED"].includes(booking.status) && (
                                 <button
                                   onClick={() => {
@@ -1494,6 +1508,18 @@ export default function TouristBookingsPage() {
             />
           </div>
         </div>
+      )}
+
+      {/* Report Guide Performance Modal */}
+      {reportBooking && (
+        <ReportGuideModal
+          isOpen={Boolean(reportBooking)}
+          onClose={() => setReportBooking(null)}
+          guideId={reportBooking.guideId || reportBooking.gig?.guideId || reportBooking.guide?.id || ""}
+          guideName={reportBooking.guideName || reportBooking.guide?.name || "Guide"}
+          bookingId={reportBooking.id}
+          tourTitle={reportBooking.tourName || reportBooking.gig?.title}
+        />
       )}
     </DashboardLayout>
   );

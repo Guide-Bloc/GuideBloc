@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import { getCountryFlag, formatCurrency } from "@/lib/utils";
 import { SocialLinksBadges } from "@/components/profile/SocialLinks";
+import ReportGuideButton from "@/components/reports/ReportGuideButton";
 
 export const dynamic = "force-dynamic";
 
@@ -151,9 +152,12 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
                 >
                   <MessageSquare className="w-4 h-4" /> Message Guide
                 </Link>
-                <span className="text-[11px] text-dark-400 font-medium hidden sm:inline-block">
-                  Usually replies within 1 hour
-                </span>
+                <div className="flex flex-col sm:items-end gap-1.5">
+                  <span className="text-[11px] text-dark-400 font-medium hidden sm:inline-block">
+                    Usually replies within 1 hour
+                  </span>
+                  <ReportGuideButton guideId={guide.id} guideName={guide.name} />
+                </div>
               </div>
             </div>
 

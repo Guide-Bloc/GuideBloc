@@ -76,6 +76,8 @@ model User {
   mails               Mail[]
   warnings            Warning[]
   platformReviews     PlatformReview[] @relation("PlatformReviewGiver")
+  reportsFiled        GuideReport[]    @relation("GuideReportReporter")
+  reportsReceived     GuideReport[]    @relation("GuideReportTarget")
 
   @@map("users")
 }
@@ -197,6 +199,8 @@ model Booking {
   conversations   Conversation[]
   meetSession     MeetSession?
   escrowPayout    EscrowPayout?
+
+  guideReports        GuideReport[]
 
   @@map("bookings")
 }
@@ -517,4 +521,25 @@ model PlatformReview {
   reviewer   User     @relation("PlatformReviewGiver", fields: [reviewerId], references: [id], onDelete: Cascade)
 
   @@map("platform_reviews")
+}
+
+model GuideReport {
+  id          String   @id @default(cuid())
+  reporterId  String
+  guideId     String
+  bookingId   String?
+  category    String
+  description String
+  evidenceUrl String?
+  status      String   @default("OPEN") // OPEN, WARNING_ISSUED, BLOCKED, DISMISSED
+  adminNote   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reporter    User     @relation("GuideReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  guide       User     @relation("GuideReportTarget", fields: [guideId], references: [id], onDelete: Cascade)
+  booking     Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@unique([reporterId, bookingId])
+  @@map("guide_reports")
 }
