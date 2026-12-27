@@ -15,83 +15,109 @@ export default async function AdminDashboardPage() {
     redirect("/auth/login");
   }
 
-  // 1. Core KPIs
-  const totalUsers = await prisma.user.count();
-  const activeGigs = await prisma.gig.count({ where: { isActive: true } });
-  const totalBookings = await prisma.booking.count();
+  // 1-5. Run all core DB KPIs & feeds in parallel with safe fallback so Worker never crashes
+  let totalUsers = 0;
+  let activeGigs = 0;
+  let totalBookings = 0;
+  let platformRevenue = 0;
+  let totalEscrowLocked = 0;
+  let dailyVolume = 0;
+  let openDisputesCount = 0;
+  let disputedBookingsList: any[] = [];
+  let liveSafetyShares: any[] = [];
+  let platformReviewsList: any[] = [];
+  let revenueGroup: any[] = [];
 
-  const revenueSum = await prisma.platformRevenue.aggregate({
-    _sum: { amountUSDT: true },
-  });
-  const platformRevenue = revenueSum._sum.amountUSDT || 0;
-
-  // 2. Escrow & Daily Volume Logic
-  const escrowBookings = await prisma.booking.findMany({
-    where: {
-      status: { in: ["CONFIRMED", "PAID", "DISPUTED"] },
-    },
-    select: { totalPriceUSD: true },
-  });
-  const totalEscrowLocked = escrowBookings.reduce((sum, b) => sum + b.totalPriceUSD, 0);
-
-  const dailyVolumeAggregate = await prisma.booking.aggregate({
-    where: {
-      createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-      status: { in: ["CONFIRMED", "PAID", "COMPLETED"] },
-    },
-    _sum: { totalPriceUSD: true },
-  });
-  const dailyVolume = dailyVolumeAggregate._sum.totalPriceUSD || 0;
-
-  // 3. Platform Disputes Feed
-  const openDisputesCount = await prisma.booking.count({
-    where: { status: "DISPUTED" },
-  });
-
-  const disputedBookingsList = await prisma.booking.findMany({
-    where: { status: "DISPUTED" },
-    include: {
-      gig: {
-        select: {
-          title: true,
-          guide: { select: { name: true, email: true } },
+  try {
+    const [
+      usersCount,
+      gigsCount,
+      bookingsCount,
+      revSum,
+      escrowBookings,
+      dailyVolAgg,
+      disputesCount,
+      disputesList,
+      safetyShares,
+      reviewsList,
+      revGroup,
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.gig.count({ where: { isActive: true } }),
+      prisma.booking.count(),
+      prisma.platformRevenue.aggregate({ _sum: { amountUSDT: true } }),
+      prisma.booking.findMany({
+        where: { status: { in: ["CONFIRMED", "PAID", "DISPUTED"] } },
+        select: { totalPriceUSD: true },
+      }),
+      prisma.booking.aggregate({
+        where: {
+          createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+          status: { in: ["CONFIRMED", "PAID", "COMPLETED"] },
         },
-      },
-      tourist: { select: { name: true, email: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 5,
-  });
-
-  // 4. Fetch Active Tourist Safety Live Shares
-  const liveSafetyShares = await prisma.booking.findMany({
-    where: {
-      safetyShareActive: true,
-      safetyShareToken: { not: null },
-      status: { in: ["CONFIRMED", "PAID", "IN_PROGRESS"] },
-    },
-    include: {
-      gig: {
-        select: {
-          title: true,
-          location: true,
-          guide: { select: { name: true } },
+        _sum: { totalPriceUSD: true },
+      }),
+      prisma.booking.count({ where: { status: "DISPUTED" } }),
+      prisma.booking.findMany({
+        where: { status: "DISPUTED" },
+        include: {
+          gig: {
+            select: {
+              title: true,
+              guide: { select: { name: true, email: true } },
+            },
+          },
+          tourist: { select: { name: true, email: true } },
         },
-      },
-      tourist: { select: { name: true, email: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-  });
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+      prisma.booking.findMany({
+        where: {
+          safetyShareActive: true,
+          safetyShareToken: { not: null },
+          status: { in: ["CONFIRMED", "PAID", "IN_PROGRESS"] },
+        },
+        include: {
+          gig: {
+            select: {
+              title: true,
+              location: true,
+              guide: { select: { name: true } },
+            },
+          },
+          tourist: { select: { name: true, email: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      }),
+      prisma.platformReview.findMany({
+        include: {
+          reviewer: { select: { name: true, email: true, avatar: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+      prisma.platformRevenue.groupBy({
+        by: ["source"],
+        _sum: { amountUSDT: true },
+      }),
+    ]);
 
-  // 5. Fetch Platform Reviews
-  const platformReviewsList = await prisma.platformReview.findMany({
-    include: {
-      reviewer: { select: { name: true, email: true, avatar: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 5,
-  });
+    totalUsers = usersCount;
+    activeGigs = gigsCount;
+    totalBookings = bookingsCount;
+    platformRevenue = revSum._sum.amountUSDT || 0;
+    totalEscrowLocked = escrowBookings.reduce((sum, b) => sum + b.totalPriceUSD, 0);
+    dailyVolume = dailyVolAgg._sum.totalPriceUSD || 0;
+    openDisputesCount = disputesCount;
+    disputedBookingsList = disputesList;
+    liveSafetyShares = safetyShares;
+    platformReviewsList = reviewsList;
+    revenueGroup = revGroup;
+  } catch (dbErr) {
+    console.error("Admin dashboard DB query error:", dbErr);
+  }
 
   // 4. Platform Treasury Wallet Monitoring (Avalanche C-Chain RPC)
   const treasuryAddress = process.env.TREASURY_ADDRESS || process.env.NEXT_PUBLIC_PLATFORM_TREASURY || "0x079D9c349741C27565ee04e31E4174F640F512aE";
@@ -112,6 +138,7 @@ export default async function AdminDashboardPage() {
         id: 1,
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(3000),
     });
     if (rpcResponse.ok) {
       const rpcData = await rpcResponse.json();
@@ -130,7 +157,10 @@ export default async function AdminDashboardPage() {
       ? `https://api.snowtrace.io/api?module=account&action=txlist&address=${treasuryAddress}&startblock=0&endblock=99999999&page=1&offset=5&sort=desc`
       : `https://api-testnet.snowtrace.io/api?module=account&action=txlist&address=${treasuryAddress}&startblock=0&endblock=99999999&page=1&offset=5&sort=desc`;
 
-    const scanResponse = await fetch(scanUrl, { cache: "no-store" });
+    const scanResponse = await fetch(scanUrl, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
     if (scanResponse.ok) {
       const scanData = await scanResponse.json();
       if (scanData.status === "1" && Array.isArray(scanData.result)) {
@@ -146,14 +176,6 @@ export default async function AdminDashboardPage() {
   } catch (err) {
     console.error("Treasury transaction list fetch error:", err);
   }
-
-
-
-  // 5. Revenue Source Breakdown
-  const revenueGroup = await prisma.platformRevenue.groupBy({
-    by: ["source"],
-    _sum: { amountUSDT: true },
-  });
 
   const breakdownMap: Record<string, { label: string; color: string }> = {
     BOOKING_COMMISSION: { label: "Booking Commission (10%)", color: "bg-primary" },
