@@ -239,7 +239,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-blue-200/80 text-blue-700 shadow-xs text-xs font-bold self-start sm:self-auto">
-          <Sparkles className="w-3.5 h-3.5" /> {netCfg.badgeLabel}
+          <Sparkles className="w-3.5 h-3.5" /> {/testnet|sepolia|fuji|sandbox/i.test(netCfg.badgeLabel) ? "Sandbox USD Account" : "Protected USD Account"}
         </span>
       </div>
 
@@ -566,7 +566,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
                 </div>
                 <div>
                   <h3 className="font-bold text-dark-900 text-sm">Deposit &amp; Receive Funds</h3>
-                  <p className="text-[11px] text-dark-500">{netCfg.badgeLabel}</p>
+                  <p className="text-[11px] text-dark-500">{/testnet|sepolia|fuji|sandbox/i.test(netCfg.badgeLabel) ? "Sandbox USD Account" : "Protected USD Account"}</p>
                 </div>
               </div>
               <button
@@ -611,8 +611,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
             </div>
 
             <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
-              Only send USDC, USDT, or {netCfg.nativeCurrency.symbol} on{" "}
-              <strong>{netCfg.badgeLabel}</strong> to this address.
+              Only send supported USD (USDC/USDT) deposits to this account address.
             </p>
           </div>
         </div>

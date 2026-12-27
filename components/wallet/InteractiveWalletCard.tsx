@@ -10,6 +10,7 @@ import {
   RefreshCw,
   QrCode,
   Fingerprint,
+  CreditCard,
 } from "lucide-react";
 
 interface InteractiveWalletCardProps {
@@ -100,7 +101,8 @@ export default function InteractiveWalletCard({
   const [flipped, setFlipped] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
-  const isAvalanche = nativeSymbol.toUpperCase() === "AVAX";
+  const isSandbox = /testnet|sepolia|fuji|sandbox/i.test(networkLabel);
+  const displayModeLabel = isSandbox ? "Sandbox USD Account" : "Protected USD Account";
 
   const totalUsd = (
     (parseFloat(balances.usdc) || 0) + (parseFloat(balances.usdt) || 0)
@@ -182,29 +184,21 @@ export default function InteractiveWalletCard({
                       </span>
                     </div>
                     <div className="inline-flex items-center gap-1.5 mt-0.5">
-                      {isAvalanche ? (
-                        <AvaxLogo className="w-3.5 h-3.5 shrink-0" />
-                      ) : (
-                        <EthLogo className="w-3.5 h-3.5 shrink-0" />
-                      )}
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       <p className="text-[11px] font-semibold text-slate-600 truncate">
-                        {networkLabel}
+                        {displayModeLabel}
                       </p>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  {/* Corner Network Logo Pill */}
+                  {/* Corner Card Pill */}
                   <div
-                    title={networkLabel}
+                    title={displayModeLabel}
                     className="w-8 h-8 rounded-xl bg-white/90 border border-blue-100 shadow-xs flex items-center justify-center"
                   >
-                    {isAvalanche ? (
-                      <AvaxLogo className="w-4.5 h-4.5" />
-                    ) : (
-                      <EthLogo className="w-4.5 h-4.5" />
-                    )}
+                    <CreditCard className="w-4 h-4 text-blue-600" />
                   </div>
                   {onRefresh && (
                     <button
@@ -248,42 +242,6 @@ export default function InteractiveWalletCard({
                     </span>
                     <span className="text-[11px] sm:text-xs font-bold text-blue-600 uppercase">
                       USD
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <div
-                    title="USDC Balance"
-                    className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/90 border border-blue-100 shadow-2xs flex items-center gap-1.5 sm:gap-2"
-                  >
-                    <UsdcLogo className="w-4 h-4 shrink-0" />
-                    <span className="text-xs font-black font-mono text-slate-900">
-                      ${balances.usdc}
-                    </span>
-                  </div>
-
-                  <div
-                    title="USDT Balance"
-                    className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/90 border border-emerald-200/80 shadow-2xs flex items-center gap-1.5 sm:gap-2"
-                  >
-                    <UsdtLogo className="w-4 h-4 shrink-0" />
-                    <span className="text-xs font-black font-mono text-slate-900">
-                      ${balances.usdt}
-                    </span>
-                  </div>
-
-                  <div
-                    title={`${nativeSymbol} Balance`}
-                    className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/90 border border-sky-200/80 shadow-2xs flex items-center gap-1.5 sm:gap-2"
-                  >
-                    {isAvalanche ? (
-                      <AvaxLogo className="w-4 h-4 shrink-0" />
-                    ) : (
-                      <EthLogo className="w-4 h-4 shrink-0" />
-                    )}
-                    <span className="text-xs font-bold font-mono text-slate-800">
-                      {balances.avax}
                     </span>
                   </div>
                 </div>
