@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
-import { Zap, AlertTriangle, Compass, Star } from "lucide-react";
+import { Zap, AlertTriangle, Compass, Star, ShieldCheck, CheckCircle2, Clock, ArrowRight, RefreshCw, HelpCircle } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import AdminGasRelayerAlert from "@/components/admin/AdminGasRelayerAlert";
@@ -83,29 +83,134 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
 
   if (role === "guide" && user?.guideStatus === "PENDING") {
     return (
-      <div className="min-h-screen bg-dark-50">
+      <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-blue-50/50 to-sky-50">
         <Navbar />
-        <div className="max-w-md mx-auto px-4 py-24">
-          <div className="card p-8 text-center flex flex-col items-center gap-6 shadow-xl border border-dark-100 rounded-2xl bg-white">
-            <div className="w-16 h-16 bg-amber-50 border border-amber-200 text-amber-500 rounded-full flex items-center justify-center animate-pulse">
-              <Compass className="w-8 h-8" />
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-2xl font-display font-bold text-dark-900">Application Under Review</h2>
-              <p className="text-sm text-dark-500 leading-relaxed">
-                Hi <span className="font-semibold text-dark-800">{user?.name}</span>, thank you for registering as a Tour Guide on GuideBloc.!
+        <main className="flex-1 flex items-center justify-center px-4 py-14 sm:py-20">
+          <div className="w-full max-w-xl rounded-3xl overflow-hidden bg-white shadow-[0_24px_70px_rgba(15,23,42,0.10)] border border-slate-200/80">
+            {/* Top Dark Gradient Header */}
+            <div className="relative bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 px-6 sm:px-8 py-8 text-white overflow-hidden">
+              <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-blue-500/20 blur-2xl pointer-events-none" />
+              <div className="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-sky-400/15 blur-2xl pointer-events-none" />
+
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shrink-0 shadow-lg">
+                    <Compass className="w-7 h-7 text-sky-300" />
+                  </div>
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                      Verification in Progress
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-display font-black tracking-tight text-white">
+                      Application Under Review
+                    </h2>
+                  </div>
+                </div>
+              </div>
+
+              <p className="relative z-10 text-sm text-slate-200/90 mt-4 leading-relaxed">
+                Hi <span className="font-bold text-white">{user?.name || "Guide"}</span>, thank you for applying as a Tour Guide on GuideBloc. Our verification team is reviewing your credentials.
               </p>
-              <p className="text-xs text-dark-400">
-                Your submitted certification and details are currently being verified by our administrator. You will be granted full dashboard access once approved.
-              </p>
             </div>
-            <div className="w-full border-t border-dark-100 pt-4 flex flex-col gap-2">
-              <Link href="/" className="btn-primary py-2.5 text-xs font-semibold">
-                Back to Home
-              </Link>
+
+            {/* Body: 3-Step Verification Progress */}
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Onboarding Progress
+                </p>
+
+                {/* Step 1: Done */}
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-slate-900">
+                        Account &amp; Guide Profile Submitted
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Your basic details and certificate are on file
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">
+                    Done
+                  </span>
+                </div>
+
+                {/* Step 2: In Review */}
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200 shadow-2xs">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Clock className="w-4 h-4 animate-pulse" />
+                    </div>
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-slate-900">
+                        Administrator Credential Review
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        We verify guide licenses to keep travelers safe
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-2.5 py-1 rounded-full shrink-0">
+                    Reviewing
+                  </span>
+                </div>
+
+                {/* Step 3: Upcoming */}
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 opacity-80">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-slate-700">
+                        Full Guide Dashboard Access
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Publish tours, accept bookings &amp; receive USD payouts
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-full shrink-0">
+                    Pending
+                  </span>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>Check Approval Status</span>
+                </button>
+                <Link
+                  href="/help-center"
+                  className="py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <HelpCircle className="w-4 h-4 text-slate-500" />
+                  <span>Guide Support</span>
+                </Link>
+                <Link
+                  href="/"
+                  className="py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>Home</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+        </main>
+        <Footer />
       </div>
     );
   }
