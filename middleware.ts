@@ -2,6 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { checkApiRateLimit } from "@/lib/rateLimit";
 
+function noCache(res: NextResponse): NextResponse {
+  res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.headers.set("Pragma", "no-cache");
+  res.headers.set("Expires", "0");
+  return res;
+}
+
 export async function middleware(req: NextRequest) {
   const host = req.headers.get("host") || "";
   const { pathname, searchParams } = req.nextUrl;
@@ -219,13 +226,13 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(new URL("/dashboard", req.url));
       }
       if (pathname === "/dashboard") {
-        return NextResponse.rewrite(new URL("/admin/dashboard", req.url));
+        return noCache(NextResponse.rewrite(new URL("/admin/dashboard", req.url)));
       }
       if (pathname === "/users" || pathname === "/revenue" || pathname === "/wallet") {
-        return NextResponse.rewrite(new URL(`/admin${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
+        return noCache(NextResponse.rewrite(new URL(`/admin${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url)));
       }
       if (pathname.startsWith("/admin/")) {
-        return NextResponse.next();
+        return noCache(NextResponse.next());
       }
     }
 
@@ -235,7 +242,7 @@ export async function middleware(req: NextRequest) {
         if (pathname !== "/waiting") {
           return NextResponse.redirect(new URL("/waiting", req.url));
         }
-        return NextResponse.next();
+        return noCache(NextResponse.next());
       }
       if (pathname === "/waiting") {
         if (!guideToken) {
@@ -310,7 +317,7 @@ export async function middleware(req: NextRequest) {
     if (token.role === "GUIDE" && token.guideStatus === "APPROVED") {
       return NextResponse.redirect(new URL("/dashboard/guide/overview", req.url));
     }
-    return NextResponse.next();
+    return noCache(NextResponse.next());
   }
 
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) {
@@ -341,7 +348,7 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(new URL("/auth/login", req.url));
       }
       const targetPath = `/dashboard/guide${pathname.slice("/dashboard".length)}`;
-      return NextResponse.rewrite(new URL(`${targetPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
+      return noCache(NextResponse.rewrite(new URL(`${targetPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url)));
     }
 
     if (isTouristSubdomain && pathname.startsWith("/dashboard/") && !pathname.startsWith("/dashboard/meeting-point")) {
@@ -352,7 +359,7 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(new URL("/auth/login", req.url));
       }
       const targetPath = `/dashboard/tourist${pathname.slice("/dashboard".length)}`;
-      return NextResponse.rewrite(new URL(`${targetPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url));
+      return noCache(NextResponse.rewrite(new URL(`${targetPath}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`, req.url)));
     }
 
     // Guide dashboard protection
@@ -382,6 +389,16 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(new URL(fallback, req.url));
       }
     }
+  }
+
+  if (
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/auth") ||
+    pathname === "/waiting"
+  ) {
+    return noCache(NextResponse.next());
   }
 
   return NextResponse.next();
