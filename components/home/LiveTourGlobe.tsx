@@ -209,6 +209,7 @@ function buildNetworkArcs(tourCoords: Array<[number, number]>) {
 
 export default function LiveTourGlobe() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const globeParallaxRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   const [tours, setTours] = useState<GlobeTour[]>([]);
@@ -537,6 +538,45 @@ export default function LiveTourGlobe() {
     };
   }, [isDesktop, tours.length]);
 
+  // Scroll-driven parallax: starts ~1/4 peeking top-center, glides smoothly to the left on scroll
+  useEffect(() => {
+    if (!isDesktop) return;
+    let raf = 0;
+
+    const updateParallax = () => {
+      raf = 0;
+      const section = sectionRef.current;
+      const globeEl = globeParallaxRef.current;
+      if (!section || !globeEl) return;
+
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const raw = (vh * 0.92 - rect.top) / (vh * 0.72);
+      const p = Math.max(0, Math.min(1, raw));
+      const eased = 1 - Math.pow(1 - p, 3);
+
+      const startX = Math.min(520, Math.round((window.innerWidth || 1280) * 0.36));
+      const tx = Math.round((1 - eased) * startX);
+      const ty = Math.round((1 - eased) * -210);
+      const sc = (0.92 + eased * 0.08).toFixed(3);
+
+      globeEl.style.transform = `translate3d(${tx}px, calc(-50% + ${ty}px), 0) scale(${sc})`;
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [isDesktop]);
+
   if (!isDesktop) {
     return null;
   }
@@ -561,9 +601,11 @@ export default function LiveTourGlobe() {
           "linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)",
       }}
     >
-      {/* Left: Huge Light-Theme Blue Network WebGL Globe pinned to the left edge (interactive drag) */}
+      {/* Left: Huge Light-Theme Blue Network WebGL Globe with scroll parallax (top-center -> left) */}
       <div
-        className="absolute -left-[250px] xl:-left-[190px] top-1/2 -translate-y-1/2 w-[820px] h-[820px] select-none cursor-grab active:cursor-grabbing z-20 touch-none"
+        ref={globeParallaxRef}
+        className="absolute -left-[250px] xl:-left-[190px] top-1/2 w-[820px] h-[820px] select-none cursor-grab active:cursor-grabbing z-20 touch-none will-change-transform"
+        style={{ transform: "translate3d(0px, -50%, 0)" }}
         onPointerDown={(e) => {
           // Don't hijack clicks on tour pin links
           if ((e.target as HTMLElement).closest("a")) return;

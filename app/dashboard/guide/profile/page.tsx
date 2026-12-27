@@ -37,6 +37,7 @@ export default function GuideProfilePage() {
   const [localLicenseStatus, setLocalLicenseStatus] = useState("NONE");
   const [localLicenseNumber, setLocalLicenseNumber] = useState("");
   const [localLicenseLabel, setLocalLicenseLabel] = useState("Licensed Local Guide (HPI)");
+  const [isTrustLessonCert, setIsTrustLessonCert] = useState(false);
   const [savingLicense, setSavingLicense] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -68,7 +69,11 @@ export default function GuideProfilePage() {
         setVerificationRejectReason(data.verificationRejectReason || null);
         setLocalLicenseStatus(data.localLicenseStatus || "NONE");
         setLocalLicenseNumber(data.localLicenseNumber || "");
-        setLocalLicenseLabel(data.localLicenseLabel || "Licensed Local Guide (HPI)");
+        const loadedLabel = data.localLicenseLabel || "Licensed Local Guide (HPI)";
+        setLocalLicenseLabel(loadedLabel);
+        if (loadedLabel.includes("Platform Trust Lesson")) {
+          setIsTrustLessonCert(true);
+        }
       } else {
         toast.error("Failed to load profile details");
       }
@@ -483,6 +488,28 @@ export default function GuideProfilePage() {
                 </div>
               </div>
 
+              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={isTrustLessonCert}
+                  onChange={(e) => setIsTrustLessonCert(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-blue-300 text-primary focus:ring-primary cursor-pointer"
+                />
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-dark-900">
+                      Certification from Platform Trust Lesson
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">
+                      +150 EXP Bonus
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-dark-500">
+                    Check this if your certificate was earned through Platform Trust Lesson to receive bonus EXP points.
+                  </p>
+                </div>
+              </label>
+
               <button
                 type="button"
                 disabled={savingLicense || !localLicenseNumber.trim()}
@@ -496,11 +523,17 @@ export default function GuideProfilePage() {
                         localLicenseNumber: localLicenseNumber.trim(),
                         localLicenseLabel: localLicenseLabel.trim() || "Licensed Local Guide (HPI)",
                         localLicenseStatus: "PENDING",
+                        isTrustLessonCert,
                       }),
                     });
                     if (!res.ok) throw new Error("Failed to submit license");
+                    const updated = await res.json().catch(() => null);
                     setLocalLicenseStatus("PENDING");
-                    toast.success("Local guide license submitted for Admin review!");
+                    if (updated?.xpAwarded) {
+                      toast.success("Local guide license submitted! +150 EXP earned from Platform Trust Lesson.");
+                    } else {
+                      toast.success("Local guide license submitted for Admin review!");
+                    }
                   } catch {
                     toast.error("Failed to submit local guide license");
                   } finally {

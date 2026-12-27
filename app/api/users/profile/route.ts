@@ -192,3 +192,54 @@ export async function PUT(req: Request) {
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = (session.user as any).id;
+    const body = await req.json();
+
+    const existing = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { xp: true, level: true, localLicenseLabel: true },
+    });
+
+    const isTrustLesson = Boolean(body?.isTrustLessonCert);
+    const alreadyTagged = Boolean(
+      existing?.localLicenseLabel?.includes("Platform Trust Lesson")
+    );
+    const baseLabel =
+      typeof body?.localLicenseLabel === "string" && body.localLicenseLabel.trim()
+        ? body.localLicenseLabel.trim()
+        : "Licensed Local Guide (HPI)";
+    const finalLabel =
+      isTrustLesson && !baseLabel.includes("Platform Trust Lesson")
+        ? `${baseLabel} (Platform Trust Lesson)`
+        : baseLabel;
+
+    const shouldAwardExp = isTrustLesson && !alreadyTagged;
+    const nextXp = (existing?.xp || 0) + (shouldAwardExp ? 150 : 0);
+    const nextLevel = Math.max(1, Math.floor(nextXp / 100) + 1);
+
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        localLicenseNumber:
+          body.localLicenseNumber !== undefined ? body.localLicenseNumber : undefined,
+        localLicenseLabel: finalLabel,
+        localLicenseStatus:
+          body.localLicenseStatus !== undefined ? body.localLicenseStatus : undefined,
+        ...(shouldAwardExp ? { xp: nextXp, level: nextLevel } : {}),
+      },
+    });
+
+    return NextResponse.json({ ...updated, xpAwarded: shouldAwardExp });
+  } catch (error) {
+    console.error("Profile PATCH error:", error);
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+  }
+}

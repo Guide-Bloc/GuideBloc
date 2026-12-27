@@ -368,6 +368,79 @@ export default function TutorialPage() {
               );
             })}
           </div>
+
+          {/* Direct Exchange Payouts for Tour Guides */}
+          {!isTourist && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+              className="bg-white rounded-3xl p-6 sm:p-8 border border-blue-200/80 shadow-[0_8px_30px_rgba(37,99,235,0.06)] space-y-5"
+            >
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold uppercase tracking-wider">
+                    <Wallet className="w-3.5 h-3.5" /> Direct Exchange Payouts
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black text-dark-900 font-display">
+                    Receive USDC Directly in Your Exchange Account
+                  </h3>
+                  <p className="text-sm text-dark-600 max-w-2xl leading-relaxed">
+                    When creating or editing a Gig, Tour Guides can simply paste their own USDC deposit address from supported exchanges—no extra withdrawal steps needed. Your 90% USDC payout settles straight into your exchange wallet.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/guide/gigs/create"
+                  className="btn-primary px-5 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-2 shrink-0 self-start md:self-center"
+                >
+                  Link Address in Gig <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-1">
+                {[
+                  {
+                    name: "Binance",
+                    logo: "https://s2.coinmarketcap.com/static/img/exchanges/64x64/270.png",
+                  },
+                  {
+                    name: "Floq",
+                    logo: "https://www.google.com/s2/favicons?domain=floq.id&sz=64",
+                  },
+                  {
+                    name: "MEXC",
+                    logo: "https://s2.coinmarketcap.com/static/img/exchanges/64x64/544.png",
+                  },
+                  {
+                    name: "Coinbase",
+                    logo: "https://s2.coinmarketcap.com/static/img/exchanges/64x64/89.png",
+                  },
+                  {
+                    name: "Triv",
+                    logo: "https://www.google.com/s2/favicons?domain=triv.co.id&sz=64",
+                  },
+                ].map((ex) => (
+                  <div
+                    key={ex.name}
+                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-blue-300 transition-colors"
+                  >
+                    <img
+                      src={ex.logo}
+                      alt={ex.name}
+                      loading="lazy"
+                      className="w-6 h-6 rounded-full object-contain bg-white border border-slate-200 shrink-0"
+                    />
+                    <span className="text-xs font-bold text-slate-800">{ex.name}</span>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-xs text-dark-500 bg-blue-50/60 border border-blue-100 rounded-xl px-3.5 py-2.5">
+                <strong>Tip:</strong> Just copy your USDC deposit address from Binance, Floq, MEXC, Coinbase, or Triv (matching the active network: Avalanche C-Chain on Mainnet or Sepolia on Testnet) and paste it into the Payout Address field in your Gig.
+              </p>
+            </motion.div>
+          )}
         </div>
       </div>
 
