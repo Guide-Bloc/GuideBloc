@@ -31,7 +31,7 @@ export default function TeamPage() {
             Meet the GuideBloc Team
           </h1>
           <p className="text-lg text-dark-300 max-w-2xl mx-auto leading-relaxed">
-            Bridging real-world global exploration with on-chain financial technology and autonomous algorithmic executive intelligence.
+            Bridging real-world global exploration with automated escrow technology and intelligent platform operations.
           </p>
         </div>
 
@@ -53,7 +53,7 @@ export default function TeamPage() {
             Leadership & Engineering
           </h2>
           <p className="text-dark-500 text-sm sm:text-base max-w-xl mx-auto">
-            Directing protocol architecture, global marketplace strategy, and smart contract security.
+            Directing platform architecture, global marketplace strategy, and escrow security.
           </p>
         </div>
 
@@ -135,11 +135,11 @@ export default function TeamPage() {
               </div>
 
               <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                Core protocol software engineer developing GuideBloc&apos;s smart contract escrow engine on Avalanche C-Chain, EIP-712 pre-trip agreement signatures, gasless sponsored paymaster relayers, and high-performance Web3 infrastructure.
+                Core systems engineer developing GuideBloc&apos;s automated escrow engine, digital tour agreement signatures, zero-fee settlement infrastructure, and high-performance platform architecture.
               </p>
 
               <div className="flex flex-wrap gap-2 mb-6">
-                {["Smart Contracts", "Avalanche C-Chain", "EIP-712 Cryptography", "Fullstack Systems"].map((tag) => (
+                {["Escrow Security", "Cloud Architecture", "Digital Signatures", "Fullstack Systems"].map((tag) => (
                   <span key={tag} className="text-xs font-semibold bg-dark-50 border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
                     {tag}
                   </span>
@@ -223,7 +223,7 @@ export default function TeamPage() {
               </div>
 
               <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                Crafting intuitive travel booking flows, responsive Web3 interfaces, and frictionless Passkey Smart Account experiences across desktop and mobile.
+                Crafting intuitive travel booking flows, responsive interfaces, and frictionless Passkey wallet experiences across desktop and mobile.
               </p>
 
               <div className="flex flex-wrap gap-2 mb-6">
@@ -267,7 +267,7 @@ export default function TeamPage() {
               </div>
 
               <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                Auditing escrow refund rules, dispute-window safeguards, and traveler safety mechanisms to keep on-chain settlements reliable and tamper-resistant.
+                Auditing escrow refund rules, dispute-window safeguards, and traveler safety mechanisms to keep settlements reliable and tamper-resistant.
               </p>
 
               <div className="flex flex-wrap gap-2 mb-6">
@@ -303,7 +303,7 @@ export default function TeamPage() {
               Autonomous AI Executive Agents
             </h2>
             <p className="text-dark-300 text-sm sm:text-base max-w-xl mx-auto">
-              Our algorithmic C-Suite executes liquidity management, on-chain risk arbitration, and global marketing curation 24/7 without delays.
+              Our automated systems execute liquidity management, risk arbitration, and global marketing curation 24/7 without delays.
             </p>
           </div>
 
@@ -337,13 +337,13 @@ export default function TeamPage() {
                 </div>
 
                 <p className="text-dark-300 text-sm leading-relaxed mb-6">
-                  Governs real-time protocol solvency across Avalanche C-Chain. Continuously audits smart contract balances, calculates dynamic relayer gas provisions, executes the 24-hour time-lock fallback engine, and maintains 100% reserve verification.
+                  Governs real-time platform solvency. Continuously audits escrow balances, manages zero-fee payout routing, executes the 24-hour time-lock fallback engine, and maintains 100% reserve verification.
                 </p>
 
                 <div className="space-y-3 mb-6 bg-dark-950/60 p-4 rounded-2xl border border-dark-800 text-xs text-dark-300">
                   <div className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Real-Time Escrow Solvency:</strong> Monitors locked USDC/USDT balances to prevent liquidity shortfalls.</span>
+                    <span><strong>Real-Time Escrow Solvency:</strong> Monitors locked USD balances to prevent liquidity shortfalls.</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
@@ -351,13 +351,13 @@ export default function TeamPage() {
                   </div>
                   <div className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Predictive Gas Optimization:</strong> Algorithmic gas metering on Avalanche C-Chain.</span>
+                    <span><strong>Zero-Fee Settlement:</strong> Automated fee sponsorship for instant guide payouts.</span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-4 border-t border-dark-800 flex items-center justify-between text-xs text-dark-400">
-                <span className="font-mono text-emerald-400">Avalanche C-Chain Native</span>
+                <span className="font-mono text-emerald-400">Automated Escrow Engine</span>
                 <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full font-bold">
                   Zero Human Delay
                 </span>

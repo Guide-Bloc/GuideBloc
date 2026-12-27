@@ -39,13 +39,13 @@ const TOURIST_STEPS: TutorialStep[] = [
   {
     step: "Step 01",
     title: "Create Your Tourist Account & 1-Click Passkey Wallet",
-    subtitle: "No MetaMask or seed phrases required—sign in with Google or Email and activate your device Passkey.",
+    subtitle: "No external apps or recovery phrases required—sign in with Google or Email and activate your device Passkey.",
     icon: Fingerprint,
     accent: "bg-blue-50 text-blue-600 border-blue-200",
     checklist: [
       "Sign up as a Tourist using Google or Email on the Register page (each email is dedicated to one role).",
-      "Open your Wallet tab and tap Activate Passkey Smart Account using Fingerprint, FaceID, Windows Hello, or device PIN.",
-      "Optionally add a Recovery Email or Guardian Wallet in case you ever switch devices.",
+      "Open your Wallet tab and tap Activate Passkey using Fingerprint, FaceID, Windows Hello, or device PIN.",
+      "Optionally add a Recovery Email or Guardian backup in case you ever switch devices.",
     ],
     ctaLabel: "Create Tourist Account",
     ctaHref: "/auth/register",
@@ -126,7 +126,7 @@ const GUIDE_STEPS: TutorialStep[] = [
   {
     step: "Step 02",
     title: "Activate Your GuideBloc Wallet for Instant Payouts",
-    subtitle: "Receive 90% of every booking in USD with biometric Passkey security and zero seed phrases.",
+    subtitle: "Receive 90% of every booking in USD with biometric Passkey security and zero recovery phrases.",
     icon: Wallet,
     accent: "bg-blue-50 text-blue-600 border-blue-200",
     checklist: [

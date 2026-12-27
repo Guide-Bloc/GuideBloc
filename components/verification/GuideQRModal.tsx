@@ -211,7 +211,7 @@ export default function GuideQRModal({
           <div>
             <span className="text-[11px] text-emerald-800 font-semibold block">Payout Upon Scan</span>
             <span className="text-lg font-black text-emerald-700 font-mono">
-              ${guideEarnings.toFixed(2)} USDC
+              ${guideEarnings.toFixed(2)} USD
             </span>
           </div>
           <div className="text-right">

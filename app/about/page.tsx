@@ -14,7 +14,7 @@ import { HeroReveal, ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata = {
   title: "About Us — GuideBloc",
-  description: "Learn about GuideBloc, the decentralized travel commerce marketplace for Southeast Asia (SEA) powered by ERC-4337 Passkey Smart Accounts and Avalanche C-Chain escrow.",
+  description: "Learn about GuideBloc, the trusted local travel marketplace for Southeast Asia (SEA) powered by 1-click Passkey security and protected escrow.",
 };
 
 export default function AboutPage() {
@@ -149,11 +149,11 @@ export default function AboutPage() {
                 </div>
 
                 <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                  Spearheading GuideBloc&apos;s product strategy and global decentralized commerce standard. Driven by a mission to restore financial sovereignty to local tour guides and establish cryptographic trust for international travelers.
+                  Spearheading GuideBloc&apos;s product strategy and global travel commerce standard. Driven by a mission to empower local tour guides and establish transparent trust for international travelers.
                 </p>
 
                 <div className="flex flex-wrap gap-2 mb-6">
-                  {["Product Vision", "Global Web3 Strategy", "Travel Commerce Architecture", "Community Growth"].map((skill) => (
+                  {["Product Vision", "Global Travel Strategy", "Travel Commerce Architecture", "Community Growth"].map((skill) => (
                     <span key={skill} className="text-xs font-semibold bg-white border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
                       {skill}
                     </span>
@@ -197,11 +197,11 @@ export default function AboutPage() {
                 </div>
 
                 <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                  Core protocol architect engineering GuideBloc&apos;s smart contract escrow on Avalanche C-Chain, ERC-4337 Passkey Smart Accounts (Safe + WebAuthn), gasless Candide Paymaster relayers, and Next.js fullstack infrastructure.
+                  Core platform architect engineering GuideBloc&apos;s automated escrow engine, Passkey biometric wallet security, zero-fee settlement infrastructure, and Next.js fullstack architecture.
                 </p>
 
                 <div className="flex flex-wrap gap-2 mb-6">
-                  {["Smart Contract Security", "Avalanche C-Chain", "ERC-4337 Smart Accounts", "Fullstack Systems"].map((skill) => (
+                  {["Escrow Security", "Cloud Architecture", "Passkey Authentication", "Fullstack Systems"].map((skill) => (
                     <span key={skill} className="text-xs font-semibold bg-white border border-dark-200 text-dark-700 px-3 py-1 rounded-lg">
                       {skill}
                     </span>
@@ -273,7 +273,7 @@ export default function AboutPage() {
                   </div>
                 </div>
                 <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                  Crafting intuitive travel booking flows, white-and-blue GuideBloc Tour Tickets, and frictionless Passkey Smart Account interfaces across desktop and mobile.
+                  Crafting intuitive travel booking flows, white-and-blue GuideBloc Tour Tickets, and frictionless Passkey wallet interfaces across desktop and mobile.
                 </p>
                 <div className="flex flex-wrap gap-2 mb-6">
                   {["UI/UX Design", "Frontend Systems", "Design Language", "Mobile UX"].map((skill) => (
@@ -310,7 +310,7 @@ export default function AboutPage() {
                   </div>
                 </div>
                 <p className="text-dark-600 text-sm leading-relaxed mb-6">
-                  Auditing tiered on-chain refund rules, dispute-window safeguards, and traveler Live Safety Share mechanisms to keep settlements reliable and tamper-resistant.
+                  Auditing tiered refund rules, dispute-window safeguards, and traveler Live Safety Share mechanisms to keep settlements reliable and tamper-resistant.
                 </p>
                 <div className="flex flex-wrap gap-2 mb-6">
                   {["Escrow Security", "QA & Testing", "Dispute Rules", "Risk Control"].map((skill) => (
@@ -349,7 +349,7 @@ export default function AboutPage() {
               Autonomous AI Executive Agents
             </h2>
             <p className="text-dark-300 text-base sm:text-lg leading-relaxed">
-              Operating 24/7 without fatigue. Our algorithmic C-Suite executes high-stakes financial solvency, on-chain risk arbitration, and global market curation at machine speed.
+              Operating 24/7 without fatigue. Our automated systems execute real-time financial solvency checks, dispute arbitration support, and global market curation at machine speed.
             </p>
           </div>
 
@@ -384,13 +384,13 @@ export default function AboutPage() {
                 </div>
 
                 <p className="text-dark-300 text-sm leading-relaxed mb-6">
-                  Governs real-time protocol solvency across Avalanche C-Chain. Continuously audits smart contract balances, calculates dynamic relayer gas provisions, executes the 24-hour time-lock fallback engine, and maintains 100% reserve verification.
+                  Governs real-time platform solvency. Continuously audits escrow balances, manages zero-fee payout routing, executes the 24-hour time-lock fallback engine, and maintains 100% reserve verification.
                 </p>
 
                 <div className="space-y-3 mb-6 bg-dark-950/60 p-4 rounded-2xl border border-dark-800">
                   <div className="flex items-start gap-2 text-xs text-dark-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Real-Time Escrow Solvency:</strong> Monitors locked USDC/USDT to ensure zero liquidity shortfall.</span>
+                    <span><strong>Real-Time Escrow Solvency:</strong> Monitors locked USD balances to ensure zero liquidity shortfall.</span>
                   </div>
                   <div className="flex items-start gap-2 text-xs text-dark-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
@@ -398,13 +398,13 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-start gap-2 text-xs text-dark-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <span><strong>Predictive Gas Optimization:</strong> Algorithmic gas metering to protect guides from network spikes.</span>
+                    <span><strong>Zero-Fee Settlement:</strong> Automated fee sponsorship to protect guides from transfer costs.</span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-4 border-t border-dark-800 flex items-center justify-between text-xs text-dark-400">
-                <span className="font-mono text-emerald-400">Avalanche C-Chain Native</span>
+                <span className="font-mono text-emerald-400">Automated Escrow Engine</span>
                 <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full font-bold">
                   Zero Human Delay
                 </span>
@@ -502,8 +502,8 @@ export default function AboutPage() {
               },
               { 
                 Icon: LockClosedIcon, 
-                title: "ERC-4337 & Escrow Protection", 
-                desc: "1-click Passkey Smart Accounts, tiered on-chain refund rules, and automated Avalanche escrow eliminate wire fraud and payment disputes.",
+                title: "Passkey & Escrow Protection", 
+                desc: "1-click Passkey security, tiered refund rules, and automated protected escrow eliminate wire fraud and payment disputes.",
                 gradient: "from-blue-500/15 via-blue-500/5 to-transparent",
                 color: "bg-blue-50 text-blue-600 border border-blue-200/60"
               },
@@ -536,7 +536,7 @@ export default function AboutPage() {
               Ready to Experience Global Travel Reimagined?
             </h3>
             <p className="text-dark-300 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-              Explore authentic local tours across Southeast Asia (SEA) or apply as a vetted tour guide to receive instant USDC/USDT payouts.
+              Explore authentic local tours across Southeast Asia (SEA) or apply as a vetted tour guide to receive instant USD payouts.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <Link

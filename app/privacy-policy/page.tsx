@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p className="text-dark-300 text-sm max-w-xl mx-auto leading-relaxed">
-              Last updated: December 2, 2026. How we collect, secure, and handle your personal details and Passkey Smart Account data.
+              Last updated: December 2, 2026. How we collect, secure, and handle your personal details and GuideBloc Wallet data.
             </p>
           </div>
         </section>
@@ -31,35 +31,35 @@ export default function PrivacyPolicyPage() {
               1. Information We Collect
             </h2>
             <p>
-              We collect personal data you provide directly, including your name, username, email address, BCrypt-hashed password, OAuth profile information, country, bio, and identity verification documents (passport/ID numbers and scans for Tour Guide vetting). We also store your non-custodial <strong>Safe Smart Account</strong> public address, <strong>WebAuthn Passkey</strong> public key metadata (credential ID and public key), and optional <strong>Recovery Email</strong> or <strong>Guardian Wallet Address</strong>.
+              We collect personal data you provide directly, including your name, username, email address, BCrypt-hashed password, OAuth profile information, country, bio, and identity verification documents (passport/ID numbers and scans for Tour Guide vetting). We also store your <strong>GuideBloc Wallet</strong> public identifier, <strong>Passkey</strong> public key metadata (credential ID and public key), and optional <strong>Recovery Email</strong> or <strong>Guardian Backup</strong>.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
               2. How We Use Information
             </h2>
             <p>
-              Your data is used to provision and manage your Safe Smart Account, process Web3 escrow bookings, verify Tour Guide identities, enable Passkey and Guardian account recovery, facilitate in-app messaging and GPS meetup verification, send automated transaction receipts via email, and maintain platform leaderboards.
+              Your data is used to provision and manage your GuideBloc Wallet, process protected escrow bookings, verify Tour Guide identities, enable Passkey and Guardian account recovery, facilitate in-app messaging and GPS meetup verification, send automated transaction receipts via email, and maintain platform leaderboards.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
               3. Passkeys, Biometrics &amp; Data Security
             </h2>
             <p>
-              All passwords are cryptographically hashed using BCrypt, and KYC verification records are stored with restricted access. <strong>Your biometric data (Fingerprint, FaceID, Windows Hello, or device PIN) never leaves your device.</strong> WebAuthn Passkey private keys remain exclusively inside your device&apos;s secure hardware enclave; GuideBloc only stores the public key needed to verify your Smart Account signatures.
+              All passwords are cryptographically hashed using BCrypt, and KYC verification records are stored with restricted access. <strong>Your biometric data (Fingerprint, FaceID, Windows Hello, or device PIN) never leaves your device.</strong> Passkey private keys remain exclusively inside your device&apos;s secure hardware enclave; GuideBloc only stores the public key needed to verify your wallet signatures.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
-              4. On-Chain Public Transparency
+              4. Public Settlement Transparency
             </h2>
             <p>
-              Blockchain networks are public ledgers. Your Smart Account address, ERC-4337 <code>UserOperation</code> hashes, escrow deposit/release events, and token balances on supported networks (such as Ethereum Sepolia Testnet and Avalanche) are publicly visible and immutable once confirmed on-chain.
+              Settlement ledgers are publicly verifiable. Your wallet identifier, transaction receipt hashes, escrow deposit/release events, and settlement balances are publicly verifiable and immutable once confirmed.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
               5. Cookies, Security &amp; Third-Party Infrastructure
             </h2>
             <p>
-              We use functional session cookies (via NextAuth) to keep you authenticated, Cloudflare Turnstile to protect registration and login from automated abuse, Cloudinary for media storage, and ERC-4337 Account Abstraction Bundler/Paymaster infrastructure to relay gasless Smart Account transactions. Detailed cookie usage is explained in our Cookie Policy.
+              We use functional session cookies (via NextAuth) to keep you authenticated, Cloudflare Turnstile to protect registration and login from automated abuse, Cloudflare R2 / Cloudinary for media storage, and sponsored relayer infrastructure for zero-fee wallet transfers. Detailed cookie usage is explained in our Cookie Policy.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
@@ -70,7 +70,7 @@ export default function PrivacyPolicyPage() {
               <a href="mailto:admin@guidebloc.com" className="text-primary font-semibold hover:underline">
                 admin@guidebloc.com
               </a>
-              . Note that confirmed on-chain blockchain transactions cannot be erased or modified.
+              . Note that confirmed settlement records cannot be erased or modified.
             </p>
           </div>
         </section>

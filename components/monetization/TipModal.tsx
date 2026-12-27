@@ -134,7 +134,7 @@ export default function TipModal({
               </div>
               <h4 className="text-lg font-bold text-dark-900 mb-1">Tip Sent!</h4>
               <p className="text-sm text-dark-500">
-                ${amount} USDT sent to {guideName}
+                ${amount} USD sent to {guideName}
               </p>
               <button onClick={onClose} className="btn-primary w-full mt-4">
                 Done

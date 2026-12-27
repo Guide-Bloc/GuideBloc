@@ -15,7 +15,7 @@ const categories = [
   },
   {
     title: "Payments & Escrow",
-    desc: "Understanding stablecoin escrow, Transak, and Alchemy Pay.",
+    desc: "Understanding protected escrow, USD payouts, and refunds.",
     icon: BookOpen,
     color: "bg-secondary/10 text-secondary",
   },
@@ -35,20 +35,20 @@ const categories = [
 
 const faqs = [
   {
-    q: "How does the blockchain escrow payment system work?",
-    a: "When you book a tour, your payment (USDC/USDT) is locked in a Web3 smart contract escrow. The funds are held safely until the tour is successfully completed. Only after your verification is confirmed are the funds released to the guide's wallet. This prevents typical tourism scams.",
+    q: "How does the protected escrow payment system work?",
+    a: "When you book a tour, your USD payment is held safely in protected escrow until the tour is successfully completed. Only after your verification is confirmed are the funds released to the guide's wallet. This prevents typical tourism scams.",
   },
   {
     q: "What if my guide cancels the tour?",
-    a: "If a guide cancels or fails to show up, the payment contract is automatically refunded to your registered tourist wallet address. You will receive 100% of your funds back.",
+    a: "If a guide cancels or fails to show up, the escrow payment is automatically refunded to your GuideBloc Wallet. You will receive 100% of your funds back.",
   },
   {
     q: "Are the tour guides verified?",
     a: "Guides can submit government-issued ID or passport documents for admin review, and completed escrow bookings build transparent community ratings and reviews on their profile.",
   },
   {
-    q: "How do I pay if I do not own any cryptocurrency?",
-    a: "You do not need to own crypto beforehand. During checkout, you can select Transak or Alchemy Pay, which allows you to purchase the exact USDC amount required directly using your Credit Card, Debit Card, or local bank transfer.",
+    q: "How do I pay for a tour?",
+    a: "You can fund your GuideBloc Wallet in USD or pay directly at checkout in a single click using your device Passkey.",
   },
 ];
 

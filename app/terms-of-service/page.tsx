@@ -35,30 +35,30 @@ export default function TermsOfServicePage() {
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
-              2. User Accounts, Passkey Smart Accounts &amp; Recovery
+              2. User Accounts, Passkey Wallets &amp; Recovery
             </h2>
             <p>
-              Users register as either Tourists or Tour Guides. Tour Guides are subject to identity verification checks, though GuideBloc. does not guarantee the conduct or safety of any user. Each account is provisioned with a non-custodial <strong>Safe Smart Account (ERC-4337)</strong> controlled via your <strong>WebAuthn Passkey</strong>—no external browser wallet extension is required.
+              Users register as either Tourists or Tour Guides. Tour Guides are subject to identity verification checks, though GuideBloc. does not guarantee the conduct or safety of any user. Each account is provisioned with a self-custody <strong>GuideBloc Wallet</strong> controlled via your <strong>device Passkey</strong>—no external browser extension is required.
             </p>
             <p>
-              You are solely responsible for safeguarding your Passkey device and configuring a <strong>Recovery Email</strong> or <strong>Guardian Wallet Address</strong>. Because your Smart Account is non-custodial, GuideBloc. cannot unilaterally access, freeze, or recover lost funds without your authorized signer or configured recovery guardian.
+              You are solely responsible for safeguarding your Passkey device and configuring a <strong>Recovery Email</strong> or <strong>Guardian Backup</strong>. Because your GuideBloc Wallet is self-custody, GuideBloc. cannot unilaterally access, freeze, or recover lost funds without your authorized signer or configured recovery guardian.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
-              3. Escrow Payments, Gas Sponsorship &amp; Testnet Notice
+              3. Escrow Payments, Zero-Fee Transfers &amp; Sandbox Notice
             </h2>
             <p>
-              GuideBloc. uses audited Web3 smart contracts to hold booking payments (USDC/USDT) in escrow until tour completion. A 10% platform commission is routed to the protocol treasury upon completion, while 90% is settled atomically to the Tour Guide. Refund terms are detailed in our Cancellation Policy.
+              GuideBloc. uses automated protected escrow to hold booking payments (USD) until tour completion. A 10% platform commission is routed to the platform upon completion, while 90% is settled directly to the Tour Guide. Refund terms are detailed in our Cancellation Policy.
             </p>
             <p>
-              Eligible Smart Account transactions may be gas-sponsored via ERC-4337 Paymaster infrastructure. During active testnet phases (such as <strong>Ethereum Sepolia Testnet</strong>), faucet tokens (MockUSDC/MockUSDT) and testnet ETH have <strong>no real-world monetary value</strong> and are provided strictly for testing.
+              Eligible GuideBloc Wallet transfers are sponsored with zero user transfer fees. During Sandbox/Testnet mode, test balances have <strong>no real-world monetary value</strong> and are provided strictly for testing.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">
               4. Prohibited Actions
             </h2>
             <p>
-              Users may not request offline cash/crypto transactions to bypass platform fees, submit fraudulent identity verification documents, abuse testnet faucets or sponsored gas paymasters, or post abusive, misleading, or unsafe content on listings.
+              Users may not request offline payments to bypass platform fees, submit fraudulent identity verification documents, abuse sandbox faucets or sponsored transfers, or post abusive, misleading, or unsafe content on listings.
             </p>
 
             <h2 className="text-lg font-bold text-dark-900 font-display border-b border-dark-100 pb-2 pt-4">

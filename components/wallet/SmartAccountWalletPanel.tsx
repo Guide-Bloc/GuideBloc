@@ -82,8 +82,8 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
         }
       }
     } catch (err) {
-      console.error("Failed to load Smart Account:", err);
-      toast.error("Failed to load Smart Account details.");
+      console.error("Failed to load wallet:", err);
+      toast.error("Failed to load GuideBloc Wallet details.");
     } finally {
       setLoading(false);
     }
@@ -113,7 +113,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
     if (!account?.smartAccountAddress) return;
     navigator.clipboard.writeText(account.smartAccountAddress);
     setCopied(true);
-    toast.success("Smart Account address copied!");
+    toast.success("Wallet address copied!");
     setTimeout(() => setCopied(false), 1800);
   };
 
@@ -142,7 +142,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to bind Passkey.");
 
-      toast.success("Passkey Smart Account activated!", { id: toastId });
+      toast.success("Passkey Wallet activated!", { id: toastId });
       await loadAccount();
     } catch (err: any) {
       toast.error(err?.message || "Passkey setup cancelled.", { id: toastId });
@@ -208,7 +208,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Account recovery failed.");
 
-      toast.success("Smart Account recovered with your new Passkey!", { id: toastId });
+      toast.success("Wallet recovered with your new Passkey!", { id: toastId });
       setShowRecoverForm(false);
       setRecoverVerifyInput("");
       await loadAccount();
@@ -223,7 +223,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
     return (
       <div className="card p-10 flex flex-col items-center justify-center gap-3 text-dark-500">
         <Loader2 className="w-7 h-7 animate-spin text-primary" />
-        <p className="text-sm font-medium">Loading your Smart Account...</p>
+        <p className="text-sm font-medium">Loading your GuideBloc Wallet...</p>
       </div>
     );
   }
@@ -233,9 +233,9 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-dark-900">{roleLabel} Smart Wallet</h1>
+          <h1 className="text-2xl font-bold text-dark-900">{roleLabel} Wallet</h1>
           <p className="text-sm text-dark-500">
-            Powered by GuideBloc Passkey Smart Wallet — no MetaMask or browser extensions required.
+            Powered by GuideBloc Passkey Security — no external apps or browser extensions required.
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-blue-200/80 text-blue-700 shadow-xs text-xs font-bold self-start sm:self-auto">
@@ -266,9 +266,9 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       {/* Passkey activation notice when not yet activated */}
       {!account?.hasPasskey && (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
-          <p className="font-bold">Step 1: Activate your Passkey Smart Wallet before depositing funds</p>
+          <p className="font-bold">Step 1: Activate your Passkey Security before depositing funds</p>
           <p className="leading-relaxed text-amber-800">
-            To protect your funds, your permanent deposit address (Copy &amp; QR Code) is only unlocked after you activate your hardware Passkey below.
+            To protect your funds, your permanent deposit address (Copy &amp; QR Code) is only unlocked after you activate your device Passkey below.
           </p>
         </div>
       )}
@@ -293,7 +293,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
           </div>
 
           <p className="text-xs text-dark-500 leading-relaxed">
-            Your Passkey replaces seed phrases and MetaMask. Approve escrow payments in 1 click using Fingerprint, FaceID, Windows Hello, or your device PIN.
+            Your Passkey replaces passwords and recovery phrases. Approve escrow payments in 1 click using Fingerprint, FaceID, Windows Hello, or your device PIN.
           </p>
 
           <button
@@ -318,7 +318,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
               className="text-xs font-bold text-primary hover:underline cursor-pointer flex items-center gap-1.5"
             >
               <LifeBuoy className="w-3.5 h-3.5" />
-              {showRecoverForm ? "Hide Account Recovery" : "Lost your device? Recover Smart Account"}
+              {showRecoverForm ? "Hide Account Recovery" : "Lost your device? Recover Wallet"}
             </button>
 
             {showRecoverForm && (
@@ -357,7 +357,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
           </div>
 
           <p className="text-xs text-dark-500 leading-relaxed">
-            Set a backup recovery email and/or trusted Guardian address so you can always recover your Smart Account if you lose access to your device.
+            Set a backup recovery email and/or trusted Guardian address so you can always recover your GuideBloc Wallet if you lose access to your device.
           </p>
 
           <form onSubmit={handleSaveRecovery} className="space-y-3">
@@ -402,25 +402,25 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
         </div>
       </div>
 
-      {/* Gasless Send / Withdraw Card */}
+      {/* Zero-Fee Send / Withdraw Card */}
       <div className="card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-bold text-dark-900 flex items-center gap-2">
-              <Send className="w-5 h-5 text-primary" /> Send / Withdraw Funds (Gasless)
+              <Send className="w-5 h-5 text-primary" /> Send / Withdraw Funds (Zero Fee)
             </h3>
             <p className="text-xs text-dark-500 mt-0.5">
-              Transfer USDC or USDT from your Safe Smart Account to any personal EVM wallet or Exchange deposit address with <strong>0 {netCfg.nativeCurrency.symbol} gas fee</strong>.
+              Transfer USD (USDC/USDT) from your GuideBloc Wallet to any personal payout or Exchange deposit address with <strong>$0 transfer fee</strong>.
             </p>
           </div>
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5" /> Paymaster Sponsored
+            <Sparkles className="w-3.5 h-3.5" /> Zero Fee Sponsored
           </span>
         </div>
 
         {!account?.hasPasskey && (
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
-            Activate your Passkey Smart Account above to enable gasless transfers and unlock the Send button.
+            Activate your Passkey above to enable zero-fee transfers and unlock the Send button.
           </div>
         )}
 
@@ -472,7 +472,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
 
               setLastSendTxHash(result.txHash);
               setSendAmount("");
-              toast.success(`Sent ${parsedAmount} ${sendToken} gaslessly!`, { id: toastId });
+              toast.success(`Sent $${parsedAmount} ${sendToken} with zero fee!`, { id: toastId });
               await loadAccount();
             } catch (err: any) {
               toast.error(err?.message || "Failed to send tokens.", { id: toastId });
@@ -502,7 +502,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
               type="text"
               value={sendToAddress}
               onChange={(e) => setSendToAddress(e.target.value)}
-              placeholder="0x... recipient EVM address"
+              placeholder="0x... recipient payout address"
               className="w-full px-3 py-2.5 bg-dark-50/50 border border-dark-200 rounded-xl text-xs font-mono outline-none focus:border-primary"
             />
           </div>
@@ -543,7 +543,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
 
         {lastSendTxHash && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
-            <span className="font-semibold text-emerald-800">Transfer confirmed on-chain (Gasless)!</span>
+            <span className="font-semibold text-emerald-800">Transfer confirmed (Zero Fee)!</span>
             <a
               href={getExplorerTxLink(lastSendTxHash)}
               target="_blank"
@@ -565,7 +565,7 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
                   <QrCode className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-dark-900 text-sm">Receive Crypto</h3>
+                  <h3 className="font-bold text-dark-900 text-sm">Deposit &amp; Receive Funds</h3>
                   <p className="text-[11px] text-dark-500">{netCfg.badgeLabel}</p>
                 </div>
               </div>
@@ -589,13 +589,13 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
                 />
               </div>
               <p className="text-[11px] text-dark-500 mt-3 text-center">
-                Scan with MetaMask, Trust Wallet, OKX, or any Exchange app
+                Scan with your Exchange or Wallet app
               </p>
             </div>
 
             <div className="bg-dark-50 rounded-xl p-3 border border-dark-200 space-y-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-dark-400">
-                Smart Account Address
+                GuideBloc Wallet Address
               </p>
               <p className="font-mono text-xs text-dark-900 break-all select-all">
                 {account.smartAccountAddress}

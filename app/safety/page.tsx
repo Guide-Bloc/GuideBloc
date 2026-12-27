@@ -37,8 +37,8 @@ export default function SafetyPage() {
                 color: "text-primary bg-primary/10",
               },
               {
-                title: "2. Escrow Smart Contracts",
-                desc: "Payments are held locked in a decentralized Web3 escrow smart contract. Funds are only released to the guide after the tour is completed, completely eliminating pre-payment scams.",
+                title: "2. Protected Escrow",
+                desc: "Payments are held safely in protected escrow. Funds are only released to the guide after the tour is completed, completely eliminating pre-payment scams.",
                 icon: Award,
                 color: "text-secondary bg-secondary/10",
               },

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { HeartFilledIcon } from "@radix-ui/react-icons";
 import { Mail, User, Droplet, Sparkles, Coins } from "lucide-react";
 import TestnetFaucetModal from "@/components/faucet/TestnetFaucetModal";
 
@@ -99,7 +98,7 @@ export default function Footer() {
               &copy; {new Date().getFullYear()} GuideBloc. All rights reserved.
             </p>
             <p className="text-sm text-dark-500">
-              Built with <HeartFilledIcon className="w-3.5 h-3.5 text-danger inline-block" /> - Trusted Local Travel Worldwide
+              Built by GuideBloc Team
             </p>
           </div>
         </div>

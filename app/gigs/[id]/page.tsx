@@ -1025,7 +1025,7 @@ export default function GigDetailPage() {
 
               <div className="flex items-center gap-2 text-xs text-dark-400 pt-2">
                 <Shield className="w-4 h-4" />
-                <span>Secure crypto escrow · Free cancellation 48h before</span>
+                <span>Protected escrow · Free cancellation 48h before</span>
               </div>
             </div>
           </div>
@@ -1288,7 +1288,7 @@ export default function GigDetailPage() {
             <div className="bg-primary p-6 text-white text-center relative">
               <button onClick={() => { setShowAlchemyPayModal(false); setShowAlchemypayIframe(false); }} className="absolute top-4 right-4 text-white/70 hover:text-white">&times;</button>
               <h2 className="text-2xl font-black tracking-tight mb-1">Alchemy Pay</h2>
-              <p className="text-white/80 text-sm">Fiat-to-Crypto Sandbox Checkout</p>
+              <p className="text-white/80 text-sm">Instant Payment Checkout</p>
             </div>
             
             <div className="p-6 text-center space-y-4 py-8">

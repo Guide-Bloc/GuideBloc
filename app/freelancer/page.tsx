@@ -80,7 +80,7 @@ export default function FreelancerPage() {
             transition={{ delay: 0.2, duration: 0.6 }}
             className="text-lg md:text-xl text-dark-200 max-w-3xl mx-auto mb-10 leading-relaxed font-normal"
           >
-            Become a GuideBloc. Freelance Tour Guide. Share your city&apos;s best hidden spots, host unique experiences for global travelers, and get paid instantly in crypto.
+            Become a GuideBloc. Freelance Tour Guide. Share your city&apos;s best hidden spots, host unique experiences for global travelers, and get paid instantly in USD.
           </motion.p>
  
           <motion.div 
@@ -152,10 +152,10 @@ export default function FreelancerPage() {
                 icon: Wallet,
                 gradient: "from-primary/15 via-primary/5 to-transparent",
                 iconBg: "bg-primary/10 text-primary border border-primary/20",
-                badge: "Avalanche C-Chain",
+                badge: "Instant Settlement",
                 badgeColor: "bg-primary/10 text-primary border-primary/20",
-                title: "Instant Web3 Payouts",
-                desc: "No waiting for slow monthly bank wires. Payouts are settled immediately in USDT or USDC right to your linked crypto wallet."
+                title: "Instant USD Payouts",
+                desc: "No waiting for slow monthly bank wires. Payouts are settled immediately in USD right to your GuideBloc Wallet or linked payout account."
               },
               {
                 icon: Calendar,
@@ -220,7 +220,7 @@ export default function FreelancerPage() {
                   {
                     step: "03",
                     title: "Host and Receive Payouts",
-                    desc: "Coordinate details with tourists using our secure chat, guide them safely, and receive instant USDC/USDT directly to your wallet."
+                    desc: "Coordinate details with tourists using our secure chat, guide them safely, and receive instant USD payouts directly to your wallet."
                   }
                 ].map((step) => (
                   <div key={step.step} className="flex gap-5 p-4 rounded-2xl bg-dark-50/70 border border-dark-100 hover:bg-white hover:shadow-md transition-all">
@@ -256,7 +256,7 @@ export default function FreelancerPage() {
                       </div>
                     </div>
                     <p className="text-xs text-dark-600 leading-relaxed">
-                      All tourist payments are locked securely in Smart Contract Escrow on Avalanche C-Chain until the tour finishes.
+                      All tourist payments are locked securely in Protected Escrow until the tour finishes.
                     </p>
                   </div>
                 </div>
@@ -295,7 +295,7 @@ export default function FreelancerPage() {
                   "Showcase your unique passions (food, photography, hiking, history)",
                   "Chat directly with clients to coordinate pick-up locations and schedules",
                   "Translate local dialects and introduce authentic culinary secrets",
-                  "Build a trusted profile with verified, on-chain traveler reviews",
+                  "Build a trusted profile with verified traveler reviews",
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-3 p-3.5 bg-white rounded-2xl border border-dark-100 shadow-xs hover:shadow-sm transition-all">
                     <CheckCircle className="w-5 h-5 text-secondary flex-shrink-0" />
@@ -315,9 +315,9 @@ export default function FreelancerPage() {
           <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
             <Shield className="w-8 h-8 text-primary" />
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 font-display">Smart Contract Escrow Guarantee</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 font-display">Protected Escrow Guarantee</h2>
           <p className="text-dark-300 text-base md:text-lg mb-8 max-w-2xl mx-auto">
-            Your time and effort are valued. All booking payments are locked in Smart Contract Escrow before you step out, guaranteeing fair, on-time disbursement.
+            Your time and effort are valued. All booking payments are locked in Protected Escrow before you step out, guaranteeing fair, on-time disbursement.
           </p>
           <div className="grid sm:grid-cols-3 gap-4 text-left">
             {[
@@ -325,8 +325,8 @@ export default function FreelancerPage() {
               "Low 10% platform fee",
               "Direct wallet payout",
               "Dispute mediation support",
-              "Transparent blockchain ledger",
-              "Avalanche C-Chain Protection",
+              "Transparent payment receipts",
+              "Automated Escrow Protection",
             ].map((item) => (
               <div key={item} className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-dark-800 border border-dark-700/60">
                 <CheckCircle className="w-4 h-4 text-secondary flex-shrink-0" />

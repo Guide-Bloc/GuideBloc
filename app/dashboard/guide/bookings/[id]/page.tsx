@@ -193,7 +193,7 @@ export default function GuideBookingDetailPage() {
                 Expected Earnings
               </p>
               <p className="text-2xl font-black font-mono text-emerald-600">
-                {totalGuide.toFixed(2)} USDC
+                ${totalGuide.toFixed(2)} USD
               </p>
             </div>
           </div>
@@ -366,30 +366,30 @@ export default function GuideBookingDetailPage() {
                 target="_blank"
                 className="inline-flex items-center gap-1.5 text-primary font-bold hover:underline"
               >
-                Verify On-Chain Proof <ExternalLink className="w-3.5 h-3.5" />
+                Verify Payment Proof <ExternalLink className="w-3.5 h-3.5" />
               </Link>
             </div>
           )}
         </div>
 
-        {/* Price Breakdown & On-Chain Proof */}
+        {/* Price Breakdown & Payment Proof */}
         <div className="card p-6 space-y-4">
           <h2 className="font-bold text-dark-900 text-lg flex items-center gap-2">
-            <Coins className="w-5 h-5 text-blue-600" /> USDC Price Breakdown
+            <Coins className="w-5 h-5 text-blue-600" /> USD Price Breakdown
           </h2>
           <div className="space-y-2.5 text-sm">
             <div className="flex justify-between py-2 border-b border-dark-100">
               <span className="text-dark-500">Customer Paid (Total Escrow)</span>
-              <span className="font-mono font-bold text-dark-900">{totalClient.toFixed(2)} USDC</span>
+              <span className="font-mono font-bold text-dark-900">${totalClient.toFixed(2)} USD</span>
             </div>
             <div className="flex justify-between py-2 border-b border-dark-100">
               <span className="text-dark-500">Platform Fee (+10% Service Fee)</span>
-              <span className="font-mono font-semibold text-primary">{totalPlatform.toFixed(2)} USDC</span>
+              <span className="font-mono font-semibold text-primary">${totalPlatform.toFixed(2)} USD</span>
             </div>
             <div className="flex justify-between py-2">
               <span className="font-bold text-dark-900">Your Net Payout (100% of Listed Price)</span>
               <span className="font-mono font-black text-emerald-600 text-base">
-                {totalGuide.toFixed(2)} USDC
+                ${totalGuide.toFixed(2)} USD
               </span>
             </div>
           </div>

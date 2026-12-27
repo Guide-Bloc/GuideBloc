@@ -148,7 +148,7 @@ export default function AuthVisualSide({
               Passkey Smart Wallet &amp; Escrow
             </div>
             <div className="text-[11px] text-white/80 leading-tight mt-0.5">
-              Zero seed phrases · Protected local tours
+              Instant Passkey login · Protected local tours
             </div>
           </div>
         </div>

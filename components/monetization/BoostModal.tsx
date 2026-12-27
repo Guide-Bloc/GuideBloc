@@ -113,7 +113,7 @@ export default function BoostModal({
                 ) : (
                   <>
                     <Zap className="w-4 h-4" />
-                    Boost for ${selectedBoost?.priceUSD || "0"} USDT
+                    Boost for ${selectedBoost?.priceUSD || "0"} USD
                   </>
                 )}
               </button>

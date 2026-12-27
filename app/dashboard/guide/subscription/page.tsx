@@ -187,7 +187,7 @@ export default function SubscriptionPage() {
                 </span>
                 <span className="text-dark-400 text-sm pb-1">/mo</span>
               </div>
-              <p className="text-xs text-dark-400 mt-1">Paid in USDC</p>
+              <p className="text-xs text-dark-400 mt-1">Billed in USD</p>
             </div>
             <ul className="space-y-2.5 flex-1">
               {PRO_FEATURES.map((f) => (
@@ -218,7 +218,7 @@ export default function SubscriptionPage() {
                 onClick={() => setShowPayModal(true)}
                 className="mt-5 btn-primary w-full py-2.5 text-sm font-semibold cursor-pointer"
               >
-                Upgrade for ${PRO_PRICE} USDC
+                Upgrade for ${PRO_PRICE} USD
               </button>
             )}
           </div>
@@ -273,7 +273,7 @@ export default function SubscriptionPage() {
             <ShieldCheck className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold text-dark-900">
-                Payment confirmed on-chain
+                Payment confirmed
               </p>
               <p className="text-xs text-dark-500 mt-0.5 font-mono break-all">
                 {pendingTxHash}
@@ -286,9 +286,8 @@ export default function SubscriptionPage() {
         <div className="flex items-start gap-2 text-xs text-dark-400">
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
           <p>
-            Payment is processed directly on-chain via your Web3 wallet. No
-            card or fiat required. Subscription activates immediately after
-            on-chain confirmation.
+            Payment is processed directly via your GuideBloc Wallet. Subscription
+            activates immediately after payment confirmation.
           </p>
         </div>
       </div>

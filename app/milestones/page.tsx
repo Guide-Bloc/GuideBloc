@@ -32,14 +32,14 @@ const MILESTONES: MilestoneItem[] = [
   {
     phase: "Phase 1",
     timeframe: "Foundation",
-    title: "Core Marketplace & Pure Web3 Escrow V2",
+    title: "Core Marketplace & Protected Escrow V2",
     status: "completed",
     statusLabel: "Completed",
     icon: ShieldCheck,
     summary:
-      "Built the decentralized P2P travel marketplace connecting global Tourists with verified local Tour Guides using non-custodial smart contract escrow.",
+      "Built the peer-to-peer local travel marketplace connecting global Tourists with verified local Tour Guides using automated escrow protection.",
     highlights: [
-      "Zero-trust USDC & USDT escrow locking with atomic 90% Guide / 10% Treasury settlement.",
+      "Zero-trust USD escrow locking with automated 90% Guide / 10% Platform settlement.",
       "Fractional micro-pricing starting from $0.01 and dynamic tour availability calendars.",
       "Automated booking receipts, in-app chat, and dispute arbitration.",
     ],
@@ -62,46 +62,46 @@ const MILESTONES: MilestoneItem[] = [
   {
     phase: "Phase 3",
     timeframe: "Early December 2026",
-    title: "Passkey Smart Account (ERC-4337) & Ethereum Sepolia",
+    title: "1-Click Passkey Wallet & Biometric Security",
     status: "completed",
     statusLabel: "Completed",
     icon: Fingerprint,
     summary:
-      "Eliminated browser wallet friction by replacing MetaMask with Passkey Safe Smart Accounts controlled via device biometrics and gasless UserOperations.",
+      "Eliminated external wallet friction with built-in Passkey Wallets controlled via device biometrics and zero-fee instant approvals.",
     highlights: [
-      "1-click gasless escrow payments signed with Fingerprint, FaceID, Windows Hello, or device PIN.",
-      "Auto-provisioned Safe Smart Accounts with Backup Recovery Email & Guardian Wallet support.",
-      "Deployed GuideBloc V3 Escrow, MockUSDC & MockUSDT on Ethereum Sepolia (Chain 11155111) with live Testnet Faucet.",
+      "1-click zero-fee escrow payments signed with Fingerprint, FaceID, Windows Hello, or device PIN.",
+      "Auto-provisioned GuideBloc Wallets with Backup Recovery Email & Guardian backup support.",
+      "Deployed GuideBloc V3 Escrow & Sandbox environment with live Testnet Faucet for QA.",
     ],
   },
   {
     phase: "Phase 4",
     timeframe: "December 2026",
-    title: "Avalanche C-Chain Mainnet Deployment",
+    title: "Production Mainnet & Instant USD Settlement",
     status: "active",
-    statusLabel: "Live on Avalanche",
+    statusLabel: "Live in Production",
     icon: Rocket,
     summary:
-      "Deployed production Mainnet infrastructure on Avalanche C-Chain (Chain ID 43114) with real stablecoin settlement, ERC-4337 gas sponsorship, and isolated Mainnet/Testnet switching.",
+      "Launched production settlement infrastructure with real-time USD payouts, zero-fee sponsorship, and isolated Sandbox/Production switching.",
     highlights: [
-      "Deployed GuideBloc Escrow on Avalanche C-Chain Mainnet (Chain 43114) supporting native Circle USDC & Tether USDT.",
-      "Configured Avalanche C-Chain ERC-4337 Paymaster gas sponsorship policy and live Testnet ↔ Mainnet switcher.",
-      "Isolated Mainnet & Testnet databases with tiered on-chain refund rules and public SnowTrace proof verification (/verify).",
+      "Deployed GuideBloc Escrow in production supporting instant USD (USDC & USDT) settlements.",
+      "Configured zero-fee transfer sponsorship policy and live Sandbox ↔ Production switcher.",
+      "Isolated Production & Sandbox databases with tiered refund rules and public receipt verification (/verify).",
     ],
   },
   {
     phase: "Phase 5",
     timeframe: "Post-Mainnet",
-    title: "Fiat On-Ramp Integration",
+    title: "Card & Bank On-Ramp Integration",
     status: "upcoming",
     statusLabel: "Upcoming",
     icon: CreditCard,
     summary:
-      "Bridging everyday travelers to Web3 by letting tourists fund their Smart Account directly with fiat payment methods.",
+      "Bridging everyday travelers by letting tourists fund their GuideBloc Wallet directly with familiar card and bank payment methods.",
     highlights: [
-      "Seamless card, bank transfer, and local payment On-Ramp directly into Safe Smart Accounts.",
-      "Zero crypto-exchange friction for first-time travelers booking local experiences.",
-      "Automated stablecoin conversion into booking-ready USDC/USDT balances.",
+      "Seamless card, bank transfer, and local payment On-Ramp directly into GuideBloc Wallets.",
+      "Zero onboarding friction for first-time travelers booking local experiences.",
+      "Automated USD conversion into booking-ready wallet balances.",
     ],
   },
   {
@@ -139,7 +139,7 @@ export default function MilestonesPage() {
               Product Milestones &amp; Roadmap
             </h1>
             <p className="text-dark-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-              From our first decentralized escrow prototype and Passkey Smart Accounts on Ethereum Sepolia to our Avalanche C-Chain Mainnet deployment—and our upcoming Fiat On-Ramp and Global Rollout.
+              From our first protected escrow prototype and 1-Click Passkey Wallets to our production launch—and our upcoming Card On-Ramp and Global Rollout.
             </p>
           </HeroReveal>
 
@@ -250,10 +250,10 @@ export default function MilestonesPage() {
           <ScrollReveal className="mt-12 card p-6 md:p-8 bg-gradient-to-r from-dark-900 to-dark-800 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
               <h3 className="font-display font-bold text-lg">
-                Experience Passkey Smart Accounts Today
+                Experience 1-Click Passkey Wallets Today
               </h3>
               <p className="text-xs text-dark-300">
-                Try gasless bookings on Ethereum Sepolia Testnet—no MetaMask required.
+                Try zero-fee bookings with instant biometric approval—no external apps required.
               </p>
             </div>
             <Link

@@ -153,7 +153,7 @@ export default function TourVerificationModal({
       }
     } else {
       // Tourist flow: Sponsored on-chain escrow release (0 AVAX needed!)
-      const toastId = toast.loading("Processing sponsored on-chain escrow release...");
+      const toastId = toast.loading("Processing protected escrow release...");
       try {
         const res = await fetch("/api/bookings/verify", {
           method: "POST",
@@ -177,7 +177,7 @@ export default function TourVerificationModal({
 
         setIsSuccess(true);
         toast.dismiss(toastId);
-        toast.success(`Escrow released! $${guideEarnings.toFixed(2)} USDC sent to Guide on ${getNetworkConfig().shortName}.`);
+        toast.success(`Escrow released! $${guideEarnings.toFixed(2)} USD sent to Guide.`);
 
         setTimeout(() => {
           onSuccess();
@@ -244,17 +244,17 @@ export default function TourVerificationModal({
 
           <div className="flex items-center justify-between text-xs">
             <span className="text-dark-500">Total Locked in Escrow</span>
-            <span className="font-mono font-bold text-dark-900">${totalPrice.toFixed(2)} USDC</span>
+            <span className="font-mono font-bold text-dark-900">${totalPrice.toFixed(2)} USD</span>
           </div>
 
           <div className="flex items-center justify-between text-xs">
             <span className="text-emerald-700 font-bold">Guide Net Earnings (100% Net)</span>
-            <span className="font-mono font-bold text-emerald-700">+{guideEarnings.toFixed(2)} USDC</span>
+            <span className="font-mono font-bold text-emerald-700">+${guideEarnings.toFixed(2)} USD</span>
           </div>
 
           <div className="flex items-center justify-between text-xs">
             <span className="text-blue-600 font-bold">Platform Fee (10%)</span>
-            <span className="font-mono font-bold text-blue-600">+{commission.toFixed(2)} USDC</span>
+            <span className="font-mono font-bold text-blue-600">+${commission.toFixed(2)} USD</span>
           </div>
         </div>
 
@@ -413,7 +413,7 @@ export default function TourVerificationModal({
           {isProcessing ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              {isGuide ? "Submitting Completion..." : "Releasing Escrow via Smart Account..."}
+              {isGuide ? "Submitting Completion..." : "Releasing Escrow via GuideBloc Wallet..."}
             </>
           ) : isSuccess ? (
             <>
@@ -433,7 +433,7 @@ export default function TourVerificationModal({
           ) : (
             <>
               <ShieldCheck className="w-5 h-5" />
-              Confirm & Release ${guideEarnings.toFixed(2)} USDC to Guide
+              Confirm & Release ${guideEarnings.toFixed(2)} USD to Guide
             </>
           )}
         </button>

@@ -94,7 +94,7 @@ export default function TipModal({ isOpen, onClose, bookingId, gigTitle }: TipMo
                 </div>
                 <p className="text-xs text-dark-400 leading-relaxed">
                   Your tip goes directly to GuideBloc. to support platform development.
-                  Pay any amount in USDC.
+                  Pay any amount in USD.
                 </p>
               </div>
 
@@ -144,7 +144,7 @@ export default function TipModal({ isOpen, onClose, bookingId, gigTitle }: TipMo
                     className="input pl-7 w-full text-sm"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-400 text-xs font-medium">
-                    USDC
+                    USD
                   </span>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export default function TipModal({ isOpen, onClose, bookingId, gigTitle }: TipMo
               {isValidAmount && (
                 <div className="bg-dark-50 rounded-xl p-3 flex items-center justify-between text-sm">
                   <span className="text-dark-500">Tip amount</span>
-                  <span className="font-bold text-dark-900">${tipAmount.toFixed(2)} USDC</span>
+                  <span className="font-bold text-dark-900">${tipAmount.toFixed(2)} USD</span>
                 </div>
               )}
 
@@ -166,7 +166,7 @@ export default function TipModal({ isOpen, onClose, bookingId, gigTitle }: TipMo
 
               <div className="flex items-start gap-2 text-xs text-dark-400">
                 <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-secondary" />
-                <span>Paid on-chain via your Web3 wallet. No card required.</span>
+                <span>Paid directly via your GuideBloc Wallet.</span>
               </div>
             </div>
           )}
@@ -189,7 +189,7 @@ export default function TipModal({ isOpen, onClose, bookingId, gigTitle }: TipMo
               <div>
                 <h3 className="font-bold text-dark-900">Tip Sent</h3>
                 <p className="text-sm text-dark-500 mt-1">
-                  ${tipAmount.toFixed(2)} USDC sent to the GuideBloc. platform. Thank you.
+                  ${tipAmount.toFixed(2)} USD sent to the GuideBloc. platform. Thank you.
                 </p>
               </div>
               {txHash && (

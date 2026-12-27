@@ -223,10 +223,10 @@ export default function GuideGigsPage() {
                           </span>
                         </td>
                         <td className="px-6 py-4 text-sm font-semibold text-secondary">
-                          {(gig.guide_price || gig.priceUSD * 0.9).toFixed(2)} USDC
+                          ${(gig.guide_price || gig.priceUSD * 0.9).toFixed(2)} USD
                         </td>
                         <td className="px-6 py-4 text-sm font-semibold text-dark-800">
-                          {(gig.client_price || gig.priceUSD).toFixed(2)} USDC
+                          ${(gig.client_price || gig.priceUSD).toFixed(2)} USD
                         </td>
                         <td className="px-6 py-4 text-sm text-dark-500">
                           {(gig.ranking_score || 0).toFixed(1)} pts
@@ -274,7 +274,7 @@ export default function GuideGigsPage() {
                                   setBoostDurationGig({ id: gig.id, title: gig.title });
                                 }}
                                 className="btn-ghost text-xs px-2.5 py-1.5 bg-purple-500/10 hover:bg-purple-600 text-purple-600 hover:text-white rounded-lg flex items-center gap-1.5 font-semibold transition-all cursor-pointer"
-                                title={`Boost from $${BOOST_PRICE}/day USDC`}
+                                title={`Boost from $${BOOST_PRICE}/day USD`}
                               >
                                 <Rocket className="w-3.5 h-3.5" />
                                 Boost
@@ -295,7 +295,7 @@ export default function GuideGigsPage() {
         <div className="flex items-start gap-2 text-xs text-dark-400">
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
           <p>
-            Boosting a gig costs <strong className="text-dark-600">${BOOST_PRICE} USDC/USDT per day</strong> and places
+            Boosting a gig costs <strong className="text-dark-600">${BOOST_PRICE} USD per day</strong> and places
             it at the top of <strong className="text-dark-600">Explore</strong> with an exclusive animated blue featured frame.
           </p>
         </div>
@@ -318,7 +318,7 @@ export default function GuideGigsPage() {
               </button>
             </div>
             <p className="text-sm text-dark-600 mb-4">
-              If this gig has no bookings, it will be permanently deleted. If it has past bookings, it will be deactivated to preserve booking history and on-chain audit logs.
+              If this gig has no bookings, it will be permanently deleted. If it has past bookings, it will be deactivated to preserve booking history and transaction audit logs.
             </p>
             {deleteError && (
               <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2">
@@ -423,7 +423,7 @@ export default function GuideGigsPage() {
             <div className="flex items-center justify-between bg-dark-50 border border-dark-200 rounded-2xl p-3">
               <div>
                 <p className="text-xs font-bold text-dark-800">Custom Days</p>
-                <p className="text-[11px] text-dark-400">$1.00 USDC/USDT per day</p>
+                <p className="text-[11px] text-dark-400">$1.00 USD per day</p>
               </div>
               <div className="flex items-center gap-2">
                 <button

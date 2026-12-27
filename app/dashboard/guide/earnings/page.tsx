@@ -72,7 +72,7 @@ export default function GuideEarningsPage() {
       <div className="space-y-8">
         <div>
           <h1 className="text-2xl font-bold text-dark-900">Earnings & Payouts</h1>
-          <p className="text-dark-500">Track your automated payouts directly to your Web3 Wallet.</p>
+          <p className="text-dark-500">Track your automated payouts directly to your GuideBloc Wallet.</p>
         </div>
 
         {loading ? (

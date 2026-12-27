@@ -328,7 +328,7 @@ function CreateGigContent() {
           }
           const price = parseFloat(String(pkg.priceUSD || 0));
           if (isNaN(price) || price < 0.01) {
-            errors[`pkg_price_${i}`] = `Min $0.01 USDC required`;
+            errors[`pkg_price_${i}`] = `Min $0.01 USD required`;
           }
         }
         break;
@@ -832,7 +832,7 @@ function CreateGigContent() {
                     : "text-dark-600 hover:text-dark-900"
                 }`}
               >
-                Safe Smart Account (Gasless)
+                GuideBloc Wallet (Zero Fee)
               </button>
               <button
                 type="button"
@@ -874,14 +874,14 @@ function CreateGigContent() {
                   onClick={() => router.push("/dashboard/guide/wallet")}
                   className="text-xs font-bold text-emerald-800 hover:underline self-start sm:self-center whitespace-nowrap cursor-pointer"
                 >
-                  Manage / Send Gasless →
+                  Manage / Withdraw →
                 </button>
               </div>
             ) : (
               <div className="bg-amber-500/10 border border-amber-500/30 p-3.5 rounded-xl flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div className="text-xs text-amber-900">
-                  Smart Account not provisioned yet.{" "}
+                  GuideBloc Wallet not activated yet.{" "}
                   <button
                     type="button"
                     onClick={() => router.push("/dashboard/guide/wallet")}
@@ -895,13 +895,13 @@ function CreateGigContent() {
           ) : (
             <div className="space-y-2 bg-dark-50 p-3.5 rounded-xl border border-dark-200">
               <label className="block text-xs font-bold text-dark-700">
-                Custom EVM Wallet or Exchange Deposit Address (0x...)
+                Custom Payout or Exchange Deposit Address (0x...)
               </label>
               <input
                 type="text"
                 value={customPayoutAddress}
                 onChange={(e) => setCustomPayoutAddress(e.target.value)}
-                placeholder="0x... (Personal EVM wallet or Exchange ERC-20 deposit address)"
+                placeholder="0x... (Personal payout or Exchange deposit address)"
                 className={`w-full px-3 py-2.5 bg-white border rounded-xl text-xs font-mono outline-none transition ${
                   customPayoutAddress.trim() && !isCustomAddressValid
                     ? "border-red-500 focus:border-red-500"
@@ -910,11 +910,11 @@ function CreateGigContent() {
               />
               {customPayoutAddress.trim() && !isCustomAddressValid && (
                 <p className="text-[11px] text-red-600 font-semibold">
-                  Invalid EVM address. Must start with 0x and be 42 characters long.
+                  Invalid address. Must start with 0x and be 42 characters long.
                 </p>
               )}
               <p className="text-[11px] text-dark-500 leading-relaxed">
-                <strong>Important:</strong> Make sure this address supports <strong>USDC/USDT</strong> on the active EVM network (currently Ethereum Sepolia Testnet / ERC-20). Do not use TRC-20, Solana, or non-EVM addresses.
+                <strong>Important:</strong> Make sure this 0x address supports USD (USDC/USDT) deposits on the active network before saving.
               </p>
             </div>
           )}
@@ -1555,7 +1555,7 @@ function CreateGigContent() {
                     Tour Packages & Tiered Pricing
                   </h2>
                   <p className="text-xs text-dark-500 mt-0.5">
-                    Design up to 4 distinct package tiers with custom inclusions and transparent USDC earnings.
+                    Design up to 4 distinct package tiers with custom inclusions and transparent USD earnings.
                   </p>
                 </div>
 
@@ -1625,7 +1625,7 @@ function CreateGigContent() {
 
                       <div className="sm:col-span-5 md:col-span-4">
                         <label className="block text-xs font-bold text-dark-700 mb-1.5 truncate">
-                          Take-Home Payout (USDC) *
+                          Take-Home Payout (USD) *
                         </label>
                         <div className="relative">
                           <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" />
@@ -1657,10 +1657,10 @@ function CreateGigContent() {
                     {/* Breakdown Card */}
                     <div className="flex flex-wrap items-center justify-between text-xs bg-emerald-50/70 border border-emerald-500/20 p-3 rounded-2xl">
                       <span className="text-dark-700 font-medium">
-                        Your Direct Payout (100%): <strong className="text-emerald-700 font-black">${(parseFloat(String(pkg.priceUSD || 0)) || 0).toFixed(2)} USDC</strong>
+                        Your Direct Payout (100%): <strong className="text-emerald-700 font-black">${(parseFloat(String(pkg.priceUSD || 0)) || 0).toFixed(2)} USD</strong>
                       </span>
                       <span className="text-dark-600">
-                        Tourist Booking Price (+10% platform escrow): <strong className="text-primary font-black">${((parseFloat(String(pkg.priceUSD || 0)) || 0) * 1.10).toFixed(2)} USDC</strong>
+                        Tourist Booking Price (+10% platform escrow): <strong className="text-primary font-black">${((parseFloat(String(pkg.priceUSD || 0)) || 0) * 1.10).toFixed(2)} USD</strong>
                       </span>
                     </div>
 
@@ -2122,7 +2122,7 @@ function CreateGigContent() {
                         {packages.map((pkg, i) => (
                           <div key={i} className="flex justify-between items-center text-[11px]">
                             <span className="font-semibold text-dark-700">{pkg.name}</span>
-                            <span className="font-black text-emerald-700">${parseFloat(String(pkg.priceUSD || 0)).toFixed(2)} USDC</span>
+                            <span className="font-black text-emerald-700">${parseFloat(String(pkg.priceUSD || 0)).toFixed(2)} USD</span>
                           </div>
                         ))}
                       </div>
@@ -2144,7 +2144,7 @@ function CreateGigContent() {
                         </span>
                       </div>
                       <p className="text-xs text-dark-600 leading-relaxed">
-                        Pay a one-time <strong>{CONFIG.FEATURED_GIG_PRICE} USDC</strong> Web3 network fee to boost your gig to the top of the search &amp; explore results for 7 days.
+                        Pay a one-time <strong>${CONFIG.FEATURED_GIG_PRICE} USD</strong> promotion fee to boost your gig to the top of the search &amp; explore results for 7 days.
                       </p>
                     </div>
 
@@ -2163,7 +2163,7 @@ function CreateGigContent() {
                     <div className="bg-white/80 p-3 rounded-xl border border-secondary/20 flex items-start gap-2 text-xs text-dark-700">
                       <Info className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                       <span>
-                        Your connected Web3 wallet will prompt a confirmation for <strong>{CONFIG.FEATURED_GIG_PRICE} USDC</strong> on Avalanche C-Chain after clicking Publish.
+                        Your GuideBloc Wallet will prompt a confirmation for <strong>${CONFIG.FEATURED_GIG_PRICE} USD</strong> after clicking Publish.
                       </span>
                     </div>
                   )}
@@ -2223,7 +2223,7 @@ function CreateGigContent() {
                   </>
                 ) : boostAlgorithm ? (
                   <>
-                    <Rocket className="w-4 h-4" /> Pay {CONFIG.FEATURED_GIG_PRICE} USDC & {editGigId ? "Save & Boost" : "Publish Boosted"}
+                    <Rocket className="w-4 h-4" /> Pay ${CONFIG.FEATURED_GIG_PRICE} USD & {editGigId ? "Save & Boost" : "Publish Boosted"}
                   </>
                 ) : (
                   <>
@@ -2256,7 +2256,7 @@ function CreateGigContent() {
           <div className="bg-white rounded-2xl p-6 max-w-xs w-full text-center shadow-2xl">
             <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-3" />
             <p className="font-semibold text-dark-900 text-sm">Activating boost...</p>
-            <p className="text-xs text-dark-400 mt-1">Verifying on-chain and updating ranking</p>
+            <p className="text-xs text-dark-400 mt-1">Confirming payment and updating ranking</p>
           </div>
         </div>
       )}

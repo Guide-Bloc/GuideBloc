@@ -489,15 +489,15 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Feature 5: 1-Click Smart Wallet */}
+              {/* Feature 5: 1-Click GuideBloc Wallet */}
             <div className="relative p-8 rounded-3xl bg-white border border-dark-100/90 shadow-[0_4px_25px_rgb(0,0,0,0.03)] hover:shadow-[0_20px_45px_rgb(29,78,216,0.08)] hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden">
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-indigo-500/15 via-indigo-500/5 to-transparent rounded-bl-full pointer-events-none transition-transform group-hover:scale-125 duration-500" />
               <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mb-6 shadow-xs group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
                 <Wallet className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">1-Click Smart Wallet</h3>
+              <h3 className="text-xl font-bold text-dark-900 mb-2 font-display tracking-tight group-hover:text-primary transition-colors">1-Click GuideBloc Wallet</h3>
               <p className="text-dark-500 text-sm leading-relaxed">
-                No external wallet or seed phrase needed. Book and sign gaslessly in one click using your device Passkey via ERC-4337 Smart Account.
+                No external apps or recovery phrases needed. Book and approve payments in one click using your device Passkey.
               </p>
             </div>
 
@@ -840,7 +840,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-1.5 bg-white/80 border border-dark-100 px-3.5 py-1.5 rounded-full shadow-xs">
                   <Coins className="w-4 h-4 text-amber-500" />
-                  <span>Fast Avalanche Stablecoin Payouts</span>
+                  <span>Fast USD Payouts</span>
                 </div>
                 <div className="flex items-center gap-1.5 bg-white/80 border border-dark-100 px-3.5 py-1.5 rounded-full shadow-xs">
                   <UserCheck className="w-4 h-4 text-blue-500" />
