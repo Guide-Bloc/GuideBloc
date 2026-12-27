@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CONFIG } from "@/lib/config";
 import PaymentModal from "@/components/payment/PaymentModal";
 import { COUNTRIES as countries } from "@/lib/countries";
+import { uploadImageFile } from "@/lib/uploadImage";
 import InteractivePinMap from "@/components/map/InteractivePinMap";
 import {
   PRESET_CATEGORIES,
@@ -577,18 +578,14 @@ function CreateGigContent() {
           return;
         }
 
+        const tid = toast.loading(`Uploading ${file.name}...`);
         try {
-          const compressed = await compressImage(file);
-          setImages((prev) => [...prev, compressed]);
-        } catch (err) {
-          console.error("Image compression error:", err);
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            if (typeof reader.result === "string") {
-              setImages((prev) => [...prev, reader.result as string]);
-            }
-          };
-          reader.readAsDataURL(file);
+          const url = await uploadImageFile(file, "gigs", { maxWidth: 1400, quality: 0.8 });
+          setImages((prev) => [...prev, url]);
+          toast.success(`${file.name} uploaded!`, { id: tid });
+        } catch (err: any) {
+          console.error("R2 image upload error:", err);
+          toast.error(err?.message || `Failed to upload ${file.name}`, { id: tid });
         }
       });
     }
@@ -644,19 +641,13 @@ function CreateGigContent() {
       toast.error("Image exceeds the 10MB size limit.");
       return;
     }
+    const tid = toast.loading("Uploading meeting point photo...");
     try {
-      const compressed = await compressImage(file);
-      setFormData((prev) => ({ ...prev, meetingPointPhoto: compressed }));
-      toast.success("Meeting point photo uploaded!");
-    } catch {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === "string") {
-          setFormData((prev) => ({ ...prev, meetingPointPhoto: reader.result as string }));
-          toast.success("Meeting point photo uploaded!");
-        }
-      };
-      reader.readAsDataURL(file);
+      const url = await uploadImageFile(file, "meeting-points", { maxWidth: 1200, quality: 0.8 });
+      setFormData((prev) => ({ ...prev, meetingPointPhoto: url }));
+      toast.success("Meeting point photo uploaded!", { id: tid });
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload meeting point photo", { id: tid });
     }
     e.target.value = "";
   };

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import DotsLoader from "@/components/ui/DotsLoader";
 import { COUNTRIES } from "@/lib/countries";
 import { SocialLinksInputs } from "@/components/profile/SocialLinks";
+import { uploadImageFile } from "@/lib/uploadImage";
  
 export default function TouristProfilePage() {
   const { update: updateSession } = useSession();
@@ -274,14 +275,16 @@ export default function TouristProfilePage() {
                         type="file" 
                         accept="image/*" 
                         className="hidden" 
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setAvatar(reader.result as string);
-                            };
-                            reader.readAsDataURL(file);
+                          if (!file) return;
+                          const tid = toast.loading("Uploading profile photo...");
+                          try {
+                            const url = await uploadImageFile(file, "avatars", { maxWidth: 600 });
+                            setAvatar(url);
+                            toast.success("Profile photo uploaded!", { id: tid });
+                          } catch (err: any) {
+                            toast.error(err?.message || "Failed to upload photo", { id: tid });
                           }
                         }}
                       />
@@ -466,12 +469,16 @@ export default function TouristProfilePage() {
                                 type="file" 
                                 accept="image/*" 
                                 className="hidden" 
-                                onChange={e => {
+                                onChange={async (e) => {
                                   const file = e.target.files?.[0];
-                                  if (file) {
-                                    const r = new FileReader();
-                                    r.onloadend = () => setPassportPhoto(r.result as string);
-                                    r.readAsDataURL(file);
+                                  if (!file) return;
+                                  const tid = toast.loading("Uploading passport photo...");
+                                  try {
+                                    const url = await uploadImageFile(file, "kyc", { maxWidth: 1400 });
+                                    setPassportPhoto(url);
+                                    toast.success("Passport photo uploaded!", { id: tid });
+                                  } catch (err: any) {
+                                    toast.error(err?.message || "Failed to upload passport photo", { id: tid });
                                   }
                                 }}
                               />
@@ -511,12 +518,16 @@ export default function TouristProfilePage() {
                                 type="file" 
                                 accept="image/*" 
                                 className="hidden" 
-                                onChange={e => {
+                                onChange={async (e) => {
                                   const file = e.target.files?.[0];
-                                  if (file) {
-                                    const r = new FileReader();
-                                    r.onloadend = () => setIdCardPhoto(r.result as string);
-                                    r.readAsDataURL(file);
+                                  if (!file) return;
+                                  const tid = toast.loading("Uploading ID photo...");
+                                  try {
+                                    const url = await uploadImageFile(file, "kyc", { maxWidth: 1400 });
+                                    setIdCardPhoto(url);
+                                    toast.success("ID photo uploaded!", { id: tid });
+                                  } catch (err: any) {
+                                    toast.error(err?.message || "Failed to upload ID photo", { id: tid });
                                   }
                                 }}
                               />
