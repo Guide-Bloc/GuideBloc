@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import "./waiting-loader.css";
 
 export default function GuideWaitingPage() {
   const { data: session, status, update } = useSession();
@@ -335,27 +336,16 @@ export default function GuideWaitingPage() {
                   </div>
                 </div>
 
-                {/* Animated Waiting Wave Loader (1kodum-inspired CSS/Motion Loader) */}
-                <div className="w-full mb-5 bg-blue-50/50 border border-blue-100 rounded-2xl py-3.5 px-4">
-                  <div className="flex items-center justify-center gap-1.5 h-7 mb-2" aria-label="Waiting animation">
-                    {[0, 1, 2, 3, 4].map((idx) => (
-                      <motion.span
-                        key={idx}
-                        className="w-1.5 rounded-full bg-gradient-to-t from-blue-600 to-sky-400"
-                        animate={{
-                          height: ["8px", "24px", "8px"],
-                          opacity: [0.45, 1, 0.45],
-                        }}
-                        transition={{
-                          duration: 1.05,
-                          repeat: Infinity,
-                          delay: idx * 0.14,
-                          ease: "easeInOut",
-                        }}
-                      />
-                    ))}
+                {/* CodePen Flipping & Squidge Blue Boxes Loader (No Container) */}
+                <div className="w-full py-3 mb-4 flex flex-col items-center gap-3">
+                  <div className="waiting-boxes" aria-label="Waiting for approval animation">
+                    <div className="waiting-box" />
+                    <div className="waiting-box" />
+                    <div className="waiting-box" />
+                    <div className="waiting-box" />
+                    <div className="waiting-box" />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="w-full flex items-center justify-between text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
                       <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                       Auto-checking every 12s
