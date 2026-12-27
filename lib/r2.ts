@@ -6,6 +6,7 @@ const ALLOWED_FOLDERS = new Set([
   "proofs",
   "reviews",
   "meet",
+  "chats",
   "general",
 ]);
 
@@ -95,14 +96,15 @@ function extensionFromMime(mime: string): string {
   return "jpg";
 }
 
-/**
- * Uploads raw image bytes to Cloudflare R2 using AWS Signature Version 4 (zero external SDKs).
- */
-export async function uploadBufferToR2(
-  bytes: Uint8Array,
-  contentType: string,
-  key: string
-): Promise<{ url: string; key: string }> {
+async function signedR2Fetch(
+  method: "PUT" | "GET" | "DELETE",
+  key: string,
+  options?: {
+    body?: Uint8Array;
+    contentType?: string;
+    cacheControl?: string;
+  }
+): Promise<{ res: Response; cleanKey: string; publicUrl: string }> {
   const cfg = getR2Config();
   if (!isR2Configured()) {
     throw new Error("Cloudflare R2 environment variables are not configured.");
@@ -122,17 +124,20 @@ export async function uploadBufferToR2(
   const region = "auto";
   const service = "s3";
 
-  const payloadHash = await sha256Hex(bytes);
+  const payloadHash = await sha256Hex(options?.body ?? new Uint8Array(0));
+  const contentType = options?.contentType;
 
-  const canonicalHeaders =
-    `content-type:${contentType}\n` +
-    `host:${host}\n` +
-    `x-amz-content-sha256:${payloadHash}\n` +
-    `x-amz-date:${amzDate}\n`;
-  const signedHeaders = "content-type;host;x-amz-content-sha256;x-amz-date";
+  const headerPairs: Array<[string, string]> = [];
+  if (contentType) headerPairs.push(["content-type", contentType]);
+  headerPairs.push(["host", host]);
+  headerPairs.push(["x-amz-content-sha256", payloadHash]);
+  headerPairs.push(["x-amz-date", amzDate]);
+
+  const canonicalHeaders = headerPairs.map(([k, v]) => `${k}:${v}\n`).join("");
+  const signedHeaders = headerPairs.map(([k]) => k).join(";");
 
   const canonicalRequest = [
-    "PUT",
+    method,
     encodedPath,
     "",
     canonicalHeaders,
@@ -160,16 +165,37 @@ export async function uploadBufferToR2(
     `AWS4-HMAC-SHA256 Credential=${cfg.accessKeyId}/${credentialScope}, ` +
     `SignedHeaders=${signedHeaders}, Signature=${signature}`;
 
+  const headers: Record<string, string> = {
+    "x-amz-content-sha256": payloadHash,
+    "x-amz-date": amzDate,
+    Authorization: authorization,
+  };
+  if (contentType) headers["Content-Type"] = contentType;
+  if (options?.cacheControl) headers["Cache-Control"] = options.cacheControl;
+
   const res = await fetch(endpoint, {
-    method: "PUT",
-    headers: {
-      "Content-Type": contentType,
-      "x-amz-content-sha256": payloadHash,
-      "x-amz-date": amzDate,
-      Authorization: authorization,
-      "Cache-Control": "public, max-age=31536000, immutable",
-    },
-    body: new Uint8Array(bytes),
+    method,
+    headers,
+    body: options?.body ? new Uint8Array(options.body) : undefined,
+    cache: "no-store",
+  });
+
+  return { res, cleanKey, publicUrl: `${cfg.publicUrl}/${cleanKey}` };
+}
+
+/**
+ * Uploads raw bytes to Cloudflare R2 using AWS Signature Version 4.
+ */
+export async function uploadBufferToR2(
+  bytes: Uint8Array,
+  contentType: string,
+  key: string,
+  cacheControl = "public, max-age=31536000, immutable"
+): Promise<{ url: string; key: string }> {
+  const { res, cleanKey, publicUrl } = await signedR2Fetch("PUT", key, {
+    body: bytes,
+    contentType,
+    cacheControl,
   });
 
   if (!res.ok) {
@@ -177,10 +203,25 @@ export async function uploadBufferToR2(
     throw new Error(`R2 upload failed (${res.status}): ${text.slice(0, 300)}`);
   }
 
-  return {
-    key: cleanKey,
-    url: `${cfg.publicUrl}/${cleanKey}`,
-  };
+  return { key: cleanKey, url: publicUrl };
+}
+
+export async function getTextFromR2(key: string): Promise<string | null> {
+  const { res } = await signedR2Fetch("GET", key);
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`R2 get failed (${res.status}): ${text.slice(0, 300)}`);
+  }
+  return res.text();
+}
+
+export async function deleteObjectFromR2(key: string): Promise<void> {
+  const { res } = await signedR2Fetch("DELETE", key);
+  if (!res.ok && res.status !== 404) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`R2 delete failed (${res.status}): ${text.slice(0, 300)}`);
+  }
 }
 
 export function buildR2ObjectKey(

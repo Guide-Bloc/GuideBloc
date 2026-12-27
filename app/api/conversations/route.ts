@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { readConversationFromR2 } from "@/lib/chatR2";
 
 export async function GET(req: NextRequest) {
   try {
@@ -31,22 +32,34 @@ export async function GET(req: NextRequest) {
       orderBy: { lastMessageAt: "desc" },
     });
 
-    const result = conversations.map((c: any) => {
-      const isTourist = c.touristId === userId;
-      const otherParticipant = isTourist ? c.guide : c.tourist;
+    const result = await Promise.all(
+      conversations.map(async (c: any) => {
+        const isTourist = c.touristId === userId;
+        const otherParticipant = isTourist ? c.guide : c.tourist;
 
-      return {
-        id: c.id,
-        otherParticipant: {
-          ...otherParticipant,
-          role: isTourist ? "GUIDE" : "TOURIST",
-        },
-        gig: c.gig,
-        lastMessage: c.messages[0] || null,
-        unreadCount: 0,
-        updatedAt: c.lastMessageAt || c.createdAt,
-      };
-    });
+        let lastMsg = c.messages[0] || null;
+        try {
+          const r2Msgs = await readConversationFromR2(c.id);
+          if (r2Msgs.length > 0) {
+            lastMsg = r2Msgs[r2Msgs.length - 1];
+          }
+        } catch {
+          // Keep DB fallback if R2 read fails
+        }
+
+        return {
+          id: c.id,
+          otherParticipant: {
+            ...otherParticipant,
+            role: isTourist ? "GUIDE" : "TOURIST",
+          },
+          gig: c.gig,
+          lastMessage: lastMsg,
+          unreadCount: 0,
+          updatedAt: c.lastMessageAt || c.createdAt,
+        };
+      })
+    );
 
     return NextResponse.json({ conversations: result });
   } catch (error) {

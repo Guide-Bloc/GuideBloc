@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Send, Search, MoreVertical, Phone, Video, Image as ImageIcon, Paperclip, ArrowLeft } from "lucide-react";
+import { Send, Search, MoreVertical, Phone, Video, Image as ImageIcon, Paperclip, ArrowLeft, ShieldCheck, ShieldAlert } from "lucide-react";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
+import { checkMessageForPhishing } from "@/lib/chatSecurity";
+import { uploadImageFile } from "@/lib/uploadImage";
 
 type UserSummary = {
   id: string;
@@ -188,36 +190,32 @@ export default function ChatInterface({ currentUserId }: { currentUserId: string
     const toastId = toast.loading("Sending image...");
 
     try {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64Data = reader.result as string;
+      const mediaUrl = await uploadImageFile(file, "general", { maxWidth: 1200, quality: 0.8 });
 
-        const res = await fetch(`/api/conversations/${activeConversationId}/messages`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            content: "Photo shared",
-            type: "IMAGE",
-            mediaUrl: base64Data,
-          }),
-        });
+      const res = await fetch(`/api/conversations/${activeConversationId}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: "Photo shared",
+          type: "IMAGE",
+          mediaUrl,
+        }),
+      });
 
-        if (res.ok) {
-          const data = await res.json();
-          setMessages((prev) => [...prev, data.message]);
-          fetchConversations(false);
-          toast.success("Image sent!", { id: toastId });
-        } else {
-          toast.error("Failed to send image", { id: toastId });
-        }
-        setUploadingImage(false);
-      };
-      reader.readAsDataURL(file);
-    } catch (err) {
+      if (res.ok) {
+        const data = await res.json();
+        setMessages((prev) => [...prev, data.message]);
+        fetchConversations(false);
+        toast.success("Image sent!", { id: toastId });
+      } else {
+        const errData = await res.json().catch(() => null);
+        toast.error(errData?.message || "Failed to send image", { id: toastId });
+      }
+    } catch (err: any) {
       console.error("Image upload error:", err);
-      toast.error("Error uploading image", { id: toastId });
-      setUploadingImage(false);
+      toast.error(err?.message || "Error uploading image", { id: toastId });
     } finally {
+      setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -225,6 +223,12 @@ export default function ChatInterface({ currentUserId }: { currentUserId: string
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim() || !activeConversationId) return;
+
+    const phishingCheck = checkMessageForPhishing(inputText);
+    if (!phishingCheck.safe) {
+      toast.error(phishingCheck.reason || "Suspected phishing link blocked.");
+      return;
+    }
 
     const messageText = inputText;
     setInputText("");
@@ -243,7 +247,13 @@ export default function ChatInterface({ currentUserId }: { currentUserId: string
         // Refresh conversations to update the lastMessage preview
         fetchConversations(false);
       } else {
-        toast.error("Failed to send message");
+        const errData = await res.json().catch(() => null);
+        if (errData?.blocked) {
+          setInputText(messageText);
+          toast.error(errData.message || "Phishing or external link blocked.");
+        } else {
+          toast.error(errData?.message || "Failed to send message");
+        }
       }
     } catch (err) {
       console.error(err);
@@ -369,6 +379,14 @@ export default function ChatInterface({ currentUserId }: { currentUserId: string
               <button className="hover:text-primary transition-colors"><Video className="w-4 h-4" /></button>
               <button className="hover:text-primary transition-colors"><MoreVertical className="w-4 h-4" /></button>
             </div>
+          </div>
+
+          {/* Retention & Anti-Phishing Safety Banner */}
+          <div className="px-4 md:px-6 py-2 bg-blue-50/70 border-b border-blue-100 flex items-center gap-2 text-[11px] text-blue-800">
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+            <span>
+              Chats auto-delete 30 days after tour completion (14 days if unbooked). External &amp; phishing links are blocked.
+            </span>
           </div>
 
           {/* Messages Area */}
