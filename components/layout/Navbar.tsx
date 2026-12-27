@@ -21,6 +21,7 @@ export default function Navbar() {
   const router = useRouter();
   const user = session?.user as any;
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [profileName, setProfileName] = useState<string | null>(null);
   const isSuperAccount = Boolean(user?.canSwitchRole);
 
   const handleSwitchRole = async (targetRole: "ADMIN" | "GUIDE" | "TOURIST") => {
@@ -98,12 +99,18 @@ export default function Navbar() {
           if (data?.avatar) {
             setAvatar(data.avatar);
           }
+          if (data?.name) {
+            setProfileName(data.name);
+          }
         })
         .catch((err) => console.error("Error loading navbar avatar:", err));
     } else {
       setAvatar(null);
+      setProfileName(null);
     }
-  }, [session, user?.avatar]);
+  }, [session, user?.avatar, user?.name]);
+
+  const displayName = profileName || user?.name || "";
 
   const bleedPages = ["/", "/about", "/how-it-works", "/explore", "/verify", "/milestones", "/freelancer", "/team", "/help-center", "/safety", "/terms-of-service", "/privacy-policy", "/cookie-policy"];
   const shouldShowSpacer = !bleedPages.includes(pathname);
@@ -291,7 +298,7 @@ export default function Navbar() {
                       <User className="w-3.5 h-3.5 text-white" />
                     )}
                   </div>
-                  <span className="text-xs font-semibold text-white/90">{user?.name?.split(" ")[0]}</span>
+                  <span className="text-xs font-semibold text-white/90">{displayName.split(" ")[0]}</span>
                 </button>
 
                 <AnimatePresence>
@@ -305,7 +312,7 @@ export default function Navbar() {
                     >
                       <div className="px-4 py-2.5 border-b border-white/5">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-white truncate">{user?.name}</p>
+                          <p className="text-xs font-bold text-white truncate">{displayName}</p>
                           <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/20 text-primary-300 border border-primary/30">
                             {isAdmin ? "Admin" : isGuide ? "Guide" : "Tourist"}
                           </span>

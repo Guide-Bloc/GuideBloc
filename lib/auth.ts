@@ -166,10 +166,11 @@ export const authOptions: NextAuthOptions = {
                 mode: "insensitive",
               },
             },
-            select: { id: true, role: true, avatar: true, guideStatus: true, isBlocked: true, walletAddress: true },
+            select: { id: true, name: true, role: true, avatar: true, guideStatus: true, isBlocked: true, walletAddress: true },
           });
           if (dbUser) {
             token.id = dbUser.id;
+            token.name = dbUser.name;
             token.role = dbUser.role;
             token.avatar = dbUser.avatar && dbUser.avatar.startsWith("data:") ? null : dbUser.avatar;
             token.guideStatus = dbUser.guideStatus;

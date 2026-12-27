@@ -179,7 +179,7 @@ export default function GuideProfilePage() {
  
   return (
     <DashboardLayout role="guide">
-      <div className="space-y-6 max-w-4xl">
+      <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-dark-900">Profile</h1>
           <p className="text-dark-500">Edit your public profile and identity credentials</p>
@@ -188,9 +188,9 @@ export default function GuideProfilePage() {
         {loading ? (
           <div className="card p-12 text-center text-dark-500">Loading profile...</div>
         ) : (
-          <div className="space-y-6">
-            {/* Personal Details Card */}
-            <div className="card p-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            {/* Left Column (2/3): Personal Details Card */}
+            <div className="card p-6 space-y-5 lg:col-span-2">
               <div className="flex items-center gap-4 pb-4 border-b border-dark-100">
                 <div className="relative group cursor-pointer">
                   {avatar ? (
@@ -284,8 +284,10 @@ export default function GuideProfilePage() {
               </button>
             </div>
 
-            {/* Identity Verification Card */}
-            <div className="card p-6 space-y-5">
+            {/* Right Column (1/3): Identity Verification & Local Guide License */}
+            <div className="space-y-6">
+              {/* Identity Verification Card */}
+              <div className="card p-6 space-y-5">
               <div className="flex items-center gap-4 pb-2 border-b border-dark-100">
                 <Shield className="w-6 h-6 text-primary animate-pulse" />
                 <div>
@@ -510,6 +512,7 @@ export default function GuideProfilePage() {
                 {savingLicense ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />}
                 Submit Local License for Review
               </button>
+            </div>
             </div>
           </div>
         )}
