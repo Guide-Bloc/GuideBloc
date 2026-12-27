@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "sonner";
+import { Toaster as HotToaster } from "react-hot-toast";
 import AuthProvider from "@/components/providers/AuthProvider";
 import NetworkSwitcher from "@/components/layout/NetworkSwitcher";
 import DynamicTitle from "@/components/layout/DynamicTitle";
@@ -38,6 +39,7 @@ export default function RootLayout({
           {children}
           <NetworkSwitcher />
           <Toaster richColors position="top-right" />
+          <HotToaster position="top-right" />
         </AuthProvider>
       </body>
     </html>

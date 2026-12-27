@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { ethers } from "ethers";
 import { SafeAccountV0_3_0 } from "abstractionkit";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -40,18 +42,25 @@ export async function GET() {
     // Do NOT auto-provision a temporary dummy address before Passkey activation.
     // The permanent Smart Account address is generated strictly from the user's WebAuthn Passkey
     // so users can never accidentally deposit funds to an unlinked/temporary address.
-    return NextResponse.json({
-      smartAccountAddress: hasPasskey ? user.smartAccountAddress : null,
-      walletAddress: hasPasskey ? user.walletAddress || user.smartAccountAddress : null,
-      hasPasskey,
-      isLegacyUnlinkedAddress: Boolean(!hasPasskey && user.smartAccountAddress),
-      passkeyCredentialId: user.passkeyCredentialId,
-      passkeyPublicKeyX: user.passkeyPublicKeyX,
-      passkeyPublicKeyY: user.passkeyPublicKeyY,
-      recoveryGuardianAddress: user.recoveryGuardianAddress,
-      recoveryEmail: user.recoveryEmail,
-      isSmartAccountDeployed: user.isSmartAccountDeployed,
-    });
+    return NextResponse.json(
+      {
+        smartAccountAddress: hasPasskey ? user.smartAccountAddress : null,
+        walletAddress: hasPasskey ? user.walletAddress || user.smartAccountAddress : null,
+        hasPasskey,
+        isLegacyUnlinkedAddress: Boolean(!hasPasskey && user.smartAccountAddress),
+        passkeyCredentialId: user.passkeyCredentialId,
+        passkeyPublicKeyX: user.passkeyPublicKeyX,
+        passkeyPublicKeyY: user.passkeyPublicKeyY,
+        recoveryGuardianAddress: user.recoveryGuardianAddress,
+        recoveryEmail: user.recoveryEmail,
+        isSmartAccountDeployed: user.isSmartAccountDeployed,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
+    );
   } catch (error: any) {
     console.error("Smart Account GET error:", error);
     return NextResponse.json(

@@ -7,6 +7,8 @@ import Link from "next/link";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import AuthVisualSide from "@/components/auth/AuthVisualSide";
 import TurnstileCaptcha from "@/components/auth/TurnstileCaptcha";
+import toast from "react-hot-toast";
+import { pushNotification } from "@/lib/notifications";
 
 function LoginContent() {
   const router = useRouter();
@@ -48,6 +50,13 @@ function LoginContent() {
         setLoading(false);
         return;
       }
+
+      toast.success("Signed in successfully!");
+      pushNotification({
+        title: "Signed In",
+        message: "Welcome back to GuideBloc!",
+        type: "success",
+      });
 
       const explicitCallback = searchParams.get("callbackUrl");
       if (

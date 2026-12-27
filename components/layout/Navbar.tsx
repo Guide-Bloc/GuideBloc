@@ -5,16 +5,38 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, User, Wallet, LogOut, LayoutDashboard, MessageSquare, Compass, CreditCard } from "lucide-react";
+import { Menu, X, User, Wallet, LogOut, LayoutDashboard, MessageSquare, Compass, CreditCard, Bell, CheckCheck, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import { toast } from "sonner";
+import {
+  getNotifications,
+  markAllNotificationsRead,
+  clearNotifications,
+  NOTIFICATIONS_EVENT,
+  type AppNotification,
+} from "@/lib/notifications";
 
 export default function Navbar() {
   const { data: session, status: sessionStatus, update } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+
+  useEffect(() => {
+    const sync = () => setNotifications(getNotifications());
+    sync();
+    window.addEventListener(NOTIFICATIONS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(NOTIFICATIONS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
   const [switchingRole, setSwitchingRole] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -286,9 +308,114 @@ export default function Navbar() {
           <ThemeToggle />
           {session ? (
             <>
+              {/* Notification Bell */}
               <div className="relative">
                 <button
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  type="button"
+                  onClick={() => {
+                    const next = !notifOpen;
+                    setNotifOpen(next);
+                    setUserMenuOpen(false);
+                    if (next && unreadCount > 0) {
+                      markAllNotificationsRead();
+                    }
+                  }}
+                  aria-label="Notifications"
+                  className="relative p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/85 hover:text-white transition-all cursor-pointer"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {notifOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      transition={{ duration: 0.18 }}
+                      className="absolute right-0 mt-3 w-80 bg-dark-900/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 overflow-hidden z-50 text-white"
+                    >
+                      <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">Notifications</span>
+                        {notifications.length > 0 && (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => markAllNotificationsRead()}
+                              className="text-[11px] text-sky-300 hover:text-sky-200 inline-flex items-center gap-1 cursor-pointer"
+                              title="Mark all as read"
+                            >
+                              <CheckCheck className="w-3.5 h-3.5" /> Read
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => clearNotifications()}
+                              className="text-[11px] text-white/50 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                              title="Clear all"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Clear
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="max-h-72 overflow-y-auto divide-y divide-white/5">
+                        {notifications.length === 0 ? (
+                          <div className="px-4 py-8 text-center text-xs text-white/50">
+                            No notifications yet.
+                          </div>
+                        ) : (
+                          notifications.map((n) => (
+                            <div
+                              key={n.id}
+                              className="px-4 py-3 hover:bg-white/5 transition-colors flex items-start gap-2.5"
+                            >
+                              <span
+                                className={cn(
+                                  "w-2 h-2 rounded-full mt-1.5 shrink-0",
+                                  n.type === "success"
+                                    ? "bg-emerald-400"
+                                    : n.type === "warning"
+                                    ? "bg-amber-400"
+                                    : n.type === "error"
+                                    ? "bg-rose-400"
+                                    : "bg-sky-400"
+                                )}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-semibold text-white leading-tight">
+                                  {n.title}
+                                </p>
+                                <p className="text-[11px] text-white/65 mt-0.5 leading-snug">
+                                  {n.message}
+                                </p>
+                                <p className="text-[10px] text-white/40 mt-1">
+                                  {new Date(n.createdAt).toLocaleTimeString([], {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </p>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setUserMenuOpen(!userMenuOpen);
+                    setNotifOpen(false);
+                  }}
                   className="flex items-center gap-2 p-1 bg-white/5 hover:bg-white/10 border border-white/5 rounded-full transition-all pr-3.5 cursor-pointer"
                 >
                   <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center overflow-hidden border border-white/10">

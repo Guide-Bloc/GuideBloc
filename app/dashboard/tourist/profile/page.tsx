@@ -117,6 +117,13 @@ export default function TouristProfilePage() {
         const updated = await res.json().catch(() => null);
         if (updated?.username) setUsername(updated.username);
         toast.success("Profile updated successfully!");
+        import("@/lib/notifications").then(({ pushNotification }) =>
+          pushNotification({
+            title: "Profile Saved",
+            message: "Your tourist profile changes have been saved.",
+            type: "success",
+          })
+        );
         await updateSession();
       } else {
         const errData = await res.json().catch(() => null);

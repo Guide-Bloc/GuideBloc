@@ -28,6 +28,7 @@ import {
 } from "@/lib/crypto/smartAccount";
 import { getNetworkConfig, getExplorerAddressLink, getExplorerTxLink } from "@/lib/crypto/networkConfig";
 import InteractiveWalletCard from "@/components/wallet/InteractiveWalletCard";
+import { pushNotification } from "@/lib/notifications";
 
 interface SmartAccountWalletPanelProps {
   roleLabel: "Tourist" | "Tour Guide";
@@ -66,10 +67,10 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
   const netCfg = getNetworkConfig();
   const recoveryInfo = getRecoveryModuleInfo();
 
-  const loadAccount = useCallback(async () => {
-    setLoading(true);
+  const loadAccount = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
-      const res = await fetch("/api/wallet/smart-account");
+      const res = await fetch("/api/wallet/smart-account", { cache: "no-store" });
       if (res.ok) {
         const data: SmartAccountState = await res.json();
         setAccount(data);
@@ -85,15 +86,13 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       console.error("Failed to load wallet:", err);
       toast.error("Failed to load GuideBloc Wallet details.");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (session) {
-      loadAccount();
-    }
-  }, [session, loadAccount]);
+    loadAccount();
+  }, [loadAccount]);
 
   const handleRefreshBalances = async () => {
     if (!account?.smartAccountAddress) return;
@@ -142,8 +141,31 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to bind Passkey.");
 
+      const resolvedAddress = data.smartAccountAddress || reg.smartAccountAddress;
+      // Immediately update UI state so user never has to refresh
+      setAccount((prev) => ({
+        smartAccountAddress: resolvedAddress,
+        walletAddress: resolvedAddress,
+        hasPasskey: true,
+        passkeyCredentialId: reg.credentialId,
+        passkeyPublicKeyX: reg.publicKeyX,
+        passkeyPublicKeyY: reg.publicKeyY,
+        recoveryGuardianAddress: prev?.recoveryGuardianAddress ?? null,
+        recoveryEmail: prev?.recoveryEmail ?? null,
+        isSmartAccountDeployed: prev?.isSmartAccountDeployed ?? false,
+      }));
+
       toast.success("Passkey Wallet activated!", { id: toastId });
-      await loadAccount();
+      pushNotification({
+        title: "Passkey Activated",
+        message: "Your GuideBloc Wallet Passkey is now active and ready to use.",
+        type: "success",
+      });
+
+      fetchSmartAccountBalances(resolvedAddress)
+        .then((bal) => setBalances(bal))
+        .catch(() => {});
+      await loadAccount(true);
     } catch (err: any) {
       toast.error(err?.message || "Passkey setup cancelled.", { id: toastId });
     } finally {
@@ -168,7 +190,12 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       if (!res.ok) throw new Error(data.message || "Failed to save recovery settings.");
 
       toast.success("Recovery Guardian settings saved!");
-      await loadAccount();
+      pushNotification({
+        title: "Recovery Settings Saved",
+        message: "Your wallet recovery backup settings have been updated.",
+        type: "success",
+      });
+      await loadAccount(true);
     } catch (err: any) {
       toast.error(err?.message || "Could not save recovery settings.");
     } finally {
@@ -209,9 +236,14 @@ export default function SmartAccountWalletPanel({ roleLabel }: SmartAccountWalle
       if (!res.ok) throw new Error(data.message || "Account recovery failed.");
 
       toast.success("Wallet recovered with your new Passkey!", { id: toastId });
+      pushNotification({
+        title: "Wallet Recovered",
+        message: "Your GuideBloc Wallet has been linked to your new Passkey.",
+        type: "success",
+      });
       setShowRecoverForm(false);
       setRecoverVerifyInput("");
-      await loadAccount();
+      await loadAccount(true);
     } catch (err: any) {
       toast.error(err?.message || "Recovery failed.", { id: toastId });
     } finally {

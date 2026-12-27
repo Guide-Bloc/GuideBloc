@@ -4,6 +4,7 @@ import { useEffect, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { pushNotification } from "@/lib/notifications";
 
 function CallbackContent() {
   const { data: session, status } = useSession();
@@ -17,6 +18,11 @@ function CallbackContent() {
     }
 
     if (status === "authenticated" && session?.user?.email) {
+      pushNotification({
+        title: "Signed In with Google",
+        message: "Your GuideBloc session is now active.",
+        type: "success",
+      });
       // 1. Check if user intended to sign up / verify as a Guide
       let hasGuideIntent = false;
       try {
