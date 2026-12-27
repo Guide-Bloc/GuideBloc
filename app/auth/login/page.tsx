@@ -90,7 +90,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen relative flex flex-col lg:flex-row lg:items-center lg:justify-center lg:p-8 overflow-x-hidden bg-white lg:bg-transparent">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden relative flex flex-col lg:flex-row lg:items-center lg:justify-center lg:p-5 overflow-x-hidden bg-white lg:bg-transparent">
       {/* Full-screen Vietnam Backdrop (Desktop) */}
       <div aria-hidden="true" className="hidden lg:block fixed inset-0 -z-10 pointer-events-none select-none">
         <img
@@ -101,7 +101,7 @@ function LoginContent() {
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-900/40 to-slate-950/55" />
       </div>
 
-      <div className="w-full max-w-[1120px] grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-center">
+      <div className="w-full max-w-[1120px] flex-1 lg:flex-none flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 items-stretch lg:items-center">
         {/* Left Editorial Column (Desktop) / Top Vietnam Banner (Mobile) */}
         <div className="lg:col-span-6">
           <AuthVisualSide
@@ -112,9 +112,9 @@ function LoginContent() {
         </div>
 
         {/* Right Floating Form Card (Desktop) / Bottom Sheet (Mobile) */}
-        <div className="lg:col-span-6 -mt-7 lg:mt-0 relative z-20 rounded-t-[32px] lg:rounded-[30px] p-6 sm:p-10 lg:p-11 flex flex-col justify-center bg-white shadow-[0_-12px_40px_rgba(15,23,42,0.18)] lg:shadow-[0_30px_90px_rgba(15,23,42,0.38)] border border-slate-100 lg:border-white/80">
+        <div className="flex-1 lg:flex-none lg:col-span-6 -mt-7 lg:mt-0 relative z-20 rounded-t-[32px] lg:rounded-[30px] p-6 sm:p-8 lg:p-8 flex flex-col justify-center bg-white shadow-[0_-12px_40px_rgba(15,23,42,0.18)] lg:shadow-[0_30px_90px_rgba(15,23,42,0.38)] border border-slate-100 lg:border-white/80">
           {/* Top Toggle Switcher Pill */}
-          <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200 self-end mb-6">
+          <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200 self-end mb-4">
             <span className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#111928] text-white shadow-xs">
               Sign in
             </span>
@@ -127,14 +127,14 @@ function LoginContent() {
           </div>
 
           {/* Typography Header */}
-          <div className="mb-6">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 block mb-1.5">
+          <div className="mb-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 block mb-1">
               WELCOME BACK
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display">
+            <h1 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight font-display">
               Good to see you again
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               Sign in to continue planning your next unforgettable trip.
             </p>
           </div>
@@ -168,7 +168,7 @@ function LoginContent() {
           </button>
 
           {/* Divider */}
-          <div className="relative my-5">
+          <div className="relative my-3.5">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-200" />
             </div>
@@ -179,15 +179,13 @@ function LoginContent() {
 
           {/* Error Message Box */}
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+            <div className="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
               {error}
             </div>
           )}
 
-
-
           {/* Email / Password Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Email address

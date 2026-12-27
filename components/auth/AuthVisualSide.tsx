@@ -18,15 +18,13 @@ export default function AuthVisualSide({
   backLabel = "Back to explore",
 }: AuthVisualSideProps) {
   return (
-    <div className="relative w-full h-[270px] sm:h-[310px] lg:h-full lg:min-h-[620px] flex flex-col justify-between p-5 sm:p-8 lg:p-6 lg:pr-10 overflow-hidden text-white select-none">
-      {/* Mobile-only Vietnam Photo Header (Desktop uses full-bleed page background) */}
-      <div className="lg:hidden absolute inset-0 -z-10">
-        <Image
+    <div className="relative w-full h-[260px] sm:h-[300px] lg:h-auto lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-8 lg:p-6 lg:pr-10 overflow-hidden bg-slate-900 lg:bg-transparent text-white select-none">
+      {/* Mobile-only Vietnam Photo Header (z-0 so it sits above bg-slate-900 and below z-10 text) */}
+      <div className="lg:hidden absolute inset-0 z-0 pointer-events-none">
+        <img
           src="/assets/vietnam-auth.jpg"
           alt="Ha Long Bay, Vietnam - GuideBloc"
-          fill
-          priority
-          className="object-cover object-center"
+          className="w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/45 to-slate-950/50" />
       </div>
