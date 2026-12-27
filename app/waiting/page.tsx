@@ -139,12 +139,6 @@ export default function GuideWaitingPage() {
         </Link>
 
         <div className="flex items-center gap-2.5">
-          {user?.email && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-white/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              {user.email}
-            </span>
-          )}
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/auth/login" })}
@@ -280,13 +274,7 @@ export default function GuideWaitingPage() {
                     {/* Connecting Line 1 -> 2 (Completed Blue) */}
                     <div className="absolute top-5 left-[16.66%] right-[50%] h-[3px] bg-blue-600 rounded-full z-0" />
                     {/* Connecting Line 2 -> 3 (Pending Soft Blue) */}
-                    <div className="absolute top-5 left-[50%] right-[16.66%] h-[3px] bg-blue-100 rounded-full z-0 overflow-hidden">
-                      <motion.div
-                        className="h-full w-1/2 bg-gradient-to-r from-blue-600 via-sky-400 to-blue-200 rounded-full"
-                        animate={{ x: ["-100%", "220%"] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                      />
-                    </div>
+                    <div className="absolute top-5 left-[50%] right-[16.66%] h-[3px] bg-blue-100 rounded-full z-0" />
 
                     {/* Step 1: Done (Blue Circle with Checkmark) */}
                     <div className="relative z-10 flex flex-col items-center w-1/3 text-center px-1">
@@ -301,17 +289,10 @@ export default function GuideWaitingPage() {
                       </p>
                     </div>
 
-                    {/* Step 2: Active Reviewing (Blue Pulsing Ring Circle) */}
+                    {/* Step 2: Active Reviewing (Static Blue Ring Circle) */}
                     <div className="relative z-10 flex flex-col items-center w-1/3 text-center px-1">
-                      <div className="relative">
-                        <motion.div
-                          className="absolute inset-0 rounded-full bg-blue-500/25"
-                          animate={{ scale: [1, 1.45], opacity: [0.7, 0] }}
-                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
-                        />
-                        <div className="relative w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-600 text-blue-600 flex items-center justify-center font-extrabold text-sm ring-4 ring-white shadow-sm">
-                          2
-                        </div>
+                      <div className="w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-600 text-blue-600 flex items-center justify-center font-extrabold text-sm ring-4 ring-white shadow-sm">
+                        2
                       </div>
                       <p className="text-xs font-bold text-blue-700 mt-2.5">
                         Admin Review
