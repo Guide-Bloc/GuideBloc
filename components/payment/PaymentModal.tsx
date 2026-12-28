@@ -23,7 +23,6 @@ import {
   type SmartAccountState,
 } from "@/lib/crypto/smartAccount";
 import { getNetworkConfig, getExplorerTxLink } from "@/lib/crypto/networkConfig";
-import TourismTicket from "@/components/bookings/TourismTicket";
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -110,7 +109,7 @@ export default function PaymentModal({
   const loadSmartAccount = async () => {
     setLoadingAccount(true);
     try {
-      const res = await fetch("/api/wallet/smart-account");
+      const res = await fetch("/api/wallet/smart-account", { cache: "no-store" });
       if (res.ok) {
         const data: SmartAccountState = await res.json();
         setSmartAccount(data);
@@ -262,12 +261,67 @@ export default function PaymentModal({
     } catch (payErr: any) {
       toast.dismiss(toastId);
       console.error("Passkey Smart Account payment error:", payErr);
-      setError(payErr?.message || "Passkey payment was not completed.");
+      const rawMsg = payErr?.message || "Passkey payment was not completed.";
+      const isWebAuthnMismatch =
+        payErr?.name === "NotAllowedError" ||
+        rawMsg.toLowerCase().includes("timed out or was not allowed") ||
+        rawMsg.toLowerCase().includes("notallowederror");
+
+      setError(
+        isWebAuthnMismatch
+          ? "No matching Passkey was found on this browser/domain, or the prompt was cancelled. You can re-register a Passkey for this device below."
+          : rawMsg
+      );
       setStep("error");
 
       if (paymentMode !== "treasury" && bookingId && !bookingId.startsWith("BK_")) {
         fetch(`/api/bookings/${bookingId}`, { method: "DELETE" }).catch(() => {});
       }
+    }
+  };
+
+  const handleReregisterPasskey = async () => {
+    const toastId = toast.loading("Creating a new Passkey for this device...");
+    try {
+      const userId = (session?.user as any)?.id || (session?.user as any)?.email || "guidebloc-user";
+      const userEmail = (session?.user as any)?.email || "user@guidebloc.com";
+      const userName = (session?.user as any)?.name || "GuideBloc Traveler";
+      const reg = await registerPasskeySmartAccount(userId, userEmail, userName);
+
+      const saveRes = await fetch("/api/wallet/smart-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "register_passkey",
+          credentialId: reg.credentialId,
+          publicKeyX: reg.publicKeyX,
+          publicKeyY: reg.publicKeyY,
+          smartAccountAddress: reg.smartAccountAddress,
+        }),
+      });
+
+      if (!saveRes.ok) {
+        const errData = await saveRes.json();
+        throw new Error(errData.message || "Failed to update Passkey.");
+      }
+
+      setSmartAccount({
+        smartAccountAddress: reg.smartAccountAddress,
+        walletAddress: reg.smartAccountAddress,
+        hasPasskey: true,
+        passkeyCredentialId: reg.credentialId,
+        passkeyPublicKeyX: reg.publicKeyX,
+        passkeyPublicKeyY: reg.publicKeyY,
+        recoveryGuardianAddress: smartAccount?.recoveryGuardianAddress || null,
+        recoveryEmail: smartAccount?.recoveryEmail || null,
+        isSmartAccountDeployed: false,
+      });
+
+      toast.success("Passkey registered on this device! Click Pay to continue.", { id: toastId });
+      setError(null);
+      setStep("pay");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to register Passkey.", { id: toastId });
     }
   };
 
@@ -574,20 +628,6 @@ export default function PaymentModal({
                   </p>
                 </div>
 
-                {paymentMode !== "treasury" && (
-                  <TourismTicket
-                    bookingId={bookingId || "CONFIRMED"}
-                    tourTitle={gigTitle}
-                    bookingDate={bookingDate}
-                    totalPriceUSD={amount}
-                    tokenSymbol={selectedToken}
-                    status="CONFIRMED"
-                    touristName={(session?.user as any)?.name || "Traveler"}
-                    txHash={txHash}
-                    compact
-                  />
-                )}
-
                 {txHash && (
                   <a
                     href={getExplorerTxLink(txHash)}
@@ -648,14 +688,47 @@ export default function PaymentModal({
                   <p className="text-xs text-rose-600 mt-1 max-w-xs mx-auto font-medium break-words">
                     {error}
                   </p>
+                  {smartAccount?.smartAccountAddress &&
+                    error?.toLowerCase().includes("insufficient") && (
+                      <div className="mt-3 p-2.5 bg-slate-50 border border-slate-200 rounded-xl max-w-xs mx-auto text-left">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          Your Smart Account Address
+                        </p>
+                        <div className="flex items-center justify-between gap-2 mt-1">
+                          <span className="text-[11px] font-mono text-slate-700 truncate">
+                            {smartAccount.smartAccountAddress}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleCopyAddress}
+                            className="shrink-0 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          >
+                            {copied ? "Copied" : "Copy"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setStep("pay")}
-                  className="px-6 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-600 cursor-pointer shadow-sm"
-                >
-                  Try Again
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setStep("pay")}
+                    className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-600 cursor-pointer shadow-sm"
+                  >
+                    Try Again
+                  </button>
+                  {!smartAccount?.isSmartAccountDeployed &&
+                    !error?.toLowerCase().includes("insufficient") &&
+                    !error?.toLowerCase().includes("cannot replace") && (
+                      <button
+                        type="button"
+                        onClick={handleReregisterPasskey}
+                        className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer shadow-sm"
+                      >
+                        Re-register Passkey on This Device
+                      </button>
+                    )}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

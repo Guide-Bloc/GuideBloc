@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ethers } from "ethers";
 import { SafeAccountV0_3_0 } from "abstractionkit";
+import { getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -106,20 +107,70 @@ export async function POST(req: Request) {
         user.passkeyCredentialId && user.passkeyPublicKeyX && user.passkeyPublicKeyY
       );
 
-      // Protect against accidentally overwriting a deployed Passkey Smart Account
+      // Protect against overwriting a deployed OR funded Passkey Smart Account (prevents orphaned funds on Mainnet)
       if (
         alreadyHasPasskey &&
-        user.isSmartAccountDeployed &&
         user.smartAccountAddress &&
         user.smartAccountAddress.toLowerCase() !== normalizedAddr.toLowerCase()
       ) {
-        return NextResponse.json(
-          {
-            message:
-              "A deployed Passkey Wallet is already active on this account. Use Account Recovery to switch devices.",
-          },
-          { status: 409 }
-        );
+        if (user.isSmartAccountDeployed) {
+          return NextResponse.json(
+            {
+              message:
+                "Cannot replace your existing Passkey Wallet because it is already deployed on-chain. Use Account Recovery to switch devices.",
+            },
+            { status: 409 }
+          );
+        }
+
+        try {
+          const cfg = getNetworkConfig();
+          const provider = new ethers.JsonRpcProvider(cfg.rpcUrl);
+          const erc20Abi = ["function balanceOf(address account) view returns (uint256)"];
+          const usdcContract = new ethers.Contract(cfg.usdcTokenAddress, erc20Abi, provider);
+          const usdtContract = new ethers.Contract(cfg.usdtTokenAddress, erc20Abi, provider);
+
+          const [deployedCode, nativeBal, usdcBal, usdtBal] = await Promise.all([
+            provider.getCode(user.smartAccountAddress),
+            provider.getBalance(user.smartAccountAddress),
+            usdcContract.balanceOf(user.smartAccountAddress) as Promise<bigint>,
+            usdtContract.balanceOf(user.smartAccountAddress) as Promise<bigint>,
+          ]);
+
+          const isActuallyDeployed = deployedCode !== "0x" && deployedCode.length > 2;
+          if (isActuallyDeployed) {
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { isSmartAccountDeployed: true },
+            });
+            return NextResponse.json(
+              {
+                message:
+                  "Cannot replace your existing Passkey Wallet because it is already deployed on-chain. Use Account Recovery to switch devices.",
+              },
+              { status: 409 }
+            );
+          }
+
+          if (nativeBal > BigInt(0) || usdcBal > BigInt(0) || usdtBal > BigInt(0)) {
+            return NextResponse.json(
+              {
+                message:
+                  "Cannot replace your existing Passkey Wallet because it currently holds funds on-chain. Please use your original device/browser or Account Recovery so your balance is never lost.",
+              },
+              { status: 409 }
+            );
+          }
+        } catch (rpcErr) {
+          console.error("On-chain balance guard failed:", rpcErr);
+          return NextResponse.json(
+            {
+              message:
+                "Unable to verify your existing Smart Account balance on-chain. Refusing to overwrite to protect your funds.",
+            },
+            { status: 503 }
+          );
+        }
       }
 
       const updated = await prisma.user.update({

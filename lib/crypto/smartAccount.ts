@@ -120,8 +120,8 @@ export async function registerPasskeySmartAccount(
       },
       pubKeyCredParams: [{ alg: -7, type: "public-key" }], // ES256 (secp256r1)
       authenticatorSelection: {
-        authenticatorAttachment: "platform",
-        residentKey: "preferred",
+        residentKey: "required",
+        requireResidentKey: true,
         userVerification: "required",
       },
       timeout: 60000,
@@ -178,7 +178,6 @@ export async function signChallengeWithPasskey(
         {
           id: credBytes as unknown as BufferSource,
           type: "public-key",
-          transports: ["internal", "hybrid"],
         },
       ],
       userVerification: "required",
@@ -331,6 +330,33 @@ async function executeSponsoredPasskeyTransactions(params: {
 }
 
 /**
+ * Verifies that the Smart Account has enough ERC-20 balance before running UserOp simulation,
+ * preventing opaque bundler "no revert data" errors on empty accounts.
+ */
+async function ensureSufficientTokenBalance(
+  smartAccountAddress: string,
+  token: "USDC" | "USDT",
+  tokenAddress: string,
+  requiredUnits: bigint,
+  requiredUSD: number
+): Promise<void> {
+  const cfg = getNetworkConfig();
+  const provider = new ethers.JsonRpcProvider(cfg.rpcUrl);
+  const tokenContract = new ethers.Contract(
+    tokenAddress,
+    ["function balanceOf(address account) view returns (uint256)"],
+    provider
+  );
+  const balance: bigint = await tokenContract.balanceOf(smartAccountAddress);
+  if (balance < requiredUnits) {
+    const available = Number(ethers.formatUnits(balance, 6)).toFixed(2);
+    throw new Error(
+      `Insufficient ${token} balance in your Smart Account. Available: $${available} ${token}, Required: $${requiredUSD.toFixed(2)} ${token}. Please top up your Smart Account address first.`
+    );
+  }
+}
+
+/**
  * Executes a 1-click batched ERC-4337 UserOperation (ERC20 approve + Escrow deposit)
  * signed by the user's Passkey and sponsored by Candide Paymaster.
  */
@@ -362,6 +388,13 @@ export async function executePasskeyEscrowPayment(params: {
   }
 
   const amountUnits = ethers.parseUnits(params.amountUSD.toFixed(6), 6);
+  await ensureSufficientTokenBalance(
+    params.smartAccountAddress,
+    params.token,
+    tokenAddress,
+    amountUnits,
+    params.amountUSD
+  );
   const bookingIdBytes32 = ethers.encodeBytes32String(params.bookingId.slice(0, 31));
 
   const erc20Iface = new ethers.Interface([
@@ -424,6 +457,13 @@ export async function sendTokenWithSmartAccount(params: {
     params.token === "USDT" ? cfg.usdtTokenAddress : cfg.usdcTokenAddress;
   const recipient = ethers.getAddress(params.toAddress);
   const amountUnits = ethers.parseUnits(params.amountUSD.toFixed(6), 6);
+  await ensureSufficientTokenBalance(
+    params.smartAccountAddress,
+    params.token,
+    tokenAddress,
+    amountUnits,
+    params.amountUSD
+  );
 
   const erc20Iface = new ethers.Interface([
     "function transfer(address to, uint256 amount) returns (bool)",
