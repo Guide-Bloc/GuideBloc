@@ -10,6 +10,7 @@ import Link from "next/link";
 import { getCountryFlag, formatCurrency } from "@/lib/utils";
 import { SocialLinksBadges } from "@/components/profile/SocialLinks";
 import ReportGuideButton from "@/components/reports/ReportGuideButton";
+import RankBadge from "@/components/gamification/RankBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -114,9 +115,10 @@ export default async function GuideProfilePage({ params }: { params: Promise<{ i
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                       Verified Local Guide
                     </span>
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                      <Award className="w-3.5 h-3.5 text-indigo-600" />
-                      Level {guide.level || 1} • {guide.xp || 0} XP
+                    <RankBadge level={guide.level} xp={guide.xp} />
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      <Award className="w-3.5 h-3.5 text-blue-600" />
+                      {(guide.xp || 0).toLocaleString()} XP
                     </span>
                   </div>
 

@@ -5,11 +5,13 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import Link from "next/link";
 import {
   DollarSign, Calendar, TrendingUp, PlusCircle,
-  Users, Star, BarChart3, Clock, AlertCircle, Trophy, Award, Sparkles
+  Users, Star, BarChart3, Clock, AlertCircle, Trophy, Award, Sparkles,
+  CheckCircle2, ShieldCheck
 } from "lucide-react";
 import toast from "react-hot-toast";
 import Leaderboard from "@/components/gamification/Leaderboard";
 import Inbox from "@/components/gamification/Inbox";
+import { getGuideRankInfo } from "@/lib/gamification";
 
 type UpcomingTour = {
   id: string;
@@ -112,38 +114,88 @@ export default function GuideOverviewPage() {
           </Link>
         </div>
 
-        {/* Gamification Level Progress Banner */}
-        {profile && (
-          <div className="bg-gradient-to-r from-primary/10 via-secondary/10 to-accent/10 border border-primary/20 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-black text-lg shadow-md flex-shrink-0 animate-pulse">
-                Lvl {profile.level || 1}
+        {/* Gamification Rank & Level Progress Card (Bright Ocean-Blue Theme) */}
+        {profile && (() => {
+          const rankInfo = getGuideRankInfo(profile.level, profile.xp);
+          return (
+            <div className="relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-white via-sky-50/90 to-blue-50 p-5 sm:p-6 shadow-sm shadow-blue-500/10">
+              {/* Subtle bright blue decorative glow */}
+              <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-sky-200/45 blur-2xl" />
+
+              <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="flex items-center gap-4">
+                  {/* Rank Emblem */}
+                  <div className="relative shrink-0">
+                    <img
+                      src="/assets/rank-emblem.jpg"
+                      alt={rankInfo.currentRank.name}
+                      className="w-14 h-14 rounded-2xl object-cover border border-blue-200 shadow-md shadow-blue-500/20"
+                    />
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[10px] font-black text-blue-700 shadow-xs whitespace-nowrap">
+                      LVL {rankInfo.level}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-black text-slate-900 text-base sm:text-lg tracking-tight">
+                        {rankInfo.currentRank.name}
+                      </h4>
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${rankInfo.currentRank.badgeClass}`}>
+                        {rankInfo.currentRank.perkLabel}
+                      </span>
+                      <span className="inline-flex items-center gap-1 bg-blue-100/80 text-blue-700 border border-blue-200 text-[11px] px-2.5 py-0.5 rounded-full font-bold">
+                        <Sparkles className="w-3 h-3 text-blue-600 inline-block" /> Boost Active
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 font-medium">
+                      {rankInfo.nextRank
+                        ? `${rankInfo.xpToNextRank.toLocaleString()} XP to unlock ${rankInfo.nextRank.name} (Level ${rankInfo.nextRank.minLevel})`
+                        : "Highest Guide Rank achieved — Maximum search priority active."}
+                    </p>
+                  </div>
+                </div>
+
+                {/* XP Progress Bar */}
+                <div className="w-full lg:w-72 space-y-2 shrink-0">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="text-slate-800">
+                      {rankInfo.xpInCurrentLevel.toLocaleString()} / 1,000 XP
+                    </span>
+                    <span className="text-blue-700">
+                      Next: Level {rankInfo.level + 1}
+                    </span>
+                  </div>
+                  <div className="w-full bg-blue-100/90 border border-blue-200/70 rounded-full h-3.5 overflow-hidden p-0.5">
+                    <div
+                      className="bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 h-full rounded-full transition-all duration-700"
+                      style={{
+                        width:
+                          rankInfo.progressPercent > 0
+                            ? `${Math.max(4, rankInfo.progressPercent)}%`
+                            : "0%",
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="space-y-1">
-                <h4 className="font-bold text-dark-900 text-sm flex items-center gap-1.5">
-                  Tour Guide Level Achievement
-                  <span className="inline-flex items-center gap-1 bg-secondary/10 text-secondary text-[10px] px-2 py-0.5 rounded-full font-bold">
-                    <Sparkles className="w-3 h-3 text-secondary inline-block" /> Boost Active
-                  </span>
-                </h4>
-                <p className="text-xs text-dark-500">Earn XP by completing tours. Higher levels boost listing search priority!</p>
+
+              {/* XP Sources Strip */}
+              <div className="relative mt-4 pt-3 border-t border-blue-100/90 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600">
+                <span className="text-blue-700 font-bold mr-1">Earn XP:</span>
+                <span className="inline-flex items-center gap-1 bg-white border border-blue-100 px-2.5 py-1 rounded-full text-slate-700">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" /> Complete Tours
+                </span>
+                <span className="inline-flex items-center gap-1 bg-white border border-blue-100 px-2.5 py-1 rounded-full text-slate-700">
+                  <Star className="w-3.5 h-3.5 text-amber-500" /> 5-Star Reviews
+                </span>
+                <span className="inline-flex items-center gap-1 bg-white border border-blue-100 px-2.5 py-1 rounded-full text-slate-700">
+                  <ShieldCheck className="w-3.5 h-3.5 text-sky-600" /> Trust Lesson Verified (+150 XP)
+                </span>
               </div>
             </div>
-            
-            <div className="w-full sm:w-64 space-y-1.5">
-              <div className="flex justify-between text-xs font-bold text-dark-700">
-                <span>{(profile.xp || 0) % 1000} / 1000 XP</span>
-                <span className="text-primary">Level {(profile.level || 1) + 1}</span>
-              </div>
-              <div className="w-full bg-dark-100 rounded-full h-2.5 overflow-hidden">
-                <div 
-                  className="bg-gradient-to-r from-primary to-secondary h-2.5 rounded-full transition-all duration-700" 
-                  style={{ width: `${((profile.xp || 0) % 1000) / 10}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Tab Navigation */}
         <div className="flex items-center gap-2 p-1 bg-dark-100 dark:bg-dark-900 dark:border dark:border-dark-800 rounded-xl max-w-[420px] shadow-inner">

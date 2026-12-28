@@ -11,6 +11,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { SocialLinksInputs } from "@/components/profile/SocialLinks";
 import ProfileLinkInput from "@/components/profile/ProfileLinkInput";
 import { uploadImageFile } from "@/lib/uploadImage";
+import RankBadge from "@/components/gamification/RankBadge";
  
 export default function GuideProfilePage() {
   const { data: session, update: updateSession } = useSession();
@@ -42,6 +43,8 @@ export default function GuideProfilePage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [xp, setXp] = useState(0);
+  const [level, setLevel] = useState(1);
  
   useEffect(() => {
     fetchProfile();
@@ -54,6 +57,8 @@ export default function GuideProfilePage() {
         const data = await res.json();
         setName(data.name || "");
         setUsername(data.username || "");
+        setXp(Number(data.xp) || 0);
+        setLevel(Number(data.level) || 1);
         setBio(data.bio || "");
         setCountry(data.country || "");
         setAvatar(data.avatar || null);
@@ -233,8 +238,14 @@ export default function GuideProfilePage() {
                     />
                   </label>
                 </div>
-                <div>
-                  <h3 className="font-bold text-dark-900">Personal Information</h3>
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-bold text-dark-900">Personal Information</h3>
+                    <RankBadge level={level} xp={xp} />
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      {xp.toLocaleString()} XP
+                    </span>
+                  </div>
                   <p className="text-xs text-dark-400">Upload profile photo by hovering and clicking &quot;Edit&quot;</p>
                 </div>
               </div>
