@@ -15,25 +15,24 @@ export default function CustomToaster() {
       }}
     >
       {(t) => {
+        if (t.type === "loading") {
+          return <></>;
+        }
+
         const message = resolveValue(t.message, t);
         const isSuccess = t.type === "success";
         const isError = t.type === "error";
-        const isLoading = t.type === "loading";
 
         const iconBox = isSuccess
           ? "bg-emerald-500/20 text-emerald-400 border-emerald-400/30"
           : isError
           ? "bg-rose-500/20 text-rose-400 border-rose-400/30"
-          : isLoading
-          ? "bg-blue-500/20 text-sky-300 border-sky-400/30"
           : "bg-sky-500/20 text-sky-300 border-sky-400/30";
 
         const label = isSuccess
           ? "Success"
           : isError
           ? "Something went wrong"
-          : isLoading
-          ? "Processing"
           : "Notification";
 
         return (
@@ -51,8 +50,6 @@ export default function CustomToaster() {
                 <CheckCircle2 className="w-4.5 h-4.5" />
               ) : isError ? (
                 <XCircle className="w-4.5 h-4.5" />
-              ) : isLoading ? (
-                <Loader2 className="w-4.5 h-4.5 animate-spin" />
               ) : (
                 <Info className="w-4.5 h-4.5" />
               )}
@@ -67,16 +64,14 @@ export default function CustomToaster() {
               </div>
             </div>
 
-            {!isLoading && (
-              <button
-                type="button"
-                onClick={() => toast.dismiss(t.id)}
-                aria-label="Dismiss notification"
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => toast.dismiss(t.id)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         );
       }}
