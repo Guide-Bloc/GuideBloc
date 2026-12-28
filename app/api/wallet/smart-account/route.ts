@@ -106,16 +106,17 @@ export async function POST(req: Request) {
         user.passkeyCredentialId && user.passkeyPublicKeyX && user.passkeyPublicKeyY
       );
 
-      // Protect against accidentally overwriting an already-active Passkey Smart Account address
+      // Protect against accidentally overwriting a deployed Passkey Smart Account
       if (
         alreadyHasPasskey &&
+        user.isSmartAccountDeployed &&
         user.smartAccountAddress &&
         user.smartAccountAddress.toLowerCase() !== normalizedAddr.toLowerCase()
       ) {
         return NextResponse.json(
           {
             message:
-              "A Passkey Smart Account is already linked to this account. Use Account Recovery if you need to switch devices.",
+              "A deployed Passkey Wallet is already active on this account. Use Account Recovery to switch devices.",
           },
           { status: 409 }
         );

@@ -178,6 +178,7 @@ export async function signChallengeWithPasskey(
         {
           id: credBytes as unknown as BufferSource,
           type: "public-key",
+          transports: ["internal", "hybrid"],
         },
       ],
       userVerification: "required",
