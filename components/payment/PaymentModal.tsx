@@ -495,37 +495,8 @@ export default function PaymentModal({
                   </button>
 
                   <p className="text-[11px] text-center text-dark-400">
-                    No MetaMask or browser extension required. Sign once with Fingerprint, FaceID, or device PIN.
+                    No external apps required. Sign once with Fingerprint, FaceID, or device PIN.
                   </p>
-
-                  {/* Optional Manual TxHash Verification Toggle */}
-                  <div className="pt-2 border-t border-dark-100 text-center">
-                    <button
-                      type="button"
-                      onClick={() => setShowManual((v) => !v)}
-                      className="text-xs font-semibold text-dark-500 hover:text-primary cursor-pointer"
-                    >
-                      {showManual ? "Hide Manual TxHash Verification" : "Already sent from an exchange? Verify TxHash"}
-                    </button>
-
-                    {showManual && (
-                      <form onSubmit={handleVerifyManualTxHash} className="mt-3 flex gap-2">
-                        <input
-                          type="text"
-                          value={inputTxHash}
-                          onChange={(e) => setInputTxHash(e.target.value)}
-                          placeholder="Paste 0x... Transaction Hash"
-                          className="flex-1 px-3 py-2 rounded-xl border border-dark-200 text-xs font-mono outline-none focus:border-primary"
-                        />
-                        <button
-                          type="submit"
-                          className="px-4 py-2 rounded-xl bg-dark-900 text-white text-xs font-bold hover:bg-dark-800 cursor-pointer"
-                        >
-                          Verify
-                        </button>
-                      </form>
-                    )}
-                  </div>
                 </>
               )}
             </div>
