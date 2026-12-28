@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
   ShieldCheck,
   Fingerprint,
   Sparkles,
@@ -16,7 +15,6 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
-import DotsLoader from "@/components/ui/DotsLoader";
 import {
   registerPasskeySmartAccount,
   executePasskeyEscrowPayment,
@@ -322,78 +320,98 @@ export default function PaymentModal({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-950/75 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto">
       <div className="bg-white rounded-[28px] max-w-lg w-full shadow-2xl border border-dark-200/80 overflow-hidden animate-in zoom-in-95 duration-200 my-auto">
-        {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-dark-100 bg-white">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider mb-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> 100% Escrow Protected
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-dark-900 leading-snug">
-                Pay with Passkey Smart Account
-              </h3>
-            </div>
+        {/* Top BG.webp Hero Header */}
+        <div className="relative overflow-hidden">
+          <img
+            src="/assets/BG.webp"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/65 via-slate-900/40 to-white pointer-events-none" />
 
-            <button
-              onClick={handleModalClose}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-dark-50 border border-dark-200 flex items-center justify-center text-dark-500 hover:text-dark-900 hover:bg-dark-100 transition-all cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Order Summary & Token Switcher */}
-          <div className="mt-4 p-4 bg-dark-50 rounded-2xl border border-dark-100 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-dark-500 uppercase tracking-wider">
-                Network:
-              </span>
-              <div className="bg-white px-3 py-1.5 rounded-xl flex items-center gap-2 border border-dark-200 shadow-sm text-xs font-bold text-dark-900">
-                {NetworkLogo} {getNetworkConfig().badgeLabel}
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-dark-200/60 flex flex-wrap items-center justify-between gap-2">
+          <div className="relative z-10 p-5 sm:p-6 pb-4">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold text-dark-400 uppercase tracking-wider">
-                  Tour Experience
-                </p>
-                <p className="font-bold text-dark-900 text-sm truncate max-w-[150px] sm:max-w-[230px] mt-0.5">
-                  {gigTitle}
-                </p>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 text-blue-700 text-[10px] font-bold uppercase tracking-wider mb-1.5 shadow-xs">
+                  <ShieldCheck className="w-3.5 h-3.5" /> 100% Escrow Protected
+                </div>
+                <h3 className="text-lg sm:text-xl font-black text-white drop-shadow-sm leading-snug font-display">
+                  Confirm Tour Payment
+                </h3>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="bg-white p-1 rounded-xl flex items-center gap-1 border border-dark-200 shadow-sm">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedToken("USDC")}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      selectedToken === "USDC"
-                        ? "bg-primary/10 text-primary border border-primary/30"
-                        : "text-dark-600 hover:text-dark-900"
-                    }`}
-                  >
-                    {USDCLogo} USDC
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedToken("USDT")}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      selectedToken === "USDT"
-                        ? "bg-primary/10 text-primary border border-primary/30"
-                        : "text-dark-600 hover:text-dark-900"
-                    }`}
-                  >
-                    {USDTLogo} USDT
-                  </button>
-                </div>
+              <button
+                onClick={handleModalClose}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 border border-white/60 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-white transition-all shadow-xs cursor-pointer"
+                aria-label="Close payment modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
 
-                <div className="text-right">
-                  <span className="text-2xl sm:text-3xl font-black text-primary font-mono tracking-tight block leading-none">
-                    ${amount.toFixed(2)}
-                  </span>
-                </div>
+        {/* Itemized Order Summary List */}
+        <div className="px-5 sm:px-6 pt-1 pb-2">
+          <div className="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/80 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-500 font-medium">Item</span>
+              <span className="font-bold text-slate-900 truncate max-w-[230px] text-right">
+                {gigTitle}
+              </span>
+            </div>
+
+            {bookingDate && (
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500 font-medium">Tour Date</span>
+                <span className="font-semibold text-slate-800">{bookingDate}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-500 font-medium">Escrow Protection</span>
+              <span className="font-semibold text-emerald-700">Included</span>
+            </div>
+
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-500 font-medium">Transfer Fee</span>
+              <span className="font-semibold text-emerald-700">$0.00 (Sponsored)</span>
+            </div>
+
+            <div className="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2">
+              <div className="bg-white p-1 rounded-xl flex items-center gap-1 border border-slate-200 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setSelectedToken("USDC")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    selectedToken === "USDC"
+                      ? "bg-primary/10 text-primary border border-primary/30"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {USDCLogo} USDC
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedToken("USDT")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    selectedToken === "USDT"
+                      ? "bg-primary/10 text-primary border border-primary/30"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {USDTLogo} USDT
+                </button>
+              </div>
+
+              <div className="text-right">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Total Due
+                </span>
+                <span className="text-2xl font-black text-primary font-mono tracking-tight leading-none">
+                  ${amount.toFixed(2)} <span className="text-xs font-bold">USD</span>
+                </span>
               </div>
             </div>
           </div>
@@ -415,7 +433,7 @@ export default function PaymentModal({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-dark-800 flex items-center gap-1.5">
                         <Fingerprint className="w-4 h-4 text-primary" />
-                        Your Safe Smart Account
+                        Your GuideBloc Wallet
                       </span>
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -513,89 +531,174 @@ export default function PaymentModal({
             </div>
           )}
 
-          {step === "verifying" && (
-            <div className="py-10 flex flex-col items-center justify-center text-center space-y-4">
-              <DotsLoader />
-              <div>
-                <h4 className="font-bold text-dark-900 text-base">
-                  {verifyStage === 1
-                    ? "Preparing Smart Account..."
-                    : verifyStage === 2
-                    ? "Confirming via Smart Account Relayer..."
-                    : "Finalizing Escrow..."}
-                </h4>
-                <p className="text-xs text-dark-500 mt-1">
-                  Please approve the Passkey prompt on your device.
-                </p>
-              </div>
-            </div>
-          )}
+          <AnimatePresence mode="wait">
+            {step === "verifying" && (
+              <motion.div
+                key="verifying"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.25 }}
+                className="py-10 flex flex-col items-center justify-center text-center space-y-4"
+              >
+                {/* Spinning Circular Loader */}
+                <div className="relative w-16 h-16 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full border-4 border-blue-100" />
+                  <motion.div
+                    className="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
+                  />
+                  <Fingerprint className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-dark-900 text-base">
+                    {verifyStage === 1
+                      ? "Preparing GuideBloc Wallet..."
+                      : verifyStage === 2
+                      ? "Confirming with your Passkey..."
+                      : "Securing Escrow..."}
+                  </h4>
+                  <p className="text-xs text-dark-500 mt-1">
+                    Please approve the Passkey prompt on your device.
+                  </p>
+                </div>
+              </motion.div>
+            )}
 
-          {step === "success" && (
-            <div className="py-4 flex flex-col items-center justify-center text-center space-y-4 animate-in fade-in duration-200">
-              <div className="w-12 h-12 bg-emerald-500/10 text-emerald-600 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-7 h-7" />
-              </div>
-              <div>
-                <h4 className="font-bold text-dark-900 text-lg">Payment Successfully Verified!</h4>
-                <p className="text-xs text-dark-500 mt-1">
-                  {paymentMode === "treasury"
-                    ? `Your ${selectedToken} payment is confirmed on-chain and a confirmation email has been sent to your Gmail.`
-                    : `Your ${selectedToken} funds are locked in Escrow. Your PDF receipt & Google Calendar invite have been sent to your email.`}
-                </p>
-              </div>
+            {step === "success" && (
+              <motion.div
+                key="success"
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.3 }}
+                className="py-4 flex flex-col items-center justify-center text-center space-y-4"
+              >
+                {/* Animated Checkmark Morph */}
+                <div className="w-16 h-16 bg-emerald-50 border-2 border-emerald-200 rounded-full flex items-center justify-center shadow-sm">
+                  <motion.svg
+                    className="w-8 h-8 text-emerald-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2.8"
+                  >
+                    <motion.path
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </motion.svg>
+                </div>
+                <div>
+                  <h4 className="font-bold text-dark-900 text-lg">Payment Confirmed!</h4>
+                  <p className="text-xs text-dark-500 mt-1">
+                    {paymentMode === "treasury"
+                      ? `Your $${amount.toFixed(2)} USD payment is confirmed and a receipt has been sent to your email.`
+                      : `Your $${amount.toFixed(2)} USD payment is safely held in Escrow. Your ticket & receipt have been sent to your email.`}
+                  </p>
+                </div>
 
-              {paymentMode !== "treasury" && (
-                <TourismTicket
-                  bookingId={bookingId || "CONFIRMED"}
-                  tourTitle={gigTitle}
-                  bookingDate={bookingDate}
-                  totalPriceUSD={amount}
-                  tokenSymbol={selectedToken}
-                  status="CONFIRMED"
-                  touristName={(session?.user as any)?.name || "Traveler"}
-                  txHash={txHash}
-                  compact
-                />
-              )}
+                {paymentMode !== "treasury" && (
+                  <TourismTicket
+                    bookingId={bookingId || "CONFIRMED"}
+                    tourTitle={gigTitle}
+                    bookingDate={bookingDate}
+                    totalPriceUSD={amount}
+                    tokenSymbol={selectedToken}
+                    status="CONFIRMED"
+                    touristName={(session?.user as any)?.name || "Traveler"}
+                    txHash={txHash}
+                    compact
+                  />
+                )}
 
-              {txHash && (
-                <a
-                  href={getExplorerTxLink(txHash)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-primary hover:underline font-mono flex items-center gap-1 font-semibold"
+                {txHash && (
+                  <a
+                    href={getExplorerTxLink(txHash)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-primary hover:underline font-mono flex items-center gap-1 font-semibold"
+                  >
+                    View Payment Receipt <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <button
+                  onClick={onClose}
+                  className="w-full py-3 bg-dark-900 hover:bg-dark-800 text-white text-xs font-bold rounded-xl cursor-pointer shadow-md"
                 >
-                  View on Block Explorer <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-              <button
-                onClick={onClose}
-                className="w-full py-3 bg-dark-900 hover:bg-dark-800 text-white text-xs font-bold rounded-xl cursor-pointer shadow-md"
-              >
-                Done & View Booking Details &rarr;
-              </button>
-            </div>
-          )}
+                  Done &amp; View Booking Details &rarr;
+                </button>
+              </motion.div>
+            )}
 
-          {step === "error" && (
-            <div className="py-8 flex flex-col items-center justify-center text-center space-y-4 animate-in fade-in duration-200">
-              <div className="w-14 h-14 bg-red-500/10 text-red-600 rounded-full flex items-center justify-center">
-                <AlertCircle className="w-8 h-8" />
-              </div>
-              <div>
-                <h4 className="font-bold text-dark-900 text-base">Payment Failed</h4>
-                <p className="text-xs text-red-600 mt-1 max-w-xs mx-auto font-medium">{error}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setStep("pay")}
-                className="px-6 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-600 cursor-pointer"
+            {step === "error" && (
+              <motion.div
+                key="error"
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.3 }}
+                className="py-6 flex flex-col items-center justify-center text-center space-y-4"
               >
-                Try Again
-              </button>
-            </div>
-          )}
+                {/* Animated Cross (X) Morph */}
+                <div className="w-16 h-16 bg-rose-50 border-2 border-rose-200 rounded-full flex items-center justify-center shadow-sm">
+                  <motion.svg
+                    className="w-8 h-8 text-rose-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2.8"
+                  >
+                    <motion.path
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.25, delay: 0.05, ease: "easeOut" }}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M6 6l12 12"
+                    />
+                    <motion.path
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.25, delay: 0.2, ease: "easeOut" }}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M18 6l-12 12"
+                    />
+                  </motion.svg>
+                </div>
+                <div>
+                  <h4 className="font-bold text-dark-900 text-base">Payment Failed</h4>
+                  <p className="text-xs text-rose-600 mt-1 max-w-xs mx-auto font-medium break-words">
+                    {error}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep("pay")}
+                  className="px-6 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-600 cursor-pointer shadow-sm"
+                >
+                  Try Again
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Network Footer Bar (Bottom) */}
+        <div className="px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-xs">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Network
+          </span>
+          <div className="inline-flex items-center gap-1.5 font-bold text-slate-700">
+            {NetworkLogo}
+            <span>{getNetworkConfig().badgeLabel}</span>
+          </div>
         </div>
       </div>
     </div>
