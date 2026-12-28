@@ -33,50 +33,47 @@ export function generateReceiptPdf(booking: ReceiptBookingPayload): Buffer {
     format: "a4",
   });
 
-  // Color Palette
-  const primaryColor = { r: 79, g: 70, b: 229 }; // Indigo #4f46e5
+  // Color Palette (GuideBloc Ocean Blue & Deep Navy)
+  const primaryColor = { r: 29, g: 78, b: 216 }; // Blue 700 (#1d4ed8)
   const darkColor = { r: 15, g: 23, b: 42 };    // Slate 900
-  const lightGray = { r: 107, g: 114, b: 128 }; // Gray 500
+  const lightGray = { r: 100, g: 116, b: 139 }; // Slate 500
   const bgLight = { r: 248, g: 250, b: 252 };   // Slate 50
 
-  // 1. Draw Header Background Image with Dark Overlay Tint
-  let bgDrawn = false;
+  // 1. Draw Header Background Image (newly generated receipt-banner.jpg) with Dark Overlay Tint
   try {
-    let bgPath = path.join(process.cwd(), "public/assets/background.jpeg");
+    let bgPath = path.join(process.cwd(), "public/assets/receipt-banner.jpg");
     if (!fs.existsSync(bgPath)) {
       bgPath = path.join(process.cwd(), "public/assets/background.jpg");
     }
     if (fs.existsSync(bgPath)) {
       const bgBuffer = fs.readFileSync(bgPath);
       const bgBase64 = `data:image/jpeg;base64,${bgBuffer.toString("base64")}`;
-      doc.addImage(bgBase64, "JPEG", 0, 0, 210, 42);
-      bgDrawn = true;
+      doc.addImage(bgBase64, "JPEG", 0, 0, 210, 44);
     }
   } catch (err) {
     console.error("Error embedding background image in PDF header:", err);
   }
 
-  // Draw Dark Slate Overlay Filter over Header Image for contrast
+  // Draw Dark Navy Overlay Filter over Header Image for crisp white text contrast
   try {
     doc.setFillColor(15, 23, 42);
-    // Use GState for 75% dark tint overlay
-    const gState = new (doc as any).GState({ opacity: 0.75 });
+    const gState = new (doc as any).GState({ opacity: 0.6 });
     doc.setGState(gState);
-    doc.rect(0, 0, 210, 42, "F");
+    doc.rect(0, 0, 210, 44, "F");
     doc.setGState(new (doc as any).GState({ opacity: 1.0 }));
   } catch {
     doc.setFillColor(15, 23, 42);
-    doc.rect(0, 0, 210, 42, "F");
+    doc.rect(0, 0, 210, 44, "F");
   }
 
-  // 2. Draw logo.png Image in Header (NO redundant "GUIDEBLOC." text as requested)
+  // 2. Draw logo.png Image in Header
   let logoDrawn = false;
   try {
     const logoPath = path.join(process.cwd(), "public/assets/logo.png");
     if (fs.existsSync(logoPath)) {
       const logoBuffer = fs.readFileSync(logoPath);
       const logoBase64 = `data:image/png;base64,${logoBuffer.toString("base64")}`;
-      doc.addImage(logoBase64, "PNG", 15, 8, 26, 26);
+      doc.addImage(logoBase64, "PNG", 15, 9, 26, 26);
       logoDrawn = true;
     }
   } catch (err) {
@@ -89,49 +86,48 @@ export function generateReceiptPdf(booking: ReceiptBookingPayload): Buffer {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(255, 255, 255);
-  doc.text("Web3 Secure Travel & Escrow Platform", textX, 20);
+  doc.text("Protected Travel & Local Guide Platform", textX, 20.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(203, 213, 225); // Slate 300
-  doc.text("https://guidebloc.com", textX, 26);
+  doc.setTextColor(226, 232, 240);
+  doc.text("https://guidebloc.com", textX, 26.5);
 
   // Header Right: Title & Receipt Metadata
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
   doc.setTextColor(255, 255, 255);
-  doc.text("TRANSACTION RECEIPT", 195 - 65, 19);
+  doc.text("PAYMENT RECEIPT", 195 - 65, 19.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.setTextColor(203, 213, 225);
-  doc.text(`Receipt ID: ${booking.id.toUpperCase()}`, 195 - 65, 25);
-  doc.text(`Date: ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`, 195 - 65, 30);
+  doc.setTextColor(226, 232, 240);
+  doc.text(`Receipt ID: ${booking.id.toUpperCase()}`, 195 - 65, 25.5);
+  doc.text(`Date: ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`, 195 - 65, 30.5);
 
   // 3. Billing & Payment Method Section Box
   doc.setFillColor(bgLight.r, bgLight.g, bgLight.b);
-  doc.rect(15, 48, 180, 32, "F");
+  doc.rect(15, 50, 180, 32, "F");
   doc.setDrawColor(226, 232, 240);
-  doc.rect(15, 48, 180, 32, "D");
+  doc.rect(15, 50, 180, 32, "D");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.5);
   doc.setTextColor(darkColor.r, darkColor.g, darkColor.b);
-  doc.text("Billed To:", 20, 54);
-  doc.text("Payment Method Details:", 110, 54);
+  doc.text("Billed To:", 20, 56);
+  doc.text("Payment & Protection Details:", 110, 56);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(51, 65, 85);
-  doc.text(booking.tourist.name, 20, 60);
-  doc.text(booking.tourist.email, 20, 65);
+  doc.text(booking.tourist.name, 20, 62);
+  doc.text(booking.tourist.email, 20, 67);
 
-  const pMethod = booking.paymentMethod || "Crypto Escrow (USDC/USDT)";
-  const pNetwork = (booking.paymentNetwork || "Avalanche C-Chain").toUpperCase();
+  const pMethod = booking.paymentMethod || "GuideBloc Protected Checkout";
 
-  doc.text(`Method: ${pMethod}`, 110, 60);
-  doc.text(`Escrow Network: ${pNetwork}`, 110, 65);
-  doc.text(`Status: Funded & Locked in Smart Contract`, 110, 70);
+  doc.text(`Method: ${pMethod}`, 110, 62);
+  doc.text(`Protection: 100% Escrow Protected`, 110, 67);
+  doc.text(`Status: Confirmed & Protected`, 110, 72);
 
   // 4. Booking Itemized Table
   doc.setFont("helvetica", "bold");
@@ -169,49 +165,49 @@ export function generateReceiptPdf(booking: ReceiptBookingPayload): Buffer {
   doc.line(15, 116, 195, 116);
 
   // Summary Totals Box
-  const summaryX = 130;
+  const summaryX = 128;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.text("Subtotal:", summaryX, 125);
-  doc.text(`$${booking.totalPriceUSD.toFixed(2)}`, 172, 125);
+  doc.text(`$${booking.totalPriceUSD.toFixed(2)} USD`, 170, 125);
   
-  doc.text("Gas Fee Sponsorship:", summaryX, 130);
-  doc.text("$0.00 (Free)", 172, 130);
+  doc.text("Processing Fee:", summaryX, 130);
+  doc.text("$0.00 (Covered)", 170, 130);
 
   doc.setFillColor(primaryColor.r, primaryColor.g, primaryColor.b);
-  doc.rect(125, 135, 70, 8, "F");
+  doc.rect(123, 135, 72, 8.5, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.text("Total Paid:", 130, 140.5);
-  doc.text(`$${booking.totalPriceUSD.toFixed(2)} USDC`, 165, 140.5);
+  doc.text("Total Paid:", 128, 140.5);
+  doc.text(`$${booking.totalPriceUSD.toFixed(2)} USD`, 166, 140.5);
 
-  // 5. On-Chain Escrow Security Section
+  // 5. Escrow Protection & Verification Section
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.setTextColor(darkColor.r, darkColor.g, darkColor.b);
-  doc.text("ON-CHAIN ESCROW PROOF", 15, 160);
+  doc.text("ESCROW PROTECTION & VERIFICATION", 15, 160);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(lightGray.r, lightGray.g, lightGray.b);
-  doc.text("This receipt serves as digital confirmation of successful funding. Funds are held securely inside the", 15, 166);
-  doc.text("GuideBloc. Smart Contract Escrow and will be released to the guide once you finalize completion.", 15, 170);
+  doc.text("This receipt confirms your booking payment is confirmed and safely held under GuideBloc Escrow", 15, 166);
+  doc.text("Protection. Funds are released to your local guide only after your tour is completed.", 15, 170);
 
-  // Transaction Hash Card
+  // Verification Reference Card
   doc.setFillColor(bgLight.r, bgLight.g, bgLight.b);
   doc.rect(15, 176, 180, 14, "F");
   doc.setDrawColor(226, 232, 240);
   doc.rect(15, 176, 180, 14, "D");
   doc.setFont("helvetica", "bold");
   doc.setTextColor(darkColor.r, darkColor.g, darkColor.b);
-  doc.text("Transaction Hash:", 20, 182);
+  doc.text("Verification Reference:", 20, 182);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(primaryColor.r, primaryColor.g, primaryColor.b);
   doc.text(booking.txHash, 20, 186);
 
-  // 6. Draw Footer Background Image with Dark Overlay Tint
+  // 6. Draw Footer Background Image (receipt-banner.jpg) with Dark Overlay Tint
   try {
-    let bgPath = path.join(process.cwd(), "public/assets/background.jpeg");
+    let bgPath = path.join(process.cwd(), "public/assets/receipt-banner.jpg");
     if (!fs.existsSync(bgPath)) {
       bgPath = path.join(process.cwd(), "public/assets/background.jpg");
     }
@@ -225,10 +221,10 @@ export function generateReceiptPdf(booking: ReceiptBookingPayload): Buffer {
     doc.rect(0, 267, 210, 30, "F");
   }
 
-  // Dark Slate Overlay Tint over Footer
+  // Dark Navy Overlay Tint over Footer
   try {
     doc.setFillColor(15, 23, 42);
-    const gState = new (doc as any).GState({ opacity: 0.75 });
+    const gState = new (doc as any).GState({ opacity: 0.72 });
     doc.setGState(gState);
     doc.rect(0, 267, 210, 30, "F");
     doc.setGState(new (doc as any).GState({ opacity: 1.0 }));
@@ -241,7 +237,7 @@ export function generateReceiptPdf(booking: ReceiptBookingPayload): Buffer {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(255, 255, 255);
-  doc.text("© 2026 GuideBloc. · Web3 Travel Escrow System · All rights reserved.", 15, 277);
+  doc.text("© 2026 GuideBloc. · Protected Travel & Local Guide Platform · All rights reserved.", 15, 277);
   doc.text("Support: support@guidebloc.com | Thank you for exploring with GuideBloc.!", 15, 282);
 
   const arrayBuffer = doc.output("arraybuffer");

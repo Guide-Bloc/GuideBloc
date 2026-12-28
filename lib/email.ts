@@ -18,28 +18,37 @@ interface EmailPayload {
  */
 function getEmailLayout(title: string, contentHtml: string): string {
   return `
-    <div style="background-color: #f1f5f9; padding: 28px 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-      <div style="max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden; background-color: #ffffff; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);">
-        <!-- Header Banner -->
-        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%); padding: 32px 24px; text-align: center;">
+    <div style="background-color: #f1f5f9; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+      <div style="max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden; background-color: #ffffff; box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.12);">
+        <!-- Top Brand Bar -->
+        <div style="background-color: #0f172a; padding: 20px 24px; text-align: center;">
           <img
             src="https://www.guidebloc.com/assets/assemble.png"
             alt="GuideBloc."
-            style="height: 44px; width: auto; max-width: 220px; display: block; margin: 0 auto 12px auto;"
+            style="height: 36px; width: auto; max-width: 200px; display: block; margin: 0 auto 10px auto;"
           />
-          <div style="display: inline-block; padding: 5px 14px; border-radius: 999px; background-color: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); color: #e0f2fe; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;">
+          <div style="display: inline-block; padding: 4px 14px; border-radius: 999px; background-color: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;">
             ${title}
           </div>
         </div>
 
+        <!-- Scenic Generated Banner Image -->
+        <div style="width: 100%; background-color: #0f172a; line-height: 0;">
+          <img
+            src="https://www.guidebloc.com/assets/receipt-banner.jpg"
+            alt="GuideBloc Travel Experience"
+            style="width: 100%; height: 150px; object-fit: cover; display: block;"
+          />
+        </div>
+
         <!-- Content Area -->
-        <div style="padding: 32px 28px; color: #334155; line-height: 1.65; font-size: 14px;">
+        <div style="padding: 30px 26px; color: #334155; line-height: 1.65; font-size: 14px; background-color: #ffffff;">
           ${contentHtml}
         </div>
 
         <!-- Footer -->
         <div style="padding: 20px 24px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; text-align: center; font-size: 12px; color: #64748b;">
-          <div style="font-weight: 700; color: #0f172a;">GuideBloc. — Decentralized Travel &amp; Smart Escrow</div>
+          <div style="font-weight: 700; color: #0f172a;">GuideBloc. — Protected Travel &amp; Local Experiences</div>
           <div style="margin-top: 4px; font-size: 11px; color: #94a3b8;">&copy; 2026 GuideBloc. All rights reserved.</div>
         </div>
       </div>
@@ -196,25 +205,25 @@ export async function triggerBookingSuccessEmail(
   const googleCalendarUrl = buildGoogleCalendarUrl(gcalDetails);
   const icsBuffer = buildTourIcsBuffer(gcalDetails);
 
-  const subject = `Booking Confirmed & Funds Escrowed - GuideBloc.`;
+  const subject = `Booking Confirmed & Protected - GuideBloc.`;
   const content = `
     <h2 style="color: #0f172a; margin-top: 0; font-size: 22px; font-weight: 800;">Booking Confirmed</h2>
     <p>Hello,</p>
-    <p>Your payment of <strong>$${amount.toFixed(2)} USDC</strong> for <strong>"${gigTitle}"</strong> has been securely locked in the <strong>GuideBloc Smart Escrow</strong> contract.</p>
-    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; padding: 16px 18px; border-radius: 12px; margin: 20px 0;">
-      <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.7;">
+    <p>Your payment of <strong>$${amount.toFixed(2)} USD</strong> for <strong>"${gigTitle}"</strong> is confirmed and safely protected by <strong>GuideBloc Escrow Protection</strong>.</p>
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #1d4ed8; padding: 16px 18px; border-radius: 12px; margin: 20px 0;">
+      <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.8;">
         <strong>Tour:</strong> ${gigTitle}<br/>
         <strong>Booking ID:</strong> <span style="font-family: monospace; color: #0f172a;">${bookingId}</span><br/>
-        <strong>Escrowed Amount:</strong> $${amount.toFixed(2)} USDC<br/>
-        <strong>Status:</strong> Funds Locked in Escrow
+        <strong>Total Paid:</strong> $${amount.toFixed(2)} USD<br/>
+        <strong>Status:</strong> Confirmed &amp; Escrow Protected
       </p>
     </div>
     <div style="text-align: center; margin: 24px 0;">
-      <a href="${googleCalendarUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
-        &#128197; Add Tour to Google Calendar
+      <a href="${googleCalendarUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #1d4ed8; color: #ffffff; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);">
+        Add Tour to Google Calendar
       </a>
     </div>
-    <p>The funds will remain safely locked in escrow until the tour is completed or marked finished by you. Your official transaction receipt PDF and calendar invite (.ics) are attached to this email.</p>
+    <p>Your funds remain safely protected until your tour is completed. Your official payment receipt PDF and calendar invite (.ics) are attached to this email.</p>
     <p style="margin-bottom: 0;">Thank you for exploring with <strong>GuideBloc.</strong>!</p>
   `;
 
