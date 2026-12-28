@@ -541,7 +541,7 @@ export default function GigDetailPage() {
                 </div>
                 <div className="absolute top-4 right-4 z-10">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                    ${gig.priceUSD.toFixed(0)} USD
+                    ${gig.priceUSD.toFixed(1)} USD
                   </span>
                 </div>
                 {gig.images.length > 1 && (
@@ -587,7 +587,7 @@ export default function GigDetailPage() {
                   <CategoryIcon category={gig.category} className="w-3.5 h-3.5" /> {gig.category}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                  ${totalPrice.toFixed(0)} USD
+                  ${totalPrice.toFixed(1)} USD
                 </span>
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-dark-900 mb-4">{gig.title}</h1>
@@ -700,7 +700,7 @@ export default function GigDetailPage() {
                             </div>
                             <div className="text-right shrink-0">
                               <span className="text-lg font-black text-primary">
-                                ${pkg.priceUSD}
+                                ${Number(pkg.priceUSD || 0).toFixed(1)}
                               </span>
                               <span className="block text-[10px] text-dark-400 font-medium">
                                 / person
@@ -856,14 +856,14 @@ export default function GigDetailPage() {
                   <span className="text-primary font-bold truncate max-w-[140px]">{currentPackage?.name}</span>
                 </div>
                 <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-2xl font-black text-dark-900">${basePerPersonPrice}</span>
+                  <span className="text-2xl font-black text-dark-900">${Number(basePerPersonPrice || 0).toFixed(1)}</span>
                   <span className="text-xs text-dark-400">/ person</span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 text-sm">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-                  ${basePerPersonPrice.toFixed(0)} USD
+                  ${Number(basePerPersonPrice || 0).toFixed(1)} USD
                 </span>
                 <span className="text-dark-400 text-xs">per person</span>
               </div>

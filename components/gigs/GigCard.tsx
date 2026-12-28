@@ -95,7 +95,7 @@ export default function GigCard({ gig }: GigCardProps) {
         </div>
         <div className="absolute top-3 right-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-sm" style={getBadgeStyle()}>
-            ${gig.priceUSD.toFixed(0)} USD
+            ${gig.priceUSD.toFixed(1)} USD
           </span>
         </div>
       </div>
