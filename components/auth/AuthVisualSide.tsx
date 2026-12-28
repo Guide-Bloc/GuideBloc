@@ -58,9 +58,9 @@ export default function AuthVisualSide({
       <div className="relative z-10 my-auto py-2 lg:py-8">
         {variant === "story" ? (
           <div className="space-y-3 sm:space-y-4">
-            {/* Location Pill */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] sm:text-xs font-semibold shadow-sm">
-              <MapPin className="w-3.5 h-3.5 text-emerald-300" />
+            {/* Editorial Location Label (No Pill Box) */}
+            <div className="inline-flex items-center gap-1.5 text-emerald-300 text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em]">
+              <MapPin className="w-3.5 h-3.5 shrink-0" />
               <span>Ha Long Bay, Vietnam</span>
             </div>
 
@@ -74,17 +74,10 @@ export default function AuthVisualSide({
               Explore hidden emerald bays, lantern towns, and authentic street food tours backed by protected escrow.
             </p>
 
-            {/* Destination Pills (Desktop) */}
-            <div className="hidden lg:flex flex-wrap items-center gap-2 pt-1">
-              {SEA_SPOTS.map((spot) => (
-                <span
-                  key={spot}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/35 backdrop-blur-md border border-white/20 text-xs font-medium text-white/95"
-                >
-                  <Compass className="w-3 h-3 text-sky-300" />
-                  {spot}
-                </span>
-              ))}
+            {/* Clean Destination Line (Desktop, No Pills, No Dot Separator) */}
+            <div className="hidden lg:flex items-center gap-2 text-xs font-medium text-white/80 pt-0.5">
+              <Compass className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+              <span>Featured destinations: Ha Long Bay, Hoi An, Bali &amp; Bangkok</span>
             </div>
           </div>
         ) : (
@@ -137,18 +130,18 @@ export default function AuthVisualSide({
         )}
       </div>
 
-      {/* Bottom Floating Glass Trust Card (Desktop) */}
+      {/* Bottom Thin Glass Trust Bar (Desktop) */}
       {variant === "story" && (
-        <div className="relative z-10 hidden lg:flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-950/40 backdrop-blur-xl border border-white/20 max-w-md shadow-lg">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
-            <ShieldCheck className="w-5 h-5" />
+        <div className="relative z-10 hidden lg:flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 max-w-md">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shrink-0">
+            <ShieldCheck className="w-4.5 h-4.5" />
           </div>
           <div>
             <div className="text-xs font-bold text-white leading-tight">
-              Passkey Smart Wallet &amp; Escrow
+              Protected Travel Escrow
             </div>
             <div className="text-[11px] text-white/80 leading-tight mt-0.5">
-              Instant Passkey login · Protected local tours
+              Verified local guides with 1-click Passkey checkout
             </div>
           </div>
         </div>
