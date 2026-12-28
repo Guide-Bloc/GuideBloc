@@ -176,7 +176,11 @@ export default function Navbar() {
 
   const isLinkActive = (href: string) => {
     if (href === "/explore") {
-      return pathname.startsWith("/explore") || pathname.startsWith("/gigs");
+      return (
+        pathname.startsWith("/explore") ||
+        pathname.startsWith("/gigs") ||
+        (Boolean(session) && !isGuide && !isAdmin && pathname === "/")
+      );
     }
     if (href === "/admin/wallet") {
       return pathname === href;
@@ -184,7 +188,10 @@ export default function Navbar() {
     return pathname === href || pathname.startsWith(href + "/");
   };
 
-  const isDocked = scrolled || shouldShowSpacer;
+  const isDocked =
+    scrolled ||
+    shouldShowSpacer ||
+    (Boolean(session) && (pathname === "/explore" || pathname === "/"));
 
   return (
     <>
