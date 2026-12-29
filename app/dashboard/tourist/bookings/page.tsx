@@ -20,6 +20,7 @@ import TourVerificationModal from "@/components/verification/TourVerificationMod
 import TipModal from "@/components/payment/TipModal";
 import TourismTicket from "@/components/bookings/TourismTicket";
 import ReportGuideModal from "@/components/reports/ReportGuideModal";
+import RescheduleControls from "@/components/bookings/RescheduleControls";
 import { getExplorerTxLink, getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 function formatRemainingTime(expiresAt?: string, createdAt?: string): string {
@@ -991,6 +992,12 @@ export default function TouristBookingsPage() {
                       )
                     )}
                   </div>
+
+                  <RescheduleControls
+                    booking={booking}
+                    role="TOURIST"
+                    onUpdated={fetchBookings}
+                  />
                 </div>
               </div>
             ))

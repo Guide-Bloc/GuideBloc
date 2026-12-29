@@ -193,6 +193,14 @@ model Booking {
   // Timestamp when the guide pressed "Request Completion". Used for 24h fallback timer.
   completionRequestedAt    DateTime?
 
+  // ─── Mutual Reschedule Workflow ──────────────────────────────────────────
+  rescheduleStatus         String?   @default("NONE") // NONE, PENDING, APPROVED, DECLINED
+  rescheduleRequestedBy    String?   // TOURIST, GUIDE
+  rescheduleProposedDate   DateTime?
+  rescheduleProposedTime   String?
+  rescheduleReason         String?
+  rescheduleCount          Int       @default(0)
+
   gig             Gig      @relation(fields: [gigId], references: [id], onDelete: Restrict)
   tourist         User     @relation(fields: [touristId], references: [id])
   reviews         Review[]

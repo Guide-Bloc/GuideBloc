@@ -160,4 +160,43 @@ describe("Check-In, Symmetric No-Show & H+7 Auto-Refund", () => {
     expect(b.status).to.equal(Status.CANCELLED);
     expect(await fx.gb.claimable(fx.tourist.address, q.token)).to.equal(q.amount + b.platformFee);
   });
+
+  it("mutually reschedules tourStart and tourEnd with both EIP-712 signatures", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    const newStart = q.tourStart + 3 * DAY;
+    const newEnd = q.tourEnd + 3 * DAY;
+    const deadline = q.tourStart + DAY;
+
+    const RESCHEDULE_TYPES = {
+      MutualReschedule: [
+        { name: "bookingId", type: "bytes32" },
+        { name: "newTourStart", type: "uint64" },
+        { name: "newTourEnd", type: "uint64" },
+        { name: "deadline", type: "uint256" },
+      ],
+    };
+
+    const touristSig = await fx.tourist.signTypedData(fx.domain, RESCHEDULE_TYPES, {
+      bookingId: id,
+      newTourStart: newStart,
+      newTourEnd: newEnd,
+      deadline,
+    });
+    const guideSig = await fx.guide.signTypedData(fx.domain, RESCHEDULE_TYPES, {
+      bookingId: id,
+      newTourStart: newStart,
+      newTourEnd: newEnd,
+      deadline,
+    });
+
+    await expect(fx.gb.reschedule(id, newStart, newEnd, deadline, touristSig, guideSig))
+      .to.emit(fx.gb, "BookingRescheduled")
+      .withArgs(id, newStart, newEnd);
+
+    const updated = await fx.gb.getBooking(id);
+    expect(updated.tourStart).to.equal(BigInt(newStart));
+    expect(updated.tourEnd).to.equal(BigInt(newEnd));
+  });
 });

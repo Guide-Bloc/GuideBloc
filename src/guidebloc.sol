@@ -57,6 +57,9 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     /// @notice EIP-712 type hash of the mutual settlement agreement.
     bytes32 public constant MUTUAL_SETTLE_TYPEHASH =
         keccak256("MutualSettle(bytes32 bookingId,uint16 touristBps,uint256 deadline)");
+    /// @notice EIP-712 type hash of a mutual reschedule agreement.
+    bytes32 public constant MUTUAL_RESCHEDULE_TYPEHASH =
+        keccak256("MutualReschedule(bytes32 bookingId,uint64 newTourStart,uint64 newTourEnd,uint256 deadline)");
 
     uint256 public constant BPS_DENOMINATOR = 10_000;
     /// @notice Hard maximum commission (15%).
@@ -162,6 +165,18 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     /// @notice Returns the EIP-712 digest both parties sign for `mutualSettle`.
     function hashMutualSettle(bytes32 bookingId, uint16 touristBps, uint256 deadline) public view returns (bytes32) {
         return _hashTypedDataV4(keccak256(abi.encode(MUTUAL_SETTLE_TYPEHASH, bookingId, touristBps, deadline)));
+    }
+
+    /// @notice Returns the EIP-712 digest both parties sign for `reschedule`.
+    function hashMutualReschedule(
+        bytes32 bookingId,
+        uint64 newTourStart,
+        uint64 newTourEnd,
+        uint256 deadline
+    ) public view returns (bytes32) {
+        return _hashTypedDataV4(
+            keccak256(abi.encode(MUTUAL_RESCHEDULE_TYPEHASH, bookingId, newTourStart, newTourEnd, deadline))
+        );
     }
 
     /// @notice Returns the stored booking for `bookingId`.
@@ -414,6 +429,35 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
 
         _settle(bookingId, b, b.guideAmount, Status.CANCELLED);
         emit ExpiredBookingRefunded(bookingId, msg.sender);
+    }
+
+    /**
+     * @notice Mutually reschedules a `FUNDED` booking to new `tourStart` and `tourEnd` timestamps
+     *         using EIP-712 signatures from both tourist and guide (EOA or ERC-1271).
+     */
+    function reschedule(
+        bytes32 bookingId,
+        uint64 newTourStart,
+        uint64 newTourEnd,
+        uint256 deadline,
+        bytes calldata touristSig,
+        bytes calldata guideSig
+    ) external nonReentrant {
+        Booking storage b = _bookings[bookingId];
+        if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        if (b.guideCheckedInAt != 0) revert GuideAlreadyCheckedIn();
+        if (b.noShowReportedAt != 0) revert NoShowAlreadyReported();
+        if (block.timestamp > deadline) revert DeadlineExpired();
+        if (newTourStart <= block.timestamp || newTourStart >= newTourEnd) revert InvalidTimestamps();
+
+        bytes32 digest = hashMutualReschedule(bookingId, newTourStart, newTourEnd, deadline);
+        if (!SignatureChecker.isValidSignatureNow(b.tourist, digest, touristSig)) revert InvalidSignature();
+        if (!SignatureChecker.isValidSignatureNow(b.guide, digest, guideSig)) revert InvalidSignature();
+
+        b.tourStart = newTourStart;
+        b.tourEnd = newTourEnd;
+
+        emit BookingRescheduled(bookingId, newTourStart, newTourEnd);
     }
 
     /**

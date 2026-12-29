@@ -129,6 +129,7 @@ interface IGuideBloc {
     event NoShowObjected(bytes32 indexed bookingId, address indexed objector, bytes32 evidenceHash);
     event NoShowFinalized(bytes32 indexed bookingId, bool settledToGuide);
     event ExpiredBookingRefunded(bytes32 indexed bookingId, address indexed caller);
+    event BookingRescheduled(bytes32 indexed bookingId, uint64 newTourStart, uint64 newTourEnd);
 
     event PayoutChangeRequested(address indexed guide, address indexed newAddress, uint64 readyAt);
     event PayoutChangeConfirmed(address indexed guide, address indexed newAddress);

@@ -25,6 +25,7 @@ import DotsLoader from "@/components/ui/DotsLoader";
 import { useSession } from "next-auth/react";
 import GuideQRModal from "@/components/verification/GuideQRModal";
 import SwipeToStartButton from "@/components/ui/SwipeToStartButton";
+import RescheduleControls from "@/components/bookings/RescheduleControls";
 import { getExplorerTxLink, getNetworkConfig } from "@/lib/crypto/networkConfig";
 
 const statusColors: Record<string, string> = {
@@ -306,6 +307,15 @@ export default function GuideBookingDetailPage() {
                 >
                   <QrCode className="w-4 h-4" /> Complete Tour (QR)
                 </button>
+              </div>
+
+              <RescheduleControls
+                booking={booking}
+                role="GUIDE"
+                onUpdated={fetchBooking}
+              />
+
+              <div className="flex flex-wrap gap-3">
 
                 {getNetworkConfig().networkKey !== "mainnet" && !booking.completionRequestedAt && (
                   <button
