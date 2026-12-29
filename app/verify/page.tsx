@@ -230,65 +230,69 @@ function VerifyContent() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-dark-900 text-white space-y-2.5 text-xs">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-50 via-white to-sky-50/70 border border-blue-200/80 shadow-xs space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-dark-400 font-bold uppercase tracking-wider">Blockchain Proof ({result.networkName})</span>
-                  <span className="font-mono text-[11px] text-dark-300">Booking: {result.bookingId}</span>
+                  <span className="text-slate-800 font-extrabold uppercase tracking-wider text-[11px]">
+                    Blockchain Proof ({result.networkName})
+                  </span>
+                  <span className="font-mono text-[11px] bg-white border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full font-semibold">
+                    Booking: {result.bookingId}
+                  </span>
                 </div>
 
                 {result.txHash && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800">
-                    <span className="text-dark-300">Escrow Deposit Tx:</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80">
+                    <span className="text-slate-600 font-semibold">Escrow Deposit Tx:</span>
                     {result.depositExplorerUrl ? (
                       <a
                         href={result.depositExplorerUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-primary-300 hover:underline break-all"
+                        className="inline-flex items-center gap-1.5 font-mono text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg hover:bg-blue-100 transition-colors break-all font-semibold"
                       >
                         {result.txHash.slice(0, 14)}...{result.txHash.slice(-10)}
                         <ExternalLink className="w-3 h-3 flex-shrink-0" />
                       </a>
                     ) : (
-                      <span className="font-mono text-dark-400">{result.txHash}</span>
+                      <span className="font-mono text-slate-500">{result.txHash}</span>
                     )}
                   </div>
                 )}
 
                 {result.releaseHash && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800">
-                    <span className="text-dark-300">Payout Release Tx:</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80">
+                    <span className="text-slate-600 font-semibold">Payout Release Tx:</span>
                     {result.releaseExplorerUrl ? (
                       <a
                         href={result.releaseExplorerUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-emerald-400 hover:underline break-all"
+                        className="inline-flex items-center gap-1.5 font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg hover:bg-emerald-100 transition-colors break-all font-semibold"
                       >
                         {result.releaseHash.slice(0, 14)}...{result.releaseHash.slice(-10)}
                         <ExternalLink className="w-3 h-3 flex-shrink-0" />
                       </a>
                     ) : (
-                      <span className="font-mono text-dark-400">{result.releaseHash}</span>
+                      <span className="font-mono text-slate-500">{result.releaseHash}</span>
                     )}
                   </div>
                 )}
 
                 {result.refundTxHash && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800">
-                    <span className="text-dark-300">Refund Tx ({result.cancellationTier || "CANCELLED"}):</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80">
+                    <span className="text-slate-600 font-semibold">Refund Tx ({result.cancellationTier || "CANCELLED"}):</span>
                     {result.refundExplorerUrl ? (
                       <a
                         href={result.refundExplorerUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-amber-300 hover:underline break-all"
+                        className="inline-flex items-center gap-1.5 font-mono text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg hover:bg-amber-100 transition-colors break-all font-semibold"
                       >
                         {result.refundTxHash.slice(0, 14)}...{result.refundTxHash.slice(-10)}
                         <ExternalLink className="w-3 h-3 flex-shrink-0" />
                       </a>
                     ) : (
-                      <span className="font-mono text-dark-400">{result.refundTxHash}</span>
+                      <span className="font-mono text-slate-500">{result.refundTxHash}</span>
                     )}
                   </div>
                 )}

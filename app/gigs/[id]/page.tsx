@@ -73,8 +73,41 @@ export default function GigDetailPage() {
   
   // Booking sidebar details
   const [bookingDate, setBookingDate] = useState("");
-  const [bookingTime, setBookingTime] = useState("09:00");
+  const [bookingTime, setBookingTime] = useState("08:00 AM");
   const [groupSize, setGroupSize] = useState(1);
+
+  const parseTimeSlotMinutes = (timeStr: string): number | null => {
+    const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+    if (!match) return null;
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const meridiem = match[3]?.toUpperCase();
+    if (meridiem === "PM" && hours < 12) hours += 12;
+    if (meridiem === "AM" && hours === 12) hours = 0;
+    return hours * 60 + minutes;
+  };
+
+  const getAvailableTimeSlots = (selectedDate: string): string[] => {
+    const rawSlots: string[] =
+      gig?.availableTimes && gig.availableTimes.length > 0
+        ? gig.availableTimes
+        : ["08:00 AM", "10:00 AM", "01:00 PM", "04:00 PM"];
+
+    if (!selectedDate) return rawSlots;
+
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+      now.getDate()
+    ).padStart(2, "0")}`;
+
+    if (selectedDate !== todayStr) return rawSlots;
+
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    return rawSlots.filter((slot) => {
+      const slotMin = parseTimeSlotMinutes(slot);
+      return slotMin === null || slotMin > nowMinutes;
+    });
+  };
   const [isBooking, setIsBooking] = useState(false);
   const [txHash, setTxHash] = useState("");
   
@@ -122,6 +155,16 @@ export default function GigDetailPage() {
   useEffect(() => {
     fetchGig();
   }, [params.id]);
+
+  useEffect(() => {
+    if (!gig) return;
+    const validSlots = getAvailableTimeSlots(bookingDate);
+    if (validSlots.length === 0) {
+      if (bookingTime !== "") setBookingTime("");
+    } else if (!validSlots.includes(bookingTime)) {
+      setBookingTime(validSlots[0]);
+    }
+  }, [bookingDate, gig]);
 
   // NOTE: Midtrans is not used. This platform is full crypto-only via escrow smart contract.
   // Midtrans script is intentionally NOT loaded.
@@ -894,18 +937,27 @@ export default function GigDetailPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-dark-700 mb-1">Departure Time</label>
-                  <select
-                    value={bookingTime}
-                    onChange={(e) => setBookingTime(e.target.value)}
-                    className="input font-semibold"
-                  >
-                    {(gig.availableTimes && gig.availableTimes.length > 0 
-                      ? gig.availableTimes 
-                      : ["08:00 AM", "10:00 AM", "01:00 PM", "04:00 PM"]
-                    ).map((t: string) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
+                  {(() => {
+                    const validSlots = getAvailableTimeSlots(bookingDate);
+                    if (bookingDate && validSlots.length === 0) {
+                      return (
+                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
+                          All departure times for today have passed. Please select another date.
+                        </div>
+                      );
+                    }
+                    return (
+                      <select
+                        value={bookingTime}
+                        onChange={(e) => setBookingTime(e.target.value)}
+                        className="input font-semibold"
+                      >
+                        {validSlots.map((t: string) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                    );
+                  })()}
                 </div>
 
                 <div>
@@ -978,7 +1030,9 @@ export default function GigDetailPage() {
                     return gig.availableDays && gig.availableDays.length > 0 && !gig.availableDays.includes(dayName);
                   })() : false;
 
-                  const isBtnDisabled = isBooking || loading || !gig?.guide?.walletAddress || isDayOff || isAnyGuide;
+                  const isNoTimesToday = Boolean(bookingDate && getAvailableTimeSlots(bookingDate).length === 0);
+
+                  const isBtnDisabled = isBooking || loading || !gig?.guide?.walletAddress || isDayOff || isAnyGuide || isNoTimesToday;
 
                   return (
                     <div className="space-y-3">
