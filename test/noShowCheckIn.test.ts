@@ -1,0 +1,163 @@
+import { expect } from "chai";
+import { ethers } from "hardhat";
+import { loadFixture } from "@nomicfoundation/hardhat-toolbox/network-helpers";
+import { deployFixture, fundedBooking, warpTo, HOUR, DAY, Status } from "./helpers/fixture";
+
+describe("Check-In, Symmetric No-Show & H+7 Auto-Refund", () => {
+  const EVIDENCE_HASH = ethers.keccak256(ethers.toUtf8Bytes("ipfs://evidence-1"));
+  const OBJECTION_HASH = ethers.keccak256(ethers.toUtf8Bytes("ipfs://objection-1"));
+
+  it("allows guide to check in within [tourStart - 2h, tourEnd] and settles to guide on finalize", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    // Too early (> 2h before tourStart)
+    await expect(fx.gb.connect(fx.guide).checkInGuide(id)).to.be.revertedWithCustomError(
+      fx.gb,
+      "CheckInWindowClosed"
+    );
+
+    // Within 2h before tourStart
+    await warpTo(q.tourStart - 2 * HOUR);
+    await expect(fx.gb.connect(fx.guide).checkInGuide(id))
+      .to.emit(fx.gb, "GuideCheckedIn")
+      .withArgs(id, fx.guide.address, BigInt(q.tourStart - 2 * HOUR + 1));
+
+    // Duplicate check-in reverts
+    await expect(fx.gb.connect(fx.guide).checkInGuide(id)).to.be.revertedWithCustomError(
+      fx.gb,
+      "GuideAlreadyCheckedIn"
+    );
+
+    // Permissionless finalize after tourEnd + disputeWindow settles directly to guide wallet
+    const disputeWindow = Number((await fx.gb.getBooking(id)).disputeWindow);
+    await warpTo(q.tourEnd + disputeWindow);
+    await expect(fx.gb.connect(fx.keeper).finalize(id)).to.changeTokenBalance(
+      fx.usdc,
+      fx.guide,
+      q.amount
+    );
+
+    const b = await fx.gb.getBooking(id);
+    expect(b.status).to.equal(Status.SETTLED);
+    expect(await fx.gb.claimable(fx.tourist.address, q.token)).to.equal(0n);
+  });
+
+  it("refunds 100% to tourist on finalize if guide NEVER checked in", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    const disputeWindow = Number((await fx.gb.getBooking(id)).disputeWindow);
+    await warpTo(q.tourEnd + disputeWindow);
+
+    await fx.gb.connect(fx.keeper).finalize(id);
+    const b = await fx.gb.getBooking(id);
+    expect(b.status).to.equal(Status.CANCELLED);
+    expect(await fx.gb.claimable(fx.tourist.address, q.token)).to.equal(q.amount + b.platformFee);
+    expect(await fx.gb.claimable(fx.guide.address, q.token)).to.equal(0n);
+  });
+
+  it("blocks guide from reporting no-show without check-in or before 30m grace period", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    // Before grace period
+    await warpTo(q.tourStart + 10 * 60);
+    await expect(
+      fx.gb.connect(fx.guide).reportNoShow(id, EVIDENCE_HASH)
+    ).to.be.revertedWithCustomError(fx.gb, "GracePeriodNotElapsed");
+
+    // After grace period, but guide never checked in
+    await warpTo(q.tourStart + 31 * 60);
+    await expect(
+      fx.gb.connect(fx.guide).reportNoShow(id, EVIDENCE_HASH)
+    ).to.be.revertedWithCustomError(fx.gb, "GuideNotCheckedIn");
+  });
+
+  it("settles to guide after 48h objection window if tourist does not object to guide no-show report", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    await warpTo(q.tourStart);
+    await fx.gb.connect(fx.guide).checkInGuide(id);
+
+    await warpTo(q.tourStart + 30 * 60);
+    await expect(fx.gb.connect(fx.guide).reportNoShow(id, EVIDENCE_HASH))
+      .to.emit(fx.gb, "NoShowReported");
+
+    // Cannot finalize before 48h
+    await warpTo(q.tourStart + 30 * 60 + 47 * HOUR);
+    await expect(fx.gb.connect(fx.keeper).finalizeNoShow(id)).to.be.revertedWithCustomError(
+      fx.gb,
+      "ObjectionWindowOpen"
+    );
+
+    // Permissionless finalization after 48h
+    await warpTo(q.tourStart + 30 * 60 + 48 * HOUR + 5);
+    const guideBalBefore = await fx.usdc.balanceOf(fx.guide.address);
+    await expect(fx.gb.connect(fx.keeper).finalizeNoShow(id))
+      .to.emit(fx.gb, "NoShowFinalized")
+      .withArgs(id, true);
+
+    expect((await fx.gb.getBooking(id)).status).to.equal(Status.SETTLED);
+    expect((await fx.usdc.balanceOf(fx.guide.address)) - guideBalBefore).to.equal(q.amount);
+  });
+
+  it("escalates to DISPUTED when tourist objects within 48h", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    await warpTo(q.tourStart);
+    await fx.gb.connect(fx.guide).checkInGuide(id);
+
+    await warpTo(q.tourStart + 35 * 60);
+    await fx.gb.connect(fx.guide).reportNoShow(id, EVIDENCE_HASH);
+
+    await warpTo(q.tourStart + 10 * HOUR);
+    await expect(fx.gb.connect(fx.tourist).objectNoShow(id, OBJECTION_HASH))
+      .to.emit(fx.gb, "NoShowObjected")
+      .withArgs(id, fx.tourist.address, OBJECTION_HASH);
+
+    expect((await fx.gb.getBooking(id)).status).to.equal(Status.DISPUTED);
+  });
+
+  it("supports symmetric tourist no-show report: auto-refunds 100% after 48h if guide never checked in", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    await warpTo(q.tourStart + 30 * 60);
+    await expect(fx.gb.connect(fx.tourist).reportNoShow(id, EVIDENCE_HASH))
+      .to.emit(fx.gb, "NoShowReported");
+
+    await warpTo(q.tourStart + 30 * 60 + 48 * HOUR + 5);
+    await expect(fx.gb.connect(fx.keeper).finalizeNoShow(id))
+      .to.emit(fx.gb, "NoShowFinalized")
+      .withArgs(id, false);
+
+    const b = await fx.gb.getBooking(id);
+    expect(b.status).to.equal(Status.CANCELLED);
+    expect(await fx.gb.claimable(fx.tourist.address, q.token)).to.equal(q.amount + b.platformFee);
+  });
+
+  it("allows permissionless H+7 auto-refund via claimExpiredRefund when nobody checked in or reported", async () => {
+    const fx = await loadFixture(deployFixture);
+    const { q, id } = await fundedBooking(fx);
+
+    // Too early at H+6
+    await warpTo(q.tourEnd + 6 * DAY);
+    await expect(fx.gb.connect(fx.keeper).claimExpiredRefund(id)).to.be.revertedWithCustomError(
+      fx.gb,
+      "AutoRefundTooEarly"
+    );
+
+    // Succeeds at H+7
+    await warpTo(q.tourEnd + 7 * DAY);
+    await expect(fx.gb.connect(fx.keeper).claimExpiredRefund(id))
+      .to.emit(fx.gb, "ExpiredBookingRefunded")
+      .withArgs(id, fx.keeper.address);
+
+    const b = await fx.gb.getBooking(id);
+    expect(b.status).to.equal(Status.CANCELLED);
+    expect(await fx.gb.claimable(fx.tourist.address, q.token)).to.equal(q.amount + b.platformFee);
+  });
+});

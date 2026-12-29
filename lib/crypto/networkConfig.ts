@@ -25,12 +25,24 @@ export const NETWORKS = {
     explorerUrl: "https://sepolia.etherscan.io",
     nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
 
-    // Sepolia Smart Contract Addresses
-    escrowContractAddress: "0xD9fCEf304A5C5b59F7e85a25bc3321C0212Ac4D6",
-    usdcTokenAddress: "0x2D4eC9380218C252F9468078b35F90B559331d19",
-    usdtTokenAddress: "0xAD76726fb9de507811c2Aa6721a6D23CBffc9F67",
-    circleUsdcAddress: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
-    treasuryAddress: "0x079D9c349741C27565ee04e31E4174F640F512aE",
+    // Sepolia Smart Contract Addresses (loaded from environment variables)
+    escrowContractAddress:
+      process.env.NEXT_PUBLIC_SEPOLIA_ESCROW_ADDRESS ||
+      process.env.NEXT_PUBLIC_ESCROW_ADDRESS ||
+      "",
+    usdcTokenAddress:
+      process.env.NEXT_PUBLIC_SEPOLIA_USDC_ADDRESS ||
+      process.env.NEXT_PUBLIC_USDC_ADDRESS ||
+      "",
+    usdtTokenAddress:
+      process.env.NEXT_PUBLIC_SEPOLIA_USDT_ADDRESS ||
+      process.env.NEXT_PUBLIC_USDT_ADDRESS ||
+      "",
+    circleUsdcAddress: process.env.NEXT_PUBLIC_SEPOLIA_CIRCLE_USDC_ADDRESS || "",
+    treasuryAddress:
+      process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
+      process.env.TREASURY_ADDRESS ||
+      "",
   },
 
   // ==========================================================================
@@ -47,12 +59,24 @@ export const NETWORKS = {
     explorerUrl: "https://testnet.snowtrace.io",
     nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 },
     
-    // Fuji Smart Contract Addresses
-    escrowContractAddress: "0xD39883b0C1b6AdFa31d92431141D8d7DD9e8e4AB",
-    usdcTokenAddress: "0x2874C7e0C9B27029455f2a46D2332acE7C749DA9",
-    usdtTokenAddress: "0xad76726fb9de507811c2aa6721a6d23cbffc9f67",
-    circleUsdcAddress: "0x5425890298aed601595a70AB815c96711a31Bc65",
-    treasuryAddress: "0x079D9c349741C27565ee04e31E4174F640F512aE",
+    // Fuji Smart Contract Addresses (loaded from environment variables)
+    escrowContractAddress:
+      process.env.NEXT_PUBLIC_FUJI_ESCROW_ADDRESS ||
+      process.env.NEXT_PUBLIC_ESCROW_ADDRESS ||
+      "",
+    usdcTokenAddress:
+      process.env.NEXT_PUBLIC_FUJI_USDC_ADDRESS ||
+      process.env.NEXT_PUBLIC_USDC_ADDRESS ||
+      "",
+    usdtTokenAddress:
+      process.env.NEXT_PUBLIC_FUJI_USDT_ADDRESS ||
+      process.env.NEXT_PUBLIC_USDT_ADDRESS ||
+      "",
+    circleUsdcAddress: process.env.NEXT_PUBLIC_FUJI_CIRCLE_USDC_ADDRESS || "",
+    treasuryAddress:
+      process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
+      process.env.TREASURY_ADDRESS ||
+      "",
   },
 
   // ==========================================================================
@@ -69,12 +93,25 @@ export const NETWORKS = {
     explorerUrl: "https://snowtrace.io",
     nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 },
     
-    // Mainnet Smart Contract & Token Addresses
-    escrowContractAddress: "0x94AC43858B9f4595f12bB56A5BB8dB3f3EB0521D", // Official GuideBlocEscrowV2 (Avalanche Mainnet)
-    usdcTokenAddress: "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", // Official Circle Native USDC (Avalanche)
-    usdtTokenAddress: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7", // Official Tether USDT (Avalanche)
-    treasuryAddress: "0x079D9c349741C27565ee04e31E4174F640F512aE",
-    candideSponsorshipPolicyId: "9cbb9996239c6487",
+    // Mainnet Smart Contract & Token Addresses (loaded from environment variables)
+    escrowContractAddress:
+      process.env.NEXT_PUBLIC_MAINNET_ESCROW_ADDRESS ||
+      process.env.NEXT_PUBLIC_ESCROW_ADDRESS ||
+      "",
+    usdcTokenAddress:
+      process.env.NEXT_PUBLIC_MAINNET_USDC_ADDRESS ||
+      process.env.NEXT_PUBLIC_USDC_ADDRESS ||
+      "",
+    usdtTokenAddress:
+      process.env.NEXT_PUBLIC_MAINNET_USDT_ADDRESS ||
+      process.env.NEXT_PUBLIC_USDT_ADDRESS ||
+      "",
+    treasuryAddress:
+      process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
+      process.env.TREASURY_ADDRESS ||
+      "",
+    candideSponsorshipPolicyId:
+      process.env.NEXT_PUBLIC_CANDIDE_MAINNET_POLICY_ID || "",
   },
 } as const;
 

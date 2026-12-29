@@ -58,11 +58,14 @@ interface IGuideBloc {
         uint32 arbitrationWindow;
         uint64 disputedAt;
         uint16 defaultDisputeTouristBps;
+        bool noShowByGuide;
         // slot 5
         uint128 guideAmount;
         uint128 platformFee;
         // slot 6
         uint128 bondAmount;
+        uint64 guideCheckedInAt;
+        uint64 noShowReportedAt;
     }
 
     /// @notice Per-token allowlist entry and limits.
@@ -120,6 +123,12 @@ interface IGuideBloc {
     event EvidenceSubmitted(bytes32 indexed bookingId, address indexed submitter, bytes32 evidenceHash);
     event DisputeResolved(bytes32 indexed bookingId, address indexed resolver, uint16 touristBps, bool expired);
     event BondSettled(bytes32 indexed bookingId, address indexed recipient, uint256 amount);
+
+    event GuideCheckedIn(bytes32 indexed bookingId, address indexed guide, uint64 checkedInAt);
+    event NoShowReported(bytes32 indexed bookingId, address indexed reporter, bool byGuide, bytes32 evidenceHash, uint64 reportedAt);
+    event NoShowObjected(bytes32 indexed bookingId, address indexed objector, bytes32 evidenceHash);
+    event NoShowFinalized(bytes32 indexed bookingId, bool settledToGuide);
+    event ExpiredBookingRefunded(bytes32 indexed bookingId, address indexed caller);
 
     event PayoutChangeRequested(address indexed guide, address indexed newAddress, uint64 readyAt);
     event PayoutChangeConfirmed(address indexed guide, address indexed newAddress);
@@ -180,4 +189,13 @@ interface IGuideBloc {
     error InvalidTokenConfig();
     error InvalidBookingId();
     error InvalidParty();
+    error CheckInWindowClosed();
+    error GuideAlreadyCheckedIn();
+    error GuideNotCheckedIn();
+    error GracePeriodNotElapsed();
+    error NoShowAlreadyReported();
+    error NoShowNotReported();
+    error ObjectionWindowClosed();
+    error ObjectionWindowOpen();
+    error AutoRefundTooEarly();
 }

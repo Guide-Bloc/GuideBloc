@@ -72,6 +72,14 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     /// @notice Delay between requesting and confirming a guide payout address change.
     uint64 public constant PAYOUT_CHANGE_DELAY = 48 hours;
     uint8 public constant SUPPORTED_TOKEN_DECIMALS = 6;
+    /// @notice How early before `tourStart` a guide may record on-chain check-in.
+    uint32 public constant CHECKIN_EARLY_WINDOW = 2 hours;
+    /// @notice Grace period after `tourStart` before either party may report a no-show.
+    uint32 public constant NO_SHOW_GRACE_PERIOD = 30 minutes;
+    /// @notice Objection window after a no-show report before permissionless finalization.
+    uint32 public constant NO_SHOW_OBJECTION_WINDOW = 48 hours;
+    /// @notice Absolute deadline after `tourEnd` when an unchecked-in, unsettled booking auto-refunds to tourist.
+    uint32 public constant AUTO_REFUND_DEADLINE = 7 days;
 
     // ---------------------------------------------------------------------
     // Storage
@@ -250,6 +258,8 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         if (msg.sender == b.tourist) {
             if (block.timestamp < b.tourStart) revert TourNotStarted();
         } else if (msg.sender == b.guide) {
+            if (b.noShowReportedAt != 0) revert NoShowAlreadyReported();
+            if (b.guideCheckedInAt == 0) revert GuideNotCheckedIn();
             if (block.timestamp < uint256(b.tourEnd) + b.disputeWindow) revert FinalizationTooEarly();
         } else {
             revert NotParty();
@@ -270,16 +280,140 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     }
 
     /**
-     * @notice Permissionless settlement to the guide once the dispute window has fully elapsed.
-     * @dev Requires `status == FUNDED` strictly, so DISPUTED / SETTLED / CANCELLED can never be finalized here.
-     *      At exactly `tourEnd + disputeWindow` this succeeds and `openDispute` reverts.
+     * @notice Permissionless settlement once the dispute window has fully elapsed.
+     * @dev Requires `status == FUNDED` and no active no-show report.
+     *      If the guide checked in on-chain, 100% settles to the guide (minus commission).
+     *      If the guide NEVER checked in on-chain, 100% refunds to the tourist so unfulfilled tours never pay out.
      * @param bookingId The booking to finalize.
      */
     function finalize(bytes32 bookingId) external nonReentrant {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        if (b.noShowReportedAt != 0) revert NoShowAlreadyReported();
         if (block.timestamp < uint256(b.tourEnd) + b.disputeWindow) revert FinalizationTooEarly();
-        _settle(bookingId, b, 0, Status.SETTLED);
+
+        if (b.guideCheckedInAt > 0) {
+            _settle(bookingId, b, 0, Status.SETTLED);
+        } else {
+            _settle(bookingId, b, b.guideAmount, Status.CANCELLED);
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Check-In, Symmetric No-Show & Absolute Expiry (Mainnet Protections)
+    // ---------------------------------------------------------------------
+
+    /**
+     * @notice Guide records on-chain arrival/check-in for the tour.
+     * @dev Valid from `tourStart - CHECKIN_EARLY_WINDOW` until `tourEnd`.
+     *      Required before the guide can report a tourist no-show or claim post-window `finalize`.
+     */
+    function checkInGuide(bytes32 bookingId) external {
+        Booking storage b = _bookings[bookingId];
+        if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        if (msg.sender != b.guide) revert NotGuide();
+        if (b.guideCheckedInAt != 0) revert GuideAlreadyCheckedIn();
+
+        uint256 earliest = b.tourStart > CHECKIN_EARLY_WINDOW ? uint256(b.tourStart) - CHECKIN_EARLY_WINDOW : 0;
+        if (block.timestamp < earliest || block.timestamp > b.tourEnd) revert CheckInWindowClosed();
+
+        b.guideCheckedInAt = block.timestamp.toUint64();
+        emit GuideCheckedIn(bookingId, msg.sender, b.guideCheckedInAt);
+    }
+
+    /**
+     * @notice Symmetric no-show report by either party after `tourStart + NO_SHOW_GRACE_PERIOD`.
+     * @dev Guide may report only if `guideCheckedInAt > 0`. Counterparty has `NO_SHOW_OBJECTION_WINDOW` (48h)
+     *      to object via `objectNoShow` before permissionless `finalizeNoShow`.
+     */
+    function reportNoShow(bytes32 bookingId, bytes32 evidenceHash) external {
+        Booking storage b = _bookings[bookingId];
+        if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        if (b.noShowReportedAt != 0) revert NoShowAlreadyReported();
+        if (block.timestamp < uint256(b.tourStart) + NO_SHOW_GRACE_PERIOD) revert GracePeriodNotElapsed();
+        if (block.timestamp >= uint256(b.tourEnd) + b.disputeWindow) revert DisputeWindowClosed();
+
+        bool byGuide;
+        if (msg.sender == b.guide) {
+            if (b.guideCheckedInAt == 0) revert GuideNotCheckedIn();
+            byGuide = true;
+        } else if (msg.sender == b.tourist) {
+            byGuide = false;
+        } else {
+            revert NotParty();
+        }
+
+        b.noShowByGuide = byGuide;
+        b.noShowReportedAt = block.timestamp.toUint64();
+        emit NoShowReported(bookingId, msg.sender, byGuide, evidenceHash, b.noShowReportedAt);
+    }
+
+    /**
+     * @notice Counterparty objects to a no-show report within `NO_SHOW_OBJECTION_WINDOW` (48h),
+     *         escalating the booking to `DISPUTED` for Arbitrator resolution.
+     */
+    function objectNoShow(bytes32 bookingId, bytes32 evidenceHash) external {
+        Booking storage b = _bookings[bookingId];
+        if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        if (b.noShowReportedAt == 0) revert NoShowNotReported();
+        if (block.timestamp >= uint256(b.noShowReportedAt) + NO_SHOW_OBJECTION_WINDOW) {
+            revert ObjectionWindowClosed();
+        }
+
+        address expectedCounterparty = b.noShowByGuide ? b.tourist : b.guide;
+        if (msg.sender != expectedCounterparty) revert NotParty();
+
+        b.status = Status.DISPUTED;
+        b.disputedAt = block.timestamp.toUint64();
+        b.disputeOpenedByGuide = msg.sender == b.guide;
+        b.bondAmount = 0;
+
+        emit NoShowObjected(bookingId, msg.sender, evidenceHash);
+        emit DisputeOpened(bookingId, msg.sender, 0, b.disputedAt);
+    }
+
+    /**
+     * @notice Permissionless finalization of an uncontested no-show report after `NO_SHOW_OBJECTION_WINDOW` (48h).
+     * @dev If guide reported and tourist did not object -> 100% settles to guide.
+     *      If tourist reported and guide never checked in -> 100% refunds to tourist.
+     *      If tourist reported but guide DID check in -> escalates to DISPUTED for arbitration.
+     */
+    function finalizeNoShow(bytes32 bookingId) external nonReentrant {
+        Booking storage b = _bookings[bookingId];
+        if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        if (b.noShowReportedAt == 0) revert NoShowNotReported();
+        if (block.timestamp < uint256(b.noShowReportedAt) + NO_SHOW_OBJECTION_WINDOW) {
+            revert ObjectionWindowOpen();
+        }
+
+        if (b.noShowByGuide) {
+            _settle(bookingId, b, 0, Status.SETTLED);
+            emit NoShowFinalized(bookingId, true);
+        } else if (b.guideCheckedInAt == 0) {
+            _settle(bookingId, b, b.guideAmount, Status.CANCELLED);
+            emit NoShowFinalized(bookingId, false);
+        } else {
+            b.status = Status.DISPUTED;
+            b.disputedAt = block.timestamp.toUint64();
+            b.disputeOpenedByGuide = false;
+            b.bondAmount = 0;
+            emit DisputeOpened(bookingId, b.tourist, 0, b.disputedAt);
+        }
+    }
+
+    /**
+     * @notice Absolute H+7 dead-man's switch: permissionless 100% refund to the tourist if
+     *         7 days pass after `tourEnd` with no guide check-in and no no-show report.
+     */
+    function claimExpiredRefund(bytes32 bookingId) external nonReentrant {
+        Booking storage b = _bookings[bookingId];
+        if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
+        if (b.guideCheckedInAt != 0) revert GuideAlreadyCheckedIn();
+        if (b.noShowReportedAt != 0) revert NoShowAlreadyReported();
+        if (block.timestamp < uint256(b.tourEnd) + AUTO_REFUND_DEADLINE) revert AutoRefundTooEarly();
+
+        _settle(bookingId, b, b.guideAmount, Status.CANCELLED);
+        emit ExpiredBookingRefunded(bookingId, msg.sender);
     }
 
     /**
