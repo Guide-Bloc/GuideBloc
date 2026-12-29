@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
-import { Zap, AlertTriangle, Compass, Star, ShieldCheck, CheckCircle2, Clock, ArrowRight, RefreshCw, HelpCircle } from "lucide-react";
+import { Zap, AlertTriangle, Compass, Star, ShieldCheck, CheckCircle2, Clock, ArrowRight, RefreshCw, HelpCircle, X } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import AdminGasRelayerAlert from "@/components/admin/AdminGasRelayerAlert";
+import { pushNotification } from "@/lib/notifications";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -21,6 +22,24 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
   const { data: session } = useSession();
   const user = session?.user as any;
   const [warnings, setWarnings] = useState<any[]>([]);
+  const [dismissedWarningIds, setDismissedWarningIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("guidebloc_dismissed_warnings_v1") || "[]");
+      if (Array.isArray(saved)) setDismissedWarningIds(saved);
+    } catch {}
+  }, []);
+
+  const handleDismissWarning = (warningId: string) => {
+    setDismissedWarningIds((prev) => {
+      const next = prev.includes(warningId) ? prev : [...prev, warningId];
+      try {
+        localStorage.setItem("guidebloc_dismissed_warnings_v1", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (session) {
@@ -31,8 +50,29 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
         })
         .then((data) => {
           if (!data) return;
-          if (data.warnings) {
+          if (data.warnings && Array.isArray(data.warnings)) {
             setWarnings(data.warnings);
+            try {
+              const loggedRaw = localStorage.getItem("guidebloc_logged_warnings_v1") || "[]";
+              const loggedIds: string[] = Array.isArray(JSON.parse(loggedRaw)) ? JSON.parse(loggedRaw) : [];
+              const newlyLogged: string[] = [];
+              for (const warn of data.warnings) {
+                if (warn?.id && !loggedIds.includes(warn.id)) {
+                  pushNotification({
+                    title: "Account Warning Notice",
+                    message: `${warn.reason} (Received on ${new Date(warn.createdAt).toLocaleDateString()})`,
+                    type: "warning",
+                  });
+                  newlyLogged.push(warn.id);
+                }
+              }
+              if (newlyLogged.length > 0) {
+                localStorage.setItem(
+                  "guidebloc_logged_warnings_v1",
+                  JSON.stringify([...loggedIds, ...newlyLogged].slice(-50))
+                );
+              }
+            } catch {}
           }
 
           // Check if profile is incomplete (missing country or bio)
@@ -269,22 +309,36 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
         <Navbar />
 
         <div className="flex-1 w-full relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 transition-all duration-500 ease-out">
-          {warnings.length > 0 && (
-            <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
-              {warnings.map((warn) => (
-                <div key={warn.id} className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="font-bold text-amber-900 text-sm">Account Warning Notice</h4>
-                    <p className="text-xs text-amber-850 mt-1 leading-relaxed font-semibold">{warn.reason}</p>
-                    <span className="text-[10px] text-amber-600 font-bold block mt-1.5">
-                      Received on {new Date(warn.createdAt).toLocaleDateString()}
-                    </span>
+          {(() => {
+            const visibleWarnings = warnings.filter((w) => !dismissedWarningIds.includes(w.id));
+            if (visibleWarnings.length === 0) return null;
+            return (
+              <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
+                {visibleWarnings.map((warn) => (
+                  <div key={warn.id} className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="font-bold text-amber-900 text-sm">Account Warning Notice</h4>
+                        <p className="text-xs text-amber-850 mt-1 leading-relaxed font-semibold">{warn.reason}</p>
+                        <span className="text-[10px] text-amber-600 font-bold block mt-1.5">
+                          Received on {new Date(warn.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDismissWarning(warn.id)}
+                      aria-label="Dismiss warning notice"
+                      className="p-1.5 rounded-lg text-amber-700/70 hover:text-amber-900 hover:bg-amber-500/20 transition-colors cursor-pointer flex-shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            );
+          })()}
           <main className="min-w-0">
             {children}
           </main>
@@ -313,22 +367,36 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
 
       <div className="flex-1 w-full relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 transition-all duration-500 ease-out">
         <main className="min-w-0 space-y-6">
-          {warnings.length > 0 && (
-            <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
-              {warnings.map((warn) => (
-                <div key={warn.id} className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="font-bold text-amber-900 text-sm">Account Warning Notice</h4>
-                    <p className="text-xs text-amber-850 mt-1 leading-relaxed font-semibold">{warn.reason}</p>
-                    <span className="text-[10px] text-amber-600 font-bold block mt-1.5">
-                      Received on {new Date(warn.createdAt).toLocaleDateString()}
-                    </span>
+          {(() => {
+            const visibleWarnings = warnings.filter((w) => !dismissedWarningIds.includes(w.id));
+            if (visibleWarnings.length === 0) return null;
+            return (
+              <div className="space-y-3 mb-6 animate-in slide-in-from-top-4 duration-300">
+                {visibleWarnings.map((warn) => (
+                  <div key={warn.id} className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="font-bold text-amber-900 text-sm">Account Warning Notice</h4>
+                        <p className="text-xs text-amber-850 mt-1 leading-relaxed font-semibold">{warn.reason}</p>
+                        <span className="text-[10px] text-amber-600 font-bold block mt-1.5">
+                          Received on {new Date(warn.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDismissWarning(warn.id)}
+                      aria-label="Dismiss warning notice"
+                      className="p-1.5 rounded-lg text-amber-700/70 hover:text-amber-900 hover:bg-amber-500/20 transition-colors cursor-pointer flex-shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            );
+          })()}
           {role === "admin" && (
             <div className="mb-6">
               <AdminGasRelayerAlert />
