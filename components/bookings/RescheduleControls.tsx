@@ -37,10 +37,12 @@ export default function RescheduleControls({
   booking,
   role,
   onUpdated,
+  variant = "pill",
 }: {
   booking: RescheduleBookingInfo;
   role: "TOURIST" | "GUIDE";
   onUpdated: () => void;
+  variant?: "pill" | "card";
 }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -161,30 +163,64 @@ export default function RescheduleControls({
         )
       ) : (
         count < 2 && (
-          <button
-            type="button"
-            onClick={() => {
-              const initialSlots = getFilteredSlots(todayStr);
-              if (initialSlots.length > 0) {
-                setNewDate(todayStr);
-                setNewTime(initialSlots[0]);
-              } else {
-                const tmr = new Date(now);
-                tmr.setDate(tmr.getDate() + 1);
-                const tmrStr = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(
-                  2,
-                  "0"
-                )}-${String(tmr.getDate()).padStart(2, "0")}`;
-                setNewDate(tmrStr);
-                setNewTime(rawSlots[0]);
-              }
-              setModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer transition-colors"
-          >
-            <CalendarClock className="w-3.5 h-3.5" />
-            Reschedule ({2 - count} left)
-          </button>
+          variant === "card" ? (
+            <button
+              type="button"
+              onClick={() => {
+                const initialSlots = getFilteredSlots(todayStr);
+                if (initialSlots.length > 0) {
+                  setNewDate(todayStr);
+                  setNewTime(initialSlots[0]);
+                } else {
+                  const tmr = new Date(now);
+                  tmr.setDate(tmr.getDate() + 1);
+                  const tmrStr = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(
+                    2,
+                    "0"
+                  )}-${String(tmr.getDate()).padStart(2, "0")}`;
+                  setNewDate(tmrStr);
+                  setNewTime(rawSlots[0]);
+                }
+                setModalOpen(true);
+              }}
+              className="w-full p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:bg-sky-50/50 text-left flex items-center gap-3 cursor-pointer transition-all group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0 group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                <CalendarClock className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-slate-900">Reschedule Tour</p>
+                <p className="text-[11px] text-slate-500">
+                  {2 - count} reschedule{2 - count === 1 ? "" : "s"} remaining
+                </p>
+              </div>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                const initialSlots = getFilteredSlots(todayStr);
+                if (initialSlots.length > 0) {
+                  setNewDate(todayStr);
+                  setNewTime(initialSlots[0]);
+                } else {
+                  const tmr = new Date(now);
+                  tmr.setDate(tmr.getDate() + 1);
+                  const tmrStr = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(
+                    2,
+                    "0"
+                  )}-${String(tmr.getDate()).padStart(2, "0")}`;
+                  setNewDate(tmrStr);
+                  setNewTime(rawSlots[0]);
+                }
+                setModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer transition-colors"
+            >
+              <CalendarClock className="w-3.5 h-3.5" />
+              Reschedule ({2 - count} left)
+            </button>
+          )
         )
       )}
 

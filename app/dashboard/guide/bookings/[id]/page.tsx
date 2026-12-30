@@ -363,13 +363,12 @@ export default function GuideBookingDetailPage() {
                   </button>
                 )}
 
-                <div className="flex items-center">
-                  <RescheduleControls
-                    booking={booking}
-                    role="GUIDE"
-                    onUpdated={fetchBooking}
-                  />
-                </div>
+                <RescheduleControls
+                  booking={booking}
+                  role="GUIDE"
+                  onUpdated={fetchBooking}
+                  variant="card"
+                />
               </div>
 
               {booking.status !== "IN_PROGRESS" && (
