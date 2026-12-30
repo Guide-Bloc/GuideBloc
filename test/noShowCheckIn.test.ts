@@ -221,5 +221,14 @@ describe("Check-In, Symmetric No-Show & H+7 Auto-Refund", () => {
     expect(b.tourist).to.equal(fx.tourist.address);
     expect(b.guide).to.equal(fx.guide.address);
     expect(b.guideAmount + b.platformFee).to.equal(amount);
+
+    // Relayer (admin has RELAYER_ROLE) can release on completion and immediately pays BOTH guide and treasury
+    await expect(
+      fx.gb.connect(fx.admin).release(directId)
+    ).to.changeTokenBalances(
+      fx.usdc,
+      [fx.guide, fx.treasury, fx.gb],
+      [b.guideAmount, b.platformFee, -amount]
+    );
   });
 });

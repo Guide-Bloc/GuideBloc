@@ -13,6 +13,7 @@ interface RelayerStatus {
   isGasCritical: boolean;
   isGasLow: boolean;
   network: string;
+  nativeSymbol?: string;
   chainId: number;
 }
 
@@ -46,12 +47,15 @@ export default function AdminGasRelayerAlert() {
     return null;
   }
 
+  const nativeSym = status.nativeSymbol || "ETH";
+  const netName = status.network || "Ethereum Sepolia Testnet";
+
   const copyAddress = () => {
     navigator.clipboard.writeText(status.relayerAddress);
     toast.success("Relayer address copied to clipboard");
   };
 
-  const handleTopUpMetaMask = async (amountAvax: string = "0.01") => {
+  const handleTopUpMetaMask = async (amountNative: string = "0.01") => {
     if (typeof window === "undefined" || !(window as any).ethereum) {
       toast.error("MetaMask extension not detected in browser");
       return;
@@ -62,22 +66,22 @@ export default function AdminGasRelayerAlert() {
       const provider = new ethers.BrowserProvider((window as any).ethereum);
       const signer = await provider.getSigner();
 
-      const loadId = toast.loading(`Please confirm ${amountAvax} AVAX transfer in MetaMask...`);
+      const loadId = toast.loading(`Please confirm ${amountNative} ${nativeSym} transfer in MetaMask...`);
 
       const tx = await signer.sendTransaction({
         to: status.relayerAddress,
-        value: ethers.parseEther(amountAvax),
+        value: ethers.parseEther(amountNative),
       });
 
-      toast.loading("Awaiting block confirmation on Avalanche...", { id: loadId });
+      toast.loading(`Awaiting block confirmation on ${netName}...`, { id: loadId });
       await tx.wait(1);
 
       toast.dismiss(loadId);
-      toast.success(`Successfully funded ${amountAvax} AVAX to relayer`);
+      toast.success(`Successfully funded ${amountNative} ${nativeSym} to relayer`);
       fetchStatus();
     } catch (err: any) {
       console.error("Gas top-up error:", err);
-      toast.error(err.reason || err.message || "Failed to send AVAX from MetaMask");
+      toast.error(err.reason || err.message || `Failed to send ${nativeSym} from MetaMask`);
     } finally {
       setTopUpLoading(false);
     }
@@ -114,14 +118,14 @@ export default function AdminGasRelayerAlert() {
                     : "bg-amber-500/20 text-amber-300 border-amber-500/30"
                 }`}
               >
-                {isCritical ? "Critical: < 0.002 AVAX" : "Warning: < 0.01 AVAX"}
+                {isCritical ? `Critical: < 0.002 ${nativeSym}` : `Warning: < 0.01 ${nativeSym}`}
               </span>
             </div>
 
             <p className="text-xs text-dark-300 leading-relaxed">
-              Current relayer gas reserve:{" "}
+              Current relayer gas reserve ({netName}):{" "}
               <strong className="font-mono text-white font-bold">
-                {Number(status.relayerAvaxBalance).toFixed(6)} AVAX
+                {Number(status.relayerAvaxBalance).toFixed(6)} {nativeSym}
               </strong>
               . Smart contract funds (
               <strong className="font-mono text-white">{status.escrowUsdcBalance} USDC</strong>
@@ -155,7 +159,7 @@ export default function AdminGasRelayerAlert() {
             className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-dark-100 text-dark-950 flex items-center gap-1.5 shadow-sm hover:scale-[1.02] active:scale-95 transition-all cursor-pointer disabled:opacity-50"
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
-            Top Up 0.01 AVAX via MetaMask
+            Top Up 0.01 {nativeSym} via MetaMask
           </button>
 
           <button

@@ -322,7 +322,7 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     function _handleRelease(bytes32 bookingId) internal {
         Booking storage b = _bookings[bookingId];
         if (b.status != Status.FUNDED) revert InvalidStatus(b.status);
-        if (msg.sender == b.tourist) {
+        if (msg.sender == b.tourist || hasRole(RELAYER_ROLE, msg.sender)) {
             if (block.timestamp < b.tourStart) revert TourNotStarted();
         } else if (msg.sender == b.guide) {
             if (b.noShowReportedAt != 0) revert NoShowAlreadyReported();
@@ -940,16 +940,19 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         b.status = finalStatus;
 
         address token = b.token;
-        if (feeToTreasury > 0) {
-            accumulatedFees[token] += feeToTreasury;
-        }
-
         if (totalTouristPayout == 0 && guideNet > 0) {
             address recipient = payoutAddress[b.guide] != address(0) ? payoutAddress[b.guide] : b.guide;
-            totalLocked[token] -= guideNet;
+            totalLocked[token] -= (guideNet + feeToTreasury);
             IERC20(token).safeTransfer(recipient, guideNet);
             emit Withdrawn(b.guide, recipient, token, guideNet);
+            if (feeToTreasury > 0) {
+                IERC20(token).safeTransfer(treasury, feeToTreasury);
+                emit FeesWithdrawn(token, treasury, feeToTreasury);
+            }
         } else {
+            if (feeToTreasury > 0) {
+                accumulatedFees[token] += feeToTreasury;
+            }
             _credit(token, b.tourist, totalTouristPayout);
             _credit(token, b.guide, guideNet);
         }

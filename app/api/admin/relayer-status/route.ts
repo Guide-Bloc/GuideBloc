@@ -73,6 +73,7 @@ export async function GET() {
       isGasCritical,
       isGasLow,
       network: cfg.name,
+      nativeSymbol: cfg.nativeCurrency.symbol,
       chainId: cfg.chainIdDecimal,
       recommendedTopUpAvax: "0.01",
     });

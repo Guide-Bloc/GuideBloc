@@ -40,6 +40,7 @@ export const NETWORKS = {
       "",
     circleUsdcAddress: process.env.NEXT_PUBLIC_SEPOLIA_CIRCLE_USDC_ADDRESS || "",
     treasuryAddress:
+      process.env.NEXT_PUBLIC_TESTNET_TREASURY ||
       process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
       process.env.TREASURY_ADDRESS ||
       "",
@@ -74,6 +75,7 @@ export const NETWORKS = {
       "",
     circleUsdcAddress: process.env.NEXT_PUBLIC_FUJI_CIRCLE_USDC_ADDRESS || "",
     treasuryAddress:
+      process.env.NEXT_PUBLIC_TESTNET_TREASURY ||
       process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
       process.env.TREASURY_ADDRESS ||
       "",
@@ -107,6 +109,7 @@ export const NETWORKS = {
       process.env.NEXT_PUBLIC_USDT_ADDRESS ||
       "",
     treasuryAddress:
+      process.env.NEXT_PUBLIC_TESTNET_TREASURY ||
       process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
       process.env.TREASURY_ADDRESS ||
       "",
