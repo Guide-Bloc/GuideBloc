@@ -225,8 +225,10 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
         if (amount > cfg.perBookingCap) revert PerBookingCapExceeded();
         if (totalLocked[token] + amount > cfg.tvlCap) revert TvlCapExceeded();
 
-        uint256 fee = (amount * feeBps) / BPS_DENOMINATOR;
-        uint256 guideAmt = amount - fee;
+        // `amount` passed by checkout already includes the +feeBps markup (e.g. $43.00 * 1.10 = $47.30).
+        // Extract the exact original guideAmount and platformFee so the guide receives 100% of their rate.
+        uint256 guideAmt = (amount * BPS_DENOMINATOR) / (BPS_DENOMINATOR + feeBps);
+        uint256 fee = amount - guideAmt;
 
         uint64 startTs = block.timestamp.toUint64();
         uint64 endTs = (block.timestamp + 1 days).toUint64();

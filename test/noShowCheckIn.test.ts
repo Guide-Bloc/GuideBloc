@@ -220,6 +220,8 @@ describe("Check-In, Symmetric No-Show & H+7 Auto-Refund", () => {
     expect(b.status).to.equal(Status.FUNDED);
     expect(b.tourist).to.equal(fx.tourist.address);
     expect(b.guide).to.equal(fx.guide.address);
+    expect(b.guideAmount).to.equal(ethers.parseUnits("43.00", 6));
+    expect(b.platformFee).to.equal(ethers.parseUnits("4.30", 6));
     expect(b.guideAmount + b.platformFee).to.equal(amount);
 
     // Relayer (admin has RELAYER_ROLE) can release on completion and immediately pays BOTH guide and treasury
