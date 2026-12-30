@@ -48,12 +48,16 @@ export async function POST(
     const pdfBuffer = generateReceiptPdf({
       id: booking.id,
       bookingDate: booking.bookingDate.toISOString(),
+      endDate: booking.endDate ? booking.endDate.toISOString() : null,
       bookingTime: booking.bookingTime || "09:00 AM",
       groupSize: booking.groupSize,
       totalPriceUSD: booking.totalPriceUSD,
       paymentNetwork: effectiveNetwork,
       txHash: effectiveTxHash,
-      paymentMethod: "Web3 Smart Contract Escrow",
+      paymentMethod: "GuideBloc Protected Checkout",
+      selectedAddOns: Array.isArray(booking.selectedAddOns)
+        ? (booking.selectedAddOns as { name: string; totalUSD?: number; priceUSD?: number }[])
+        : null,
       gig: { title: booking.gig.title, location: booking.gig.location },
       tourist: { name: booking.tourist.name, email: booking.tourist.email },
     });

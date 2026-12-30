@@ -130,7 +130,7 @@ export async function triggerWelcomeEmail(recipientEmail: string, name: string, 
     
     ${role === "GUIDE" 
       ? `<p>Please connect your Web3 payout wallet inside your guide dashboard and create your first gig to start receiving tour bookings with paymaster-sponsored escrow distribution!</p>`
-      : `<p>Start exploring beautiful, authentic tour listings, chat directly with local guides, and book them securely with stablecoins (USDC/USDT).</p>`
+      : `<p>Start exploring authentic local tour listings, chat directly with verified guides, and book securely with GuideBloc Escrow Protection.</p>`
     }
     
     <div style="margin: 32px 0; text-align: center;">
@@ -260,7 +260,7 @@ export async function triggerBookingCompletionEmail(bookingId: string, recipient
       <p style="margin: 0; font-size: 13px; color: #065f46; line-height: 1.7;">
         <strong>Tour:</strong> ${gigTitle}<br/>
         <strong>Booking ID:</strong> <span style="font-family: monospace;">${bookingId}</span><br/>
-        <strong>Amount Released:</strong> $${amount.toFixed(2)} USDC
+        <strong>Amount Released:</strong> $${amount.toFixed(2)} USD
       </p>
     </div>
     <p style="margin-bottom: 0;">Thank you for exploring with <strong>GuideBloc.</strong>!</p>
@@ -285,12 +285,12 @@ export async function triggerTouristCompletionEmail(
     <h2 style="color: #4f46e5; margin-top: 0; font-size: 20px; font-weight: 700;">Tour Completed</h2>
     <p>Hello,</p>
     <p>We hope you had a great experience on <strong>"${gigTitle}"</strong> with your guide <strong>${guideName}</strong>.</p>
-    <p>Your escrow payment of <strong>$${totalPaid.toFixed(2)} USDC</strong> has been released to the guide.</p>
+    <p>Your protected payment of <strong>$${totalPaid.toFixed(2)} USD</strong> has been released to the guide.</p>
     <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 8px; margin: 20px 0;">
       <p style="margin: 0; font-size: 13px; color: #065f46;">
         <strong>Booking ID:</strong> ${bookingId}<br/>
         <strong>Tour:</strong> ${gigTitle}<br/>
-        <strong>Amount Released:</strong> $${totalPaid.toFixed(2)} USDC
+        <strong>Amount Released:</strong> $${totalPaid.toFixed(2)} USD
       </p>
     </div>
     <p>Feel free to leave a review to help other travelers discover quality experiences.</p>
@@ -313,16 +313,16 @@ export async function triggerGuidePayoutEmail(
   commissionAmount: number,
   xpEarned: number
 ) {
-  const subject = `Payout Confirmed - $${guideNet.toFixed(2)} USDC Sent to Your Wallet`;
+  const subject = `Payout Confirmed - $${guideNet.toFixed(2)} USD Sent to Your Wallet`;
   const content = `
     <h2 style="color: #10b981; margin-top: 0; font-size: 20px; font-weight: 700;">Payout Confirmed</h2>
     <p>Hello <strong>${guideName}</strong>,</p>
-    <p>The tour <strong>"${gigTitle}"</strong> has been completed and your escrow funds have been released on-chain.</p>
+    <p>The tour <strong>"${gigTitle}"</strong> has been completed and your payout has been sent to your wallet.</p>
     <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 8px; margin: 20px 0;">
       <p style="margin: 0; font-size: 13px; color: #065f46;">
         <strong>Booking ID:</strong> ${bookingId}<br/>
-        <strong>Your Net Earnings:</strong> $${guideNet.toFixed(2)} USDC<br/>
-        <strong>Platform Fee (10%):</strong> $${commissionAmount.toFixed(2)} USDC<br/>
+        <strong>Your Net Earnings:</strong> $${guideNet.toFixed(2)} USD<br/>
+        <strong>Platform Fee (10%):</strong> $${commissionAmount.toFixed(2)} USD<br/>
         <strong>XP Earned:</strong> +${xpEarned} XP
       </p>
     </div>
@@ -384,7 +384,7 @@ export async function triggerGigBoostEmail(
       <p style="margin: 0; font-size: 13px; color: #1e3a8a; line-height: 1.7;">
         <strong>Tour Gig:</strong> ${gigTitle}<br/>
         ${durationDays ? `<strong>Boost Duration:</strong> ${durationDays} ${durationDays === 1 ? "Day" : "Days"} ($1.00/day)<br/>` : ""}
-        <strong>Amount Paid:</strong> $${amountPaid.toFixed(2)} USDC/USDT<br/>
+        <strong>Amount Paid:</strong> $${amountPaid.toFixed(2)} USD<br/>
         <strong>Featured Until:</strong> ${boostedUntil}<br/>
         ${txHash ? `<strong>Tx Hash:</strong> <span style="font-family: monospace; font-size: 12px;">${txHash}</span><br/>` : ""}
         <strong>Placement:</strong> Top of Explore + Exclusive Animated Blue Frame
@@ -411,13 +411,13 @@ export async function triggerTipReceivedEmail(
   const content = `
     <h2 style="color: #f59e0b; margin-top: 0; font-size: 20px; font-weight: 700;">Thank You for Your Support</h2>
     <p>Hello <strong>${tipperName}</strong>,</p>
-    <p>Thank you very much for your tip of <strong>$${amountUSD.toFixed(2)} USDC</strong> following your experience with <strong>"${gigTitle}"</strong>.</p>
+    <p>Thank you very much for your tip of <strong>$${amountUSD.toFixed(2)} USD</strong> following your experience with <strong>"${gigTitle}"</strong>.</p>
     <p>Your contribution directly supports our mission and local tour guides worldwide.</p>
     <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 8px; margin: 20px 0;">
       <p style="margin: 0; font-size: 13px; color: #92400e;">
-        <strong>Tip Amount:</strong> $${amountUSD.toFixed(2)} USDC<br/>
+        <strong>Tip Amount:</strong> $${amountUSD.toFixed(2)} USD<br/>
         <strong>Tour:</strong> ${gigTitle}<br/>
-        <strong>Paid on-chain via:</strong> USDC (Avalanche Fuji)
+        <strong>Payment Method:</strong> GuideBloc Protected Transfer
       </p>
     </div>
     <p>Warm regards,<br/>The GuideBloc. Team</p>
@@ -455,14 +455,14 @@ export async function triggerNewBookingForGuideEmail(
         <strong>Traveler Name:</strong> ${touristName}<br/>
         <strong>Date & Time:</strong> ${bookingDate} at ${bookingTime}<br/>
         <strong>Group Size:</strong> ${groupSize} person(s)<br/>
-        <strong>Total Escrow Paid:</strong> $${totalPriceUSD.toFixed(2)} USDC<br/>
-        <strong>Your Estimated Earnings (90%):</strong> <span style="color: #10b981; font-weight: 700; font-size: 15px;">+$${guideNetUSD.toFixed(2)} USDC</span><br/>
-        <strong>Payment Status:</strong> <span style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 11px;">100% SECURED IN SMART CONTRACT ESCROW</span>
+        <strong>Total Protected Payment:</strong> $${totalPriceUSD.toFixed(2)} USD<br/>
+        <strong>Your Estimated Earnings (90%):</strong> <span style="color: #10b981; font-weight: 700; font-size: 15px;">+$${guideNetUSD.toFixed(2)} USD</span><br/>
+        <strong>Payment Status:</strong> <span style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 11px;">100% ESCROW PROTECTED</span>
       </p>
     </div>
 
     <p style="font-size: 13px; color: #4b5563;">
-      The guest's payment is safely locked in our decentralized smart contract. As soon as the tour is completed, your earnings ($${guideNetUSD.toFixed(2)} USDC) will be disbursed directly to your wallet.
+      The guest's payment is safely held under GuideBloc Escrow Protection. As soon as the tour is completed, your earnings ($${guideNetUSD.toFixed(2)} USD) will be sent directly to your payout wallet.
     </p>
 
     <div style="margin: 28px 0; text-align: center;">

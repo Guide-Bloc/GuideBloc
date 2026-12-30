@@ -9,8 +9,6 @@ import {
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatCurrency } from "@/lib/utils";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
 import DotsLoader from "@/components/ui/DotsLoader";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useSession } from "next-auth/react";
@@ -323,230 +321,28 @@ export default function TouristBookingsPage() {
 
   const handleDownloadPDF = async (booking: any) => {
     try {
-      toast.info("Generating PDF receipt...");
-
-      // Construct a unified traveler list (lead booker + companions)
-      const allTravelers: any[] = [];
-      allTravelers.push({
-        title: booking.tourist?.title || "Mr",
-        name: booking.tourist?.name || "Customer",
-        document: booking.tourist?.passportNumber || booking.tourist?.idCardNumber || "-",
-        age: booking.tourist?.age ? `${booking.tourist.age} yrs` : "-",
-      });
-
-      if (booking.participants && Array.isArray(booking.participants)) {
-        booking.participants.forEach((p: any) => {
-          if (p.isMainUser) return;
-          allTravelers.push({
-            title: p.title || "Mr",
-            name: p.name,
-            document: p.passportNumber || p.idCardNumber || "-",
-            age: p.age ? `${p.age} yrs` : "-",
-          });
-        });
+      const toastId = toast.loading("Downloading PDF receipt...");
+      const res = await fetch(`/api/bookings/${booking.id}/receipt`);
+      if (!res.ok) {
+        toast.dismiss(toastId);
+        const err = await res.json().catch(() => ({}));
+        toast.error(err.message || "Failed to download receipt PDF");
+        return;
       }
-
-      // Configure cap/stamp styling based on payment status
-      let stampColor = "#10b981"; // green
-      let stampText = "RELEASED / PAID";
-      if (booking.status === "FUNDED" || booking.status === "CONFIRMED") {
-        stampColor = "#3b82f6"; // blue
-        stampText = "ESCROW SECURED";
-      } else if (booking.status === "PENDING" || booking.status === "AWAITING_PAYMENT") {
-        stampColor = "#f59e0b"; // yellow
-        stampText = "PENDING ESCROW";
-      }
-
-      const receiptDiv = document.createElement("div");
-      receiptDiv.innerHTML = `
-      <div style="position: relative; width: 600px; min-height: 820px; background: #ffffff; font-family: 'Inter', 'Segoe UI', Roboto, -apple-system, sans-serif; color: #0f172a; border-radius: 20px; border: 1px solid #e9edf4; overflow: hidden; box-sizing: border-box; box-shadow: 0 20px 60px rgba(0,0,0,0.08);">
-
-    <!-- ===== HEADER ===== -->
-    <div style="background: url('/assets/background.jpg') center/cover no-repeat, linear-gradient(145deg, #0f172a, #1e1b4b); padding: 24px 30px; position: relative; overflow: hidden; border-bottom: 2px solid rgba(255,255,255,0.1);">
-
-        <!-- Subtle dark overlay for contrast -->
-        <div style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.4); pointer-events: none;"></div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1;">
-
-            <!-- Left: Logo & Title -->
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <img src="/assets/logo.png" alt="GuideBloc. Logo" style="height: 38px; width: 38px; object-fit: contain;" />
-                <div>
-                    <h2 style="margin: 0; font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.5px;">GUIDEBLOC.</h2>
-                    <p style="margin: 2px 0 0 0; font-size: 8.5px; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600;">Official Booking Receipt</p>
-                </div>
-            </div>
-
-            <!-- Right: Stamp -->
-            <div>
-                <div style="border: 3px double ${stampColor}; color: ${stampColor}; padding: 5px 14px; font-size: 11px; font-weight: 900; font-family: 'Courier New', Courier, monospace; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 8px; transform: rotate(-4deg); background: rgba(255,255,255,0.96); box-shadow: 0 0 0 2px ${stampColor}, 0 4px 12px rgba(0,0,0,0.15); display: inline-block; text-align: center; line-height: 1.3;">
-                    ${stampText}
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- ===== MAIN CONTENT ===== -->
-    <div style="padding: 24px 28px 16px 28px;">
-
-        <!-- ===== INFO GRID: 2 Columns ===== -->
-        <div style="display: table; width: 100%; font-size: 11.5px; margin-bottom: 22px; border-collapse: separate; border-spacing: 0;">
-
-            <!-- Column 1: Booker -->
-            <div style="display: table-cell; width: 50%; vertical-align: top; padding-right: 14px; box-sizing: border-box;">
-
-                <div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; border: 1px solid #eef2f6;">
-                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-                        <span style="font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.06em;">Booker Information</span>
-                        <span style="flex: 1; border-bottom: 1px dashed #dce1e9;"></span>
-                    </div>
-                    <div style="display: grid; grid-template-columns: 85px 1fr; gap: 4px 6px; font-size: 11px;">
-                        <span style="color: #64748b;">Lead</span>
-                        <span style="font-weight: 600; color: #0f172a;">${booking.tourist?.title ? booking.tourist.title + '. ' : ''}${booking.tourist?.name || 'Customer'}</span>
-                        <span style="color: #64748b;">Email</span>
-                        <span style="font-weight: 500; color: #0f172a; word-break: break-all;">${booking.tourist?.email || 'N/A'}</span>
-                        <span style="color: #64748b;">Guide</span>
-                        <span style="font-weight: 500; color: #0f172a;">${booking.guideName}</span>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Column 2: Tour & Payment Details -->
-            <div style="display: table-cell; width: 50%; vertical-align: top; padding-left: 14px; box-sizing: border-box;">
-
-                <div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; border: 1px solid #eef2f6;">
-                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-                        <span style="font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.06em;">Tour & Payment Details</span>
-                        <span style="flex: 1; border-bottom: 1px dashed #dce1e9;"></span>
-                    </div>
-                    <div style="display: grid; grid-template-columns: 95px 1fr; gap: 4px 6px; font-size: 11px;">
-                        <span style="color: #64748b;">Booking ID</span>
-                        <span style="font-weight: 600; color: #0f172a; font-family: 'SF Mono', 'Courier New', monospace; font-size: 10px;">${booking.id}</span>
-                        <span style="color: #64748b;">Method</span>
-                        <span style="font-weight: 700; color: #4f46e5;">Protected Escrow (USD)</span>
-                        <span style="color: #64748b;">Network</span>
-                        <span style="font-weight: 600; color: #0f172a;">${booking.paymentNetwork || 'Avalanche C-Chain'}</span>
-                        <span style="color: #64748b;">Date</span>
-                        <span style="font-weight: 600; color: #0f172a;">${booking.date} ${booking.bookingTime ? '· ' + booking.bookingTime : ''}</span>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- ===== TRAVELERS TABLE ===== -->
-        <div style="margin-bottom: 22px;">
-
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-                <span style="font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.06em;">Travelers Manifest</span>
-                <span style="flex: 1; border-bottom: 1px solid #eef2f6;"></span>
-                <span style="font-size: 9px; font-weight: 500; color: #94a3b8; background: #f1f5f9; padding: 2px 10px; border-radius: 20px;">${allTravelers.length} pax</span>
-            </div>
-
-            <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10.5px; border-radius: 12px; overflow: hidden; border: 1px solid #e9edf4; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-                <thead>
-                    <tr style="background: #f1f5f9;">
-                        <th style="padding: 8px 10px; color: #475569; font-weight: 700; text-align: center; border-bottom: 2px solid #dce1e9; width: 10%;">#</th>
-                        <th style="padding: 8px 10px; color: #475569; font-weight: 700; text-align: left; border-bottom: 2px solid #dce1e9; width: 42%;">Full Name</th>
-                        <th style="padding: 8px 10px; color: #475569; font-weight: 700; text-align: left; border-bottom: 2px solid #dce1e9; width: 33%;">Passport / NIK</th>
-                        <th style="padding: 8px 10px; color: #475569; font-weight: 700; text-align: center; border-bottom: 2px solid #dce1e9; width: 15%;">Age</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${allTravelers.map((t: any, idx: number) => 
-                      '<tr style="background: ' + (idx % 2 === 0 ? '#ffffff' : '#fafcff') + '; border-bottom: 1px solid #f0f3f8;">' +
-                          '<td style="padding: 8px 10px; color: #94a3b8; text-align: center; font-weight: 500; font-size: 10px;">' + (idx + 1) + '</td>' +
-                          '<td style="padding: 8px 10px; font-weight: 600; color: #0f172a;">' +
-                              '<span>' + (t.title ? t.title + '. ' : '') + t.name + '</span>' +
-                              (idx === 0 ? '<span style="display: inline-block; vertical-align: middle; font-size: 7px; font-weight: 700; color: #1e40af; background: #dbeafe; border: 1px solid #bfdbfe; padding: 1px 7px; border-radius: 12px; margin-left: 6px; line-height: 1.6; text-transform: uppercase; letter-spacing: 0.3px;">Lead</span>' : '') +
-                          '</td>' +
-                          '<td style="padding: 8px 10px; color: #334155; font-family: \'SF Mono\', \'Courier New\', monospace; font-size: 9.5px; letter-spacing: 0.3px;">' + t.document + '</td>' +
-                          '<td style="padding: 8px 10px; color: #334155; text-align: center; font-weight: 500;">' + t.age + '</td>' +
-                      '</tr>'
-                    ).join('')}
-                </tbody>
-            </table>
-        </div>
-
-        <!-- ===== TOTAL PAID ===== -->
-        <div style="background: linear-gradient(145deg, #f0f7ff, #e6effa); border: 1px solid #c7ddf5; border-radius: 14px; padding: 16px 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(37,99,235,0.06);">
-
-            <div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 11px; font-weight: 700; color: #1e3a6f; text-transform: uppercase; letter-spacing: 0.06em;">Total Amount Paid</span>
-                    <span style="font-size: 8px; font-weight: 500; color: #3b82f6; background: rgba(59,130,246,0.12); padding: 2px 8px; border-radius: 12px; border: 1px solid rgba(59,130,246,0.15);">Escrow Locked</span>
-                </div>
-                <span style="font-size: 8.5px; color: #4b7bc9; opacity: 0.85;">Secured via Smart Escrow Contract</span>
-            </div>
-
-            <div style="text-align: right;">
-                <span style="font-size: 26px; font-weight: 800; color: #0b1e4a; letter-spacing: -0.5px;">${formatCurrency(booking.amountUSD)}</span>
-            </div>
-
-        </div>
-
-        <!-- ===== WEB3 TX HASH ===== -->
-        <div style="background: #fafcff; border: 1px solid #e9edf4; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
-
-            <div style="flex-shrink: 0; background: #eef2f6; border-radius: 6px; padding: 4px 8px; font-size: 8px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.04em;">TxHash</div>
-
-            <div style="flex: 1; overflow: hidden;">
-                <p style="margin: 0; font-family: 'SF Mono', 'Courier New', monospace; word-break: break-all; color: #1e293b; font-size: 8.5px; letter-spacing: 0.2px; opacity: 0.8;">${booking.txHash}</p>
-            </div>
-
-            <div style="flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.3);" title="Verified on-chain"></div>
-
-        </div>
-
-    </div>
-
-    <!-- ===== FOOTER WITH BACKGROUND IMAGE ===== -->
-    <div style="background: url('/assets/background.jpg') center/cover no-repeat, #0f172a; padding: 14px 28px; position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center;">
-        
-        <!-- Subtle dark overlay for legibility -->
-        <div style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.5); pointer-events: none;"></div>
-
-        <span style="font-weight: 500; color: #f8fafc; font-size: 8.5px; letter-spacing: 0.04em; position: relative; z-index: 1;">
-            © 2026 GuideBloc. · All rights reserved
-        </span>
-
-        <span style="font-weight: 600; color: #ffffff; font-size: 8px; letter-spacing: 0.04em; background: rgba(255,255,255,0.2); padding: 3px 12px; border-radius: 20px; backdrop-filter: blur(4px); position: relative; z-index: 1;">
-            Secured by Smart Escrow
-        </span>
-
-    </div>
-
-</div>
-      `;
-
-      receiptDiv.style.position = "absolute";
-      receiptDiv.style.left = "-9999px";
-      document.body.appendChild(receiptDiv);
-
-      const canvas = await html2canvas(receiptDiv, { scale: 2 });
-      document.body.removeChild(receiptDiv);
-
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4"
-      });
-
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`GuideBloc_Receipt_${booking.id}.pdf`);
-
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Receipt-${booking.id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      toast.dismiss(toastId);
       toast.success("Receipt downloaded successfully!");
     } catch (error) {
-      console.error("PDF generation failed", error);
-      toast.error("Failed to generate PDF");
+      console.error("PDF download failed", error);
+      toast.error("Failed to download PDF");
     }
   };
 
