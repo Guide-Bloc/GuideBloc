@@ -277,45 +277,55 @@ export default function GuideBookingDetailPage() {
           {isActiveEscrow && (
             <div className="space-y-4">
               {booking.status !== "IN_PROGRESS" && (
-                <div className="space-y-1.5">
-                  <SwipeToStartButton
-                    label="Swipe to Start Tour"
-                    loadingLabel="Starting Tour..."
-                    loading={updatingStatus === "IN_PROGRESS"}
-                    disabled={Boolean(updatingStatus)}
-                    onConfirm={() => handleUpdateStatus("IN_PROGRESS")}
-                  />
-                  <p className="text-[11px] text-dark-400">
-                    Slide right once you have met the tourist at the Meeting Point.
-                  </p>
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/70 via-white to-sky-50/60 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                      Ready to Begin
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      Slide right once you have met the tourist at the Meeting Point.
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <SwipeToStartButton
+                      label="Swipe to Start Tour"
+                      loadingLabel="Starting Tour..."
+                      loading={updatingStatus === "IN_PROGRESS"}
+                      disabled={Boolean(updatingStatus)}
+                      onConfirm={() => handleUpdateStatus("IN_PROGRESS")}
+                    />
+                  </div>
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => router.push(`/dashboard/meeting-point/${booking.id}`)}
-                  className="px-5 py-2.5 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white text-sm font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                  className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:bg-sky-50/50 text-left flex items-center gap-3 cursor-pointer transition-all group"
                 >
-                  <MapPin className="w-4 h-4" /> Meeting Point &amp; Live Radar
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">Meeting Point &amp; Live Radar</p>
+                    <p className="text-[11px] text-slate-500">Navigate &amp; check live arrival</p>
+                  </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setQrHandshakeBooking(booking)}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center gap-2 cursor-pointer shadow-sm"
+                  className="p-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-left flex items-center gap-3 cursor-pointer shadow-sm transition-all"
                 >
-                  <QrCode className="w-4 h-4" /> Complete Tour (QR)
+                  <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <QrCode className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold">Complete Tour (QR)</p>
+                    <p className="text-[11px] text-blue-100">Confirm finish &amp; release payout</p>
+                  </div>
                 </button>
-              </div>
-
-              <RescheduleControls
-                booking={booking}
-                role="GUIDE"
-                onUpdated={fetchBooking}
-              />
-
-              <div className="flex flex-wrap gap-3">
 
                 {getNetworkConfig().networkKey !== "mainnet" && !booking.completionRequestedAt && (
                   <button
@@ -337,27 +347,45 @@ export default function GuideBookingDetailPage() {
                         setUpdatingStatus(null);
                       }
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-60"
+                    className="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/80 hover:bg-amber-100/70 text-amber-950 text-left flex items-center gap-3 cursor-pointer transition-all disabled:opacity-60"
                   >
-                    {updatingStatus === "FINISH_REQUEST" ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <ShieldCheck className="w-4 h-4" />
-                    )}
-                    Finish Tour (Testnet)
+                    <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                      {updatingStatus === "FINISH_REQUEST" ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <ShieldCheck className="w-4 h-4" />
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">Finish Tour (Testnet)</p>
+                      <p className="text-[11px] text-amber-700">Request completion approval</p>
+                    </div>
                   </button>
                 )}
 
-                {booking.status !== "IN_PROGRESS" && (
+                <div className="flex items-center">
+                  <RescheduleControls
+                    booking={booking}
+                    role="GUIDE"
+                    onUpdated={fetchBooking}
+                  />
+                </div>
+              </div>
+
+              {booking.status !== "IN_PROGRESS" && (
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-slate-400 font-medium">
+                    Need to cancel this reservation?
+                  </span>
                   <button
                     type="button"
                     onClick={() => setConfirmCancel(true)}
-                    className="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    <XCircle className="w-4 h-4" /> Cancel Booking
+                    <XCircle className="w-3.5 h-3.5" /> Cancel Booking
                   </button>
-                )}
-              </div>
+                </div>
+              )}
 
               {booking.completionRequestedAt && (
                 <div className="inline-flex items-center gap-2 text-xs px-3 py-2 bg-amber-500/10 text-amber-800 border border-amber-500/20 rounded-xl font-semibold">

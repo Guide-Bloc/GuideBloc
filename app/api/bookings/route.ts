@@ -43,6 +43,23 @@ export async function GET(req: Request) {
       },
     });
 
+    // Silently auto-delete CANCELLED bookings older than 10 months
+    const tenMonthsAgo = new Date();
+    tenMonthsAgo.setMonth(tenMonthsAgo.getMonth() - 10);
+    await prisma.booking.deleteMany({
+      where: {
+        status: "CANCELLED",
+        createdAt: { lt: tenMonthsAgo },
+        reviews: { none: {} },
+        guideReports: { none: {} },
+      },
+    }).catch(() => {});
+
+    where.OR = [
+      { status: { not: "CANCELLED" } },
+      { status: "CANCELLED", createdAt: { gte: tenMonthsAgo } },
+    ];
+
     const bookings = await prisma.booking.findMany({
       where,
       include: {
