@@ -29,6 +29,7 @@ export default function GigDetailPage() {
   const [loading, setLoading] = useState(true);
   const [currentImage, setCurrentImage] = useState(0);
   const [selectedPackageIndex, setSelectedPackageIndex] = useState(0);
+  const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
   
   // Dynamic Theme Detector State & MutationObserver Function
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -350,6 +351,7 @@ export default function GigDetailPage() {
           participants: passengerDetails,
           cryptoToken: "USDC",
           selectedPackage: currentPackage,
+          selectedAddOns: selectedAddOnIds,
           discountUSD: discountAmount,
           promoCode: activePromo ? activePromo.title : null,
           totalPriceUSD: totalPrice,
@@ -537,9 +539,18 @@ export default function GigDetailPage() {
   })();
 
   const discountPercent = activePromo ? activePromo.discountPercent : 0;
+  const gigAddOns: any[] = Array.isArray(gig?.addOns) ? gig.addOns : [];
+  const selectedAddOnsList = gigAddOns.filter((a) => selectedAddOnIds.includes(String(a.id)));
+  const addOnsTotal = Math.round(
+    selectedAddOnsList.reduce((sum, a) => {
+      const unit = parseFloat(String(a.client_price ?? a.priceUSD ?? "0"));
+      return sum + (a.perPerson ? unit * groupSize : unit);
+    }, 0) * 100
+  ) / 100;
+
   const subtotalPrice = Math.round(basePerPersonPrice * groupSize * 100) / 100;
   const discountAmount = Math.round((subtotalPrice * (discountPercent / 100)) * 100) / 100;
-  const totalPrice = Math.max(1, Math.round((subtotalPrice - discountAmount) * 100) / 100);
+  const totalPrice = Math.max(1, Math.round((subtotalPrice + addOnsTotal - discountAmount) * 100) / 100);
 
   return (
     <div className="min-h-screen bg-dark-50 relative overflow-x-hidden">
@@ -967,6 +978,8 @@ export default function GigDetailPage() {
                     selectedDate={bookingDate}
                     onSelectDate={(dateStr) => setBookingDate(dateStr)}
                     availableDays={gig.availableDays}
+                    bookedRanges={gig.bookedRanges || []}
+                    durationDays={gig.durationDays || 1}
                   />
                 </div>
 
@@ -1133,6 +1146,67 @@ export default function GigDetailPage() {
                     </div>
                   )}
                 </div>
+                {/* Optional Checkout Add-Ons */}
+                {gigAddOns.length > 0 && (
+                  <div className="space-y-2 pt-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-bold text-dark-800">
+                        Enhance Your Tour (Optional)
+                      </label>
+                      {selectedAddOnIds.length === 0 && (
+                        <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                          Recommended
+                        </span>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      {gigAddOns.map((addon) => {
+                        const checked = selectedAddOnIds.includes(String(addon.id));
+                        const unitPrice = parseFloat(String(addon.client_price ?? addon.priceUSD ?? "0"));
+                        const displayPrice = addon.perPerson ? unitPrice * groupSize : unitPrice;
+                        return (
+                          <button
+                            key={addon.id}
+                            type="button"
+                            onClick={() =>
+                              setSelectedAddOnIds((prev) =>
+                                prev.includes(String(addon.id))
+                                  ? prev.filter((id) => id !== String(addon.id))
+                                  : [...prev, String(addon.id)]
+                              )
+                            }
+                            className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                              checked
+                                ? "bg-blue-50 border-blue-400 text-blue-900 shadow-xs"
+                                : "bg-white border-slate-200 hover:border-blue-300 text-slate-700"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
+                                  checked
+                                    ? "bg-blue-600 border-blue-600 text-white"
+                                    : "border-slate-300 bg-white"
+                                }`}
+                              >
+                                {checked && <Check className="w-3 h-3" />}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold truncate">{addon.name}</p>
+                                <p className="text-[10px] opacity-75">
+                                  {addon.perPerson ? `$${unitPrice.toFixed(2)} / person` : "Flat per group"}
+                                </p>
+                              </div>
+                            </div>
+                            <span className="text-xs font-extrabold shrink-0">
+                              +${displayPrice.toFixed(2)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Pricing Breakdown */}
@@ -1141,6 +1215,13 @@ export default function GigDetailPage() {
                   <span>${basePerPersonPrice} × {groupSize} person{groupSize > 1 ? "s" : ""}</span>
                   <span className="text-dark-900 font-semibold">${subtotalPrice.toFixed(2)}</span>
                 </div>
+
+                {addOnsTotal > 0 && (
+                  <div className="flex justify-between text-xs text-blue-700 font-semibold">
+                    <span>Add-Ons ({selectedAddOnIds.length} selected)</span>
+                    <span>+${addOnsTotal.toFixed(2)}</span>
+                  </div>
+                )}
 
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-xs text-amber-600 font-bold">

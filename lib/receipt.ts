@@ -5,12 +5,14 @@ import path from "path";
 interface ReceiptBookingPayload {
   id: string;
   bookingDate: string;
+  endDate?: string | null;
   bookingTime: string;
   groupSize: number;
   totalPriceUSD: number;
   paymentNetwork: string;
   txHash: string;
   paymentMethod?: string;
+  selectedAddOns?: { name: string; totalUSD?: number; priceUSD?: number }[] | null;
   gig: {
     title: string;
     location: string;
@@ -156,10 +158,27 @@ export function generateReceiptPdf(booking: ReceiptBookingPayload): Buffer {
   const formattedDate = isNaN(dateObj.getTime())
     ? booking.bookingDate
     : dateObj.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  const endObj = booking.endDate ? new Date(booking.endDate) : null;
+  const formattedEnd =
+    endObj && !isNaN(endObj.getTime()) && endObj.toDateString() !== dateObj.toDateString()
+      ? ` - ${endObj.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+      : "";
   
-  doc.text(`${formattedDate} ${booking.bookingTime ? '· ' + booking.bookingTime : ''}`, 102, 111);
+  doc.text(`${formattedDate}${formattedEnd} ${booking.bookingTime ? '· ' + booking.bookingTime : ''}`, 102, 111);
   doc.text(booking.groupSize.toString(), 151, 111);
   doc.text(`$${booking.totalPriceUSD.toFixed(2)}`, 170, 111);
+
+  if (Array.isArray(booking.selectedAddOns) && booking.selectedAddOns.length > 0) {
+    doc.setFontSize(7.5);
+    doc.setTextColor(lightGray.r, lightGray.g, lightGray.b);
+    const addOnSummary = booking.selectedAddOns
+      .map((a) => `${a.name} (+$${Number(a.totalUSD ?? a.priceUSD ?? 0).toFixed(2)})`)
+      .join(", ");
+    const truncated = addOnSummary.length > 78 ? `${addOnSummary.slice(0, 75)}...` : addOnSummary;
+    doc.text(`Add-Ons: ${truncated}`, 20, 114.5);
+    doc.setFontSize(8.5);
+    doc.setTextColor(darkColor.r, darkColor.g, darkColor.b);
+  }
 
   doc.setDrawColor(226, 232, 240);
   doc.line(15, 116, 195, 116);

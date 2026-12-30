@@ -9,6 +9,7 @@ import DotsLoader from "@/components/ui/DotsLoader";
 import { useSession } from "next-auth/react";
 import TourVerificationModal from "@/components/verification/TourVerificationModal";
 import GuideQRModal from "@/components/verification/GuideQRModal";
+import GuideScheduleCalendar from "@/components/bookings/GuideScheduleCalendar";
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-yellow-500/10 text-yellow-600",
@@ -43,6 +44,7 @@ function formatRemainingTime(expiresAt?: string, createdAt?: string): string {
 export default function GuideBookingsPage() {
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
   const [verificationBookingModal, setVerificationBookingModal] = useState<any | null>(null);
   const [qrHandshakeBooking, setQrHandshakeBooking] = useState<any | null>(null);
   const { data: session } = useSession();
@@ -148,9 +150,36 @@ export default function GuideBookingsPage() {
   return (
     <DashboardLayout role="guide">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-dark-900">Bookings</h1>
-          <p className="text-dark-500">Manage incoming booking requests</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-dark-900">Bookings</h1>
+            <p className="text-dark-500">Manage incoming booking requests &amp; your tour schedule</p>
+          </div>
+          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                viewMode === "list"
+                  ? "bg-white text-blue-700 shadow-xs"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              List View
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("calendar")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                viewMode === "calendar"
+                  ? "bg-white text-blue-700 shadow-xs"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              Schedule
+            </button>
+          </div>
         </div>
 
         {/* Stats */}
@@ -169,7 +198,10 @@ export default function GuideBookingsPage() {
           ))}
         </div>
 
-        {/* Bookings Table */}
+        {/* Bookings Schedule Calendar OR List Table */}
+        {viewMode === "calendar" ? (
+          <GuideScheduleCalendar bookings={bookings} />
+        ) : (
         <div className="card overflow-hidden">
           {loading ? (
             <div className="flex flex-col items-center justify-center p-12 space-y-3">
@@ -255,6 +287,7 @@ export default function GuideBookingsPage() {
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* Double Review Modal */}

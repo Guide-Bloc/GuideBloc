@@ -221,7 +221,16 @@ export default function GuideBookingDetailPage() {
                     year: "numeric",
                     month: "short",
                     day: "numeric",
-                  })}{" "}
+                  })}
+                  {booking.endDate &&
+                  new Date(booking.endDate).toDateString() !==
+                    new Date(booking.bookingDate).toDateString()
+                    ? ` – ${new Date(booking.endDate).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}`
+                    : ""}{" "}
                   · {booking.bookingTime || "09:00 AM"}
                 </p>
               </div>
@@ -239,6 +248,25 @@ export default function GuideBookingDetailPage() {
               </div>
             </div>
           </div>
+
+          {Array.isArray(booking.selectedAddOns) && booking.selectedAddOns.length > 0 && (
+            <div className="pt-4 border-t border-dark-100">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-2">
+                Selected Checkout Add-Ons
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {booking.selectedAddOns.map((addon: any) => (
+                  <span
+                    key={addon.id || addon.name}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-blue-800"
+                  >
+                    <span>{addon.name}</span>
+                    <span className="text-blue-600">+${Number(addon.totalUSD ?? addon.priceUSD ?? 0).toFixed(2)}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Actions Panel */}

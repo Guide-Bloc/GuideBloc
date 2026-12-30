@@ -105,6 +105,8 @@ model Gig {
   lat          Float?
   lng          Float?
   durationHours Int
+  durationDays  Int      @default(1)
+  tourFormat    String   @default("GROUP") // GROUP | PRIVATE
   maxGroupSize  Int
   priceUSD     Float
   guide_price   Float    @default(0)
@@ -126,6 +128,7 @@ model Gig {
   availableDays String[] @default(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
   availableTimes String[] @default(["08:00 AM", "10:00 AM", "01:00 PM", "04:00 PM"])
   packages     Json?    // Custom tier packages (max 5) [{ id, name, priceUSD, description, includes }]
+  addOns       Json?    // Optional checkout add-ons [{ id, name, category, priceUSD, perPerson }]
   promos       Json?    // Custom promo discounts [{ id, title, discountPercent, daysOfWeek, isActive }]
   isActive     Boolean  @default(true)
   payoutAddress String? // Optional custom EVM payout address (defaults to guide.walletAddress)
@@ -146,6 +149,7 @@ model Booking {
   gigId           String
   touristId       String
   bookingDate     DateTime
+  endDate         DateTime?
   groupSize       Int
   totalPriceUSD   Float
   totalPriceCrypto Float
@@ -156,6 +160,7 @@ model Booking {
   discountUSD     Float?        @default(0)
   promoCode       String?
   selectedPackage Json?         // { id, name, priceUSD, includes }
+  selectedAddOns  Json?         // [{ id, name, category, priceUSD, perPerson, totalUSD }]
   expiresAt       DateTime?
   paymentMemo     String?
   cryptoToken     CryptoToken

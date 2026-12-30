@@ -18,6 +18,8 @@ export async function GET(req: Request) {
     const category = searchParams.get("category") || "";
     const country = searchParams.get("country") || "";
     const region = searchParams.get("region") || "";
+    const tourFormat = searchParams.get("tourFormat") || "";
+    const multiDay = searchParams.get("multiDay") === "true";
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
     const sortBy = searchParams.get("sortBy") || "ranking";
@@ -50,6 +52,12 @@ export async function GET(req: Request) {
     }
 
     if (category) where.category = { equals: category, mode: "insensitive" };
+    if (tourFormat === "PRIVATE" || tourFormat === "GROUP") {
+      where.tourFormat = tourFormat;
+    }
+    if (multiDay) {
+      where.durationDays = { gte: 2 };
+    }
     
     if (country && country !== "All") {
       where.country = { contains: country, mode: "insensitive" };
@@ -213,6 +221,29 @@ export async function POST(req: Request) {
         })
       : null;
 
+    const formattedAddOns = Array.isArray(data.addOns)
+      ? data.addOns
+          .filter((a: any) => a && String(a.name || "").trim() && Number(a.guide_price ?? a.priceUSD) > 0)
+          .map((a: any, idx: number) => {
+            const gPrice = Math.round(parseFloat(String(a.guide_price ?? a.priceUSD ?? "0")) * 100) / 100;
+            const cPrice = Math.round(gPrice * 1.10 * 100) / 100;
+            const pFee = Math.round((cPrice - gPrice) * 100) / 100;
+            return {
+              id: a.id || `addon_${Date.now()}_${idx}`,
+              name: String(a.name).trim(),
+              category: String(a.category || "EXTRA"),
+              perPerson: Boolean(a.perPerson),
+              guide_price: gPrice,
+              client_price: cPrice,
+              platform_fee: pFee,
+              priceUSD: cPrice,
+            };
+          })
+      : null;
+
+    const resolvedDurationDays = Math.max(1, Math.min(30, Number(data.durationDays) || 1));
+    const resolvedTourFormat = data.tourFormat === "PRIVATE" ? "PRIVATE" : "GROUP";
+
     const parsedLat = data.lat !== undefined && data.lat !== null && data.lat !== "" ? parseFloat(String(data.lat)) : null;
     const parsedLng = data.lng !== undefined && data.lng !== null && data.lng !== "" ? parseFloat(String(data.lng)) : null;
 
@@ -260,6 +291,8 @@ export async function POST(req: Request) {
         lng: parsedLng !== null && !Number.isNaN(parsedLng) ? parsedLng : null,
         meetingPointPhoto: data.meetingPointPhoto || null,
         durationHours: Number(data.durationHours) || 4,
+        durationDays: resolvedDurationDays,
+        tourFormat: resolvedTourFormat,
         maxGroupSize: Number(data.maxGroupSize) || 6,
         languages: Array.isArray(data.languages) ? data.languages : ["English"],
         images: Array.isArray(data.images) ? data.images : [],
@@ -268,6 +301,7 @@ export async function POST(req: Request) {
         excluded: Array.isArray(data.excluded) ? data.excluded : [],
         benefits: Array.isArray(data.benefits) ? data.benefits : [],
         packages: formattedPackages ?? data.packages ?? null,
+        addOns: formattedAddOns,
         promos: data.promos ?? null,
         guide_price,
         client_price,
@@ -281,7 +315,7 @@ export async function POST(req: Request) {
         availableTimes: Array.isArray(data.availableTimes) && data.availableTimes.length > 0
           ? data.availableTimes
           : ["08:00 AM", "10:00 AM", "01:00 PM", "04:00 PM"],
-      },
+      } as any,
     });
 
     // Calculate initial ranking score safely

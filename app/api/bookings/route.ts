@@ -135,10 +135,84 @@ export async function POST(req: Request) {
       platform_fee = Math.round((client_price - guide_price) * 100) / 100;
     }
 
-    const subtotalUSD = Math.round(client_price * data.groupSize * 100) / 100;
+    const groupSize = Math.max(1, Number(data.groupSize) || 1);
+    const subtotalUSD = Math.round(client_price * groupSize * 100) / 100;
+
+    // Server-side validation & calculation of selected Add-Ons
+    const gigAddOns: any[] = Array.isArray((gig as any).addOns) ? (gig as any).addOns : [];
+    const requestedAddOnIds: string[] = Array.isArray(data.selectedAddOns)
+      ? data.selectedAddOns.map((a: any) => (typeof a === "string" ? a : String(a?.id || "")))
+      : [];
+    const resolvedSelectedAddOns = gigAddOns
+      .filter((a) => requestedAddOnIds.includes(String(a.id)))
+      .map((a) => {
+        const unitClient = parseFloat(String(a.client_price ?? a.priceUSD ?? "0"));
+        const unitGuide = parseFloat(String(a.guide_price ?? (unitClient / 1.10).toFixed(2)));
+        const unitFee = Math.round((unitClient - unitGuide) * 100) / 100;
+        const multiplier = a.perPerson ? groupSize : 1;
+        return {
+          id: a.id,
+          name: a.name,
+          category: a.category || "EXTRA",
+          perPerson: Boolean(a.perPerson),
+          priceUSD: unitClient,
+          guideTotalUSD: Math.round(unitGuide * multiplier * 100) / 100,
+          feeTotalUSD: Math.round(unitFee * multiplier * 100) / 100,
+          totalUSD: Math.round(unitClient * multiplier * 100) / 100,
+        };
+      });
+
+    const addOnsClientTotal = Math.round(
+      resolvedSelectedAddOns.reduce((sum, a) => sum + a.totalUSD, 0) * 100
+    ) / 100;
+    const addOnsGuideTotal = Math.round(
+      resolvedSelectedAddOns.reduce((sum, a) => sum + a.guideTotalUSD, 0) * 100
+    ) / 100;
+    const addOnsFeeTotal = Math.round(
+      resolvedSelectedAddOns.reduce((sum, a) => sum + a.feeTotalUSD, 0) * 100
+    ) / 100;
+
     const discountUSD = data.discountUSD ? parseFloat(data.discountUSD) : 0;
-    const finalTotalPriceUSD = Math.max(0.01, Math.round((subtotalUSD - discountUSD) * 100) / 100);
-    const totalPlatformFee = Math.round(platform_fee * data.groupSize * 100) / 100;
+    const finalTotalPriceUSD = Math.max(
+      0.01,
+      Math.round((subtotalUSD + addOnsClientTotal - discountUSD) * 100) / 100
+    );
+    const totalGuidePrice = Math.round((guide_price * groupSize + addOnsGuideTotal) * 100) / 100;
+    const totalPlatformFee = Math.round((platform_fee * groupSize + addOnsFeeTotal) * 100) / 100;
+
+    // Multi-Day date range & Guide double-booking collision check
+    const startDate = new Date(data.bookingDate);
+    startDate.setHours(0, 0, 0, 0);
+    const durationDays = Math.max(1, Number((gig as any).durationDays) || 1);
+    const endDate = new Date(startDate);
+    endDate.setDate(endDate.getDate() + (durationDays - 1));
+    endDate.setHours(23, 59, 59, 999);
+
+    const overlappingBookings = await prisma.booking.findMany({
+      where: {
+        gig: { guideId: gig.guideId },
+        status: { in: ["CONFIRMED", "PAID", "IN_PROGRESS"] },
+      },
+      select: { id: true, bookingDate: true },
+    });
+    const hasOverlap = overlappingBookings.some((existing: any) => {
+      const exStart = new Date(existing.bookingDate);
+      exStart.setHours(0, 0, 0, 0);
+      const exEnd = existing.endDate ? new Date(existing.endDate) : new Date(exStart);
+      exEnd.setHours(23, 59, 59, 999);
+      return startDate <= exEnd && endDate >= exStart;
+    });
+    if (hasOverlap) {
+      return NextResponse.json(
+        {
+          message:
+            durationDays > 1
+              ? `This guide is already booked during your selected ${durationDays}-day range. Please pick another start date.`
+              : "This guide is already booked on the selected date. Please pick another date.",
+        },
+        { status: 409 }
+      );
+    }
 
     const oneDayInMs = 24 * 60 * 60 * 1000;
     const expiresAt = new Date(Date.now() + oneDayInMs);
@@ -155,20 +229,22 @@ export async function POST(req: Request) {
       orderBy: { createdAt: "desc" },
     });
 
-    const bookingPayload = {
+    const bookingPayload: any = {
       gigId: data.gigId,
       touristId: user.id,
-      bookingDate: new Date(data.bookingDate),
+      bookingDate: startDate,
+      endDate,
       bookingTime: data.bookingTime || null,
       participants: data.participants || null,
-      groupSize: data.groupSize,
+      groupSize,
       totalPriceUSD: finalTotalPriceUSD,
       totalPriceCrypto: finalTotalPriceUSD,
       discountUSD: discountUSD > 0 ? discountUSD : null,
       promoCode: data.promoCode || null,
       selectedPackage: data.selectedPackage || null,
+      selectedAddOns: resolvedSelectedAddOns.length > 0 ? resolvedSelectedAddOns : null,
       cryptoToken: data.cryptoToken || "USDT",
-      guide_price: Math.round(guide_price * data.groupSize * 100) / 100,
+      guide_price: totalGuidePrice,
       client_price: finalTotalPriceUSD,
       platform_fee: totalPlatformFee,
       specialRequests: data.specialRequests,

@@ -55,7 +55,32 @@ export async function GET(
         ? gig.reviews.reduce((sum: number, r: any) => sum + r.rating, 0) / gig.reviews.length
         : 0;
 
-    return NextResponse.json({ ...gig, avgRating, reviewCount: gig.reviews.length });
+    // Fetch active booked date ranges for this guide (supports multi-day collision blocking)
+    const activeGuideBookings = await prisma.booking.findMany({
+      where: {
+        gig: { guideId: gig.guideId },
+        status: { in: ["CONFIRMED", "PAID", "IN_PROGRESS"] },
+      },
+      select: {
+        bookingDate: true,
+        gig: { select: { durationHours: true } },
+      },
+    });
+    const bookedRanges = activeGuideBookings.map((b: any) => {
+      const start = new Date(b.bookingDate);
+      const end = b.endDate ? new Date(b.endDate) : new Date(start);
+      return {
+        startDate: start.toISOString().split("T")[0],
+        endDate: end.toISOString().split("T")[0],
+      };
+    });
+
+    return NextResponse.json({
+      ...gig,
+      avgRating,
+      reviewCount: gig.reviews.length,
+      bookedRanges,
+    });
   } catch (error) {
     console.error("Gig detail error:", error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });
@@ -182,6 +207,32 @@ export async function PATCH(
           priceUSD: cPrice,
         };
       });
+    }
+
+    if (data.durationDays !== undefined) {
+      updateData.durationDays = Math.max(1, Math.min(30, Number(data.durationDays) || 1));
+    }
+    if (data.tourFormat === "PRIVATE" || data.tourFormat === "GROUP") {
+      updateData.tourFormat = data.tourFormat;
+    }
+    if (Array.isArray(data.addOns)) {
+      updateData.addOns = data.addOns
+        .filter((a: any) => a && String(a.name || "").trim() && Number(a.guide_price ?? a.priceUSD) > 0)
+        .map((a: any, idx: number) => {
+          const gPrice = Math.round(parseFloat(String(a.guide_price ?? a.priceUSD ?? "0")) * 100) / 100;
+          const cPrice = Math.round(gPrice * 1.10 * 100) / 100;
+          const pFee = Math.round((cPrice - gPrice) * 100) / 100;
+          return {
+            id: a.id || `addon_${Date.now()}_${idx}`,
+            name: String(a.name).trim(),
+            category: String(a.category || "EXTRA"),
+            perPerson: Boolean(a.perPerson),
+            guide_price: gPrice,
+            client_price: cPrice,
+            platform_fee: pFee,
+            priceUSD: cPrice,
+          };
+        });
     }
 
     const updated = await prisma.gig.update({

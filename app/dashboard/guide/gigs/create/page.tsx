@@ -124,6 +124,8 @@ function CreateGigContent() {
     title: "",
     price: "",
     durationHours: "4",
+    durationDays: "1",
+    tourFormat: "GROUP",
     maxGroupSize: "8",
     location: "",
     meetingPoint: "",
@@ -138,6 +140,9 @@ function CreateGigContent() {
   const [availableDays, setAvailableDays] = useState<string[]>(ALL_DAYS);
   const [availableTimes, setAvailableTimes] = useState<string[]>(["08:00 AM", "01:00 PM", "06:00 PM"]);
   const [customTimeInput, setCustomTimeInput] = useState("");
+  const [addOns, setAddOns] = useState<
+    { id: string; name: string; category: string; priceUSD: string; perPerson: boolean }[]
+  >([]);
   const [loadingEdit, setLoadingEdit] = useState(false);
 
   const [availableCategories, setAvailableCategories] = useState<string[]>(PRESET_CATEGORIES);
@@ -197,6 +202,8 @@ function CreateGigContent() {
           title: gig.title || "",
           price: String(gig.guide_price || gig.priceUSD || ""),
           durationHours: String(gig.durationHours || 4),
+          durationDays: String(gig.durationDays || 1),
+          tourFormat: gig.tourFormat === "PRIVATE" ? "PRIVATE" : "GROUP",
           maxGroupSize: String(gig.maxGroupSize || 8),
           location: gig.location || "",
           meetingPoint: gig.meetingPoint || "",
@@ -212,6 +219,17 @@ function CreateGigContent() {
         }
         if (Array.isArray(gig.availableTimes) && gig.availableTimes.length > 0) {
           setAvailableTimes(gig.availableTimes);
+        }
+        if (Array.isArray(gig.addOns) && gig.addOns.length > 0) {
+          setAddOns(
+            gig.addOns.map((a: any, idx: number) => ({
+              id: a.id || `addon_${idx}`,
+              name: a.name || "",
+              category: a.category || "EXTRA",
+              priceUSD: String(a.guide_price ?? a.priceUSD ?? ""),
+              perPerson: Boolean(a.perPerson),
+            }))
+          );
         }
         if (Array.isArray(gig.languages) && gig.languages.length > 0) {
           setSelectedLanguages(gig.languages);
@@ -701,12 +719,23 @@ function CreateGigContent() {
           included: aggregatedIncluded,
           excluded: aggregatedExcluded,
           durationHours: parseInt(formData.durationHours),
+          durationDays: Math.max(1, parseInt(formData.durationDays) || 1),
+          tourFormat: formData.tourFormat === "PRIVATE" ? "PRIVATE" : "GROUP",
           maxGroupSize: parseInt(formData.maxGroupSize),
           guide_price: baseGuidePrice,
           images: images,
           benefits: aggregatedIncluded,
           availableDays,
           availableTimes,
+          addOns: addOns
+            .filter((a) => a.name.trim() && parseFloat(a.priceUSD) > 0)
+            .map((a) => ({
+              id: a.id,
+              name: a.name.trim(),
+              category: a.category,
+              guide_price: parseFloat(a.priceUSD),
+              perPerson: a.perPerson,
+            })),
           packages: packages.map((pkg) => {
             const parsedP = parseFloat(String(pkg.priceUSD));
             const guide_p = !isNaN(parsedP) && parsedP > 0 ? parsedP : baseGuidePrice;
@@ -1275,6 +1304,59 @@ function CreateGigContent() {
                     {fieldErrors.maxGroupSize && (
                       <p className="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5" /> {fieldErrors.maxGroupSize}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Tour Format & Multi-Day Duration */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-bold text-dark-800 mb-1.5">
+                      Tour Format
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(["GROUP", "PRIVATE"] as const).map((fmt) => {
+                        const active = formData.tourFormat === fmt;
+                        return (
+                          <button
+                            key={fmt}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, tourFormat: fmt })}
+                            className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                              active
+                                ? "bg-blue-50 border-blue-500 text-blue-800 shadow-xs"
+                                : "bg-white border-dark-200 text-dark-600 hover:border-blue-300"
+                            }`}
+                          >
+                            <p className="text-xs font-extrabold">
+                              {fmt === "PRIVATE" ? "Private Tour" : "Group Tour"}
+                            </p>
+                            <p className="text-[10px] opacity-75 mt-0.5">
+                              {fmt === "PRIVATE" ? "Exclusive 1-on-1 or private party" : "Shared with other travelers"}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-dark-800 mb-1.5 flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4 text-primary" /> Tour Days (1 = Single-Day, 2+ = Multi-Day)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      className="w-full p-3.5 rounded-2xl outline-none text-dark-950 font-medium border bg-dark-50/50 border-dark-200 focus:border-primary transition-all"
+                      placeholder="1"
+                      value={formData.durationDays}
+                      onChange={(e) => setFormData({ ...formData, durationDays: e.target.value })}
+                    />
+                    {parseInt(formData.durationDays) > 1 && (
+                      <p className="text-[11px] font-semibold text-blue-700 mt-1">
+                        Multi-day tour ({formData.durationDays}D/{Math.max(1, parseInt(formData.durationDays) - 1)}N) — blocks your calendar across all days automatically.
                       </p>
                     )}
                   </div>
@@ -1939,6 +2021,139 @@ function CreateGigContent() {
                             );
                           })}
                         </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Optional Checkout Add-Ons Builder */}
+              <div className="pt-6 border-t border-dark-100 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-base font-bold text-dark-900 flex items-center gap-2">
+                      <Plus className="w-4 h-4 text-blue-600" /> Optional Checkout Add-Ons
+                    </h4>
+                    <p className="text-xs text-dark-500">
+                      Boost your average booking value by letting travelers add extras at checkout.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAddOns([
+                        ...addOns,
+                        {
+                          id: `addon_${Date.now()}`,
+                          name: "",
+                          category: "EXTRA",
+                          priceUSD: "15",
+                          perPerson: false,
+                        },
+                      ])
+                    }
+                    className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer self-start"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Custom Add-On
+                  </button>
+                </div>
+
+                {/* Earnings Incentive Tip */}
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-sky-50 to-blue-50 border border-blue-200/80 text-xs text-blue-900">
+                  <span className="font-bold">Guide Tip:</span> Adding transport, local food, or photography add-ons can increase average earnings per booking by <span className="font-extrabold">60–100%</span> without finding extra tourists.
+                </div>
+
+                {/* 1-Click Quick Templates */}
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { name: "Private Transport / Hotel Pickup", category: "TRANSPORT", priceUSD: "25", perPerson: false },
+                    { name: "Local Food & Culinary Tasting", category: "FOOD", priceUSD: "15", perPerson: true },
+                    { name: "Pro Photography / Drone Session", category: "PHOTO", priceUSD: "20", perPerson: false },
+                    { name: "Attraction Entrance Tickets", category: "TICKET", priceUSD: "18", perPerson: true },
+                  ].map((tpl) => {
+                    const alreadyAdded = addOns.some((a) => a.name === tpl.name);
+                    return (
+                      <button
+                        key={tpl.name}
+                        type="button"
+                        disabled={alreadyAdded}
+                        onClick={() =>
+                          setAddOns([
+                            ...addOns,
+                            {
+                              id: `addon_${Date.now()}_${tpl.category.toLowerCase()}`,
+                              ...tpl,
+                            },
+                          ])
+                        }
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                          alreadyAdded
+                            ? "bg-emerald-50 border-emerald-200 text-emerald-700 cursor-default"
+                            : "bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50 cursor-pointer"
+                        }`}
+                      >
+                        {alreadyAdded ? `Added: ${tpl.name}` : `+ ${tpl.name} ($${tpl.priceUSD})`}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {addOns.length > 0 && (
+                  <div className="space-y-2.5">
+                    {addOns.map((addon, aIdx) => (
+                      <div
+                        key={addon.id}
+                        className="p-3 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
+                      >
+                        <input
+                          type="text"
+                          placeholder="Add-on name"
+                          value={addon.name}
+                          onChange={(e) => {
+                            const next = [...addOns];
+                            next[aIdx].name = e.target.value;
+                            setAddOns(next);
+                          }}
+                          className="input text-xs sm:col-span-5"
+                        />
+                        <div className="sm:col-span-3 flex items-center gap-1.5">
+                          <span className="text-xs font-bold text-slate-500">$</span>
+                          <input
+                            type="number"
+                            min="1"
+                            placeholder="Price"
+                            value={addon.priceUSD}
+                            onChange={(e) => {
+                              const next = [...addOns];
+                              next[aIdx].priceUSD = e.target.value;
+                              setAddOns(next);
+                            }}
+                            className="input text-xs"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = [...addOns];
+                            next[aIdx].perPerson = !next[aIdx].perPerson;
+                            setAddOns(next);
+                          }}
+                          className={`sm:col-span-3 px-2.5 py-2 rounded-xl border text-[11px] font-bold cursor-pointer ${
+                            addon.perPerson
+                              ? "bg-blue-50 border-blue-200 text-blue-700"
+                              : "bg-white border-slate-200 text-slate-600"
+                          }`}
+                        >
+                          {addon.perPerson ? "Per Person" : "Per Group"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAddOns(addOns.filter((_, i) => i !== aIdx))}
+                          className="sm:col-span-1 p-2 rounded-xl text-rose-500 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                          title="Remove add-on"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     ))}
                   </div>

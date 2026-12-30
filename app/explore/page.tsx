@@ -20,6 +20,8 @@ function ExploreContent() {
   const [category, setCategory] = useState(searchParams.get("category") || "All");
   const [categories, setCategories] = useState<string[]>(defaultCategories);
   const [country, setCountry] = useState(searchParams.get("country") || "All");
+  const [privateOnly, setPrivateOnly] = useState(searchParams.get("tourFormat") === "PRIVATE");
+  const [multiDayOnly, setMultiDayOnly] = useState(searchParams.get("multiDay") === "true");
   const [availableCountries, setAvailableCountries] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState("newest");
   const [minPrice, setMinPrice] = useState("");
@@ -44,7 +46,7 @@ function ExploreContent() {
 
   useEffect(() => {
     fetchGigs();
-  }, [category, country, sortBy, minPrice, maxPrice, page]);
+  }, [category, country, privateOnly, multiDayOnly, sortBy, minPrice, maxPrice, page]);
 
   const fetchGigs = async () => {
     setLoading(true);
@@ -53,6 +55,8 @@ function ExploreContent() {
       if (search) params.set("search", search);
       if (category && category !== "All") params.set("category", category);
       if (country && country !== "All") params.set("country", country);
+      if (privateOnly) params.set("tourFormat", "PRIVATE");
+      if (multiDayOnly) params.set("multiDay", "true");
       if (minPrice) params.set("minPrice", minPrice);
       if (maxPrice) params.set("maxPrice", maxPrice);
       params.set("sortBy", sortBy);
@@ -132,6 +136,28 @@ function ExploreContent() {
               ref={categoriesRef}
               className="flex gap-2 overflow-x-auto py-1 no-scrollbar w-full"
             >
+              <button
+                type="button"
+                onClick={() => { setPrivateOnly((p) => !p); setPage(1); }}
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                  privateOnly
+                    ? "bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-600/25"
+                    : "bg-blue-500/15 text-blue-200 border-blue-400/30 hover:bg-blue-500/25"
+                }`}
+              >
+                Private Tours
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMultiDayOnly((m) => !m); setPage(1); }}
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                  multiDayOnly
+                    ? "bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-600/25"
+                    : "bg-sky-500/15 text-sky-200 border-sky-400/30 hover:bg-sky-500/25"
+                }`}
+              >
+                Multi-Day
+              </button>
               {categories.map((cat) => (
                 <button
                   key={cat}

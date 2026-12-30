@@ -7,12 +7,16 @@ interface GuideCalendarPickerProps {
   selectedDate: string; // YYYY-MM-DD
   onSelectDate: (dateStr: string) => void;
   availableDays?: string[]; // e.g. ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+  bookedRanges?: { startDate: string; endDate: string }[];
+  durationDays?: number;
 }
 
 export default function GuideCalendarPicker({
   selectedDate,
   onSelectDate,
   availableDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  bookedRanges = [],
+  durationDays = 1,
 }: GuideCalendarPickerProps) {
   const [viewDate, setViewDate] = useState(() => {
     if (selectedDate) {
@@ -71,7 +75,20 @@ export default function GuideCalendarPicker({
 
     const isPast = cellDate < today;
     const isGuideOff = availableDays.length > 0 && !availableDays.includes(dayNameFull);
-    const isDisabled = isPast || isGuideOff;
+
+    // Check if selecting this start date (spanning durationDays) overlaps any active guide booking
+    const spanEnd = new Date(cellDate);
+    spanEnd.setDate(spanEnd.getDate() + Math.max(0, (durationDays || 1) - 1));
+    const spanStartStr = dateStr;
+    const spanEndStr = `${spanEnd.getFullYear()}-${String(spanEnd.getMonth() + 1).padStart(
+      2,
+      "0"
+    )}-${String(spanEnd.getDate()).padStart(2, "0")}`;
+    const isBooked = bookedRanges.some(
+      (r) => spanStartStr <= r.endDate && spanEndStr >= r.startDate
+    );
+
+    const isDisabled = isPast || isGuideOff || isBooked;
     const isSelected = selectedDate === dateStr;
 
     calendarCells.push({
@@ -82,6 +99,7 @@ export default function GuideCalendarPicker({
       dayNameFull,
       isPast,
       isGuideOff,
+      isBooked,
       isDisabled,
       isSelected,
     });
@@ -154,11 +172,19 @@ export default function GuideCalendarPicker({
                 type="button"
                 disabled
                 className={`h-9 rounded-xl flex flex-col items-center justify-center text-xs font-semibold cursor-not-allowed transition-all select-none ${
-                  cell.isGuideOff
+                  cell.isBooked
+                    ? "bg-amber-50 text-amber-400 border border-amber-200 line-through opacity-75"
+                    : cell.isGuideOff
                     ? "bg-rose-50 text-rose-300 border border-rose-150 line-through opacity-60"
                     : "bg-dark-50 text-dark-300 opacity-40 line-through"
                 }`}
-                title={cell.isGuideOff ? `Guide is OFF on ${cell.dayNameFull}s` : "Past date"}
+                title={
+                  cell.isBooked
+                    ? "Guide is already booked on these dates"
+                    : cell.isGuideOff
+                    ? `Guide is OFF on ${cell.dayNameFull}s`
+                    : "Past date"
+                }
               >
                 <span>{cell.dayNum}</span>
               </button>
