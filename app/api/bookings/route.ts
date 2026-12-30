@@ -188,6 +188,21 @@ export async function POST(req: Request) {
     endDate.setDate(endDate.getDate() + (durationDays - 1));
     endDate.setHours(23, 59, 59, 999);
 
+    // Check against dates manually blocked by the guide
+    const manualBlockedDates: string[] = Array.isArray((gig as any).blockedDates)
+      ? (gig as any).blockedDates
+      : [];
+    const hitsBlockedDate = manualBlockedDates.some((dStr) => {
+      const bDate = new Date(`${dStr}T12:00:00`);
+      return bDate >= startDate && bDate <= endDate;
+    });
+    if (hitsBlockedDate) {
+      return NextResponse.json(
+        { message: "One or more dates in your selection have been blocked by the guide." },
+        { status: 409 }
+      );
+    }
+
     const overlappingBookings = await prisma.booking.findMany({
       where: {
         gig: { guideId: gig.guideId },

@@ -17,6 +17,7 @@ import PaymentModal from "@/components/payment/PaymentModal";
 import { COUNTRIES as countries } from "@/lib/countries";
 import { uploadImageFile } from "@/lib/uploadImage";
 import InteractivePinMap from "@/components/map/InteractivePinMap";
+import GuideAvailabilityCalendar from "@/components/booking/GuideAvailabilityCalendar";
 import {
   PRESET_CATEGORIES,
   MAX_CATEGORY_LENGTH,
@@ -139,6 +140,7 @@ function CreateGigContent() {
 
   const [availableDays, setAvailableDays] = useState<string[]>(ALL_DAYS);
   const [availableTimes, setAvailableTimes] = useState<string[]>(["08:00 AM", "01:00 PM", "06:00 PM"]);
+  const [blockedDates, setBlockedDates] = useState<string[]>([]);
   const [customTimeInput, setCustomTimeInput] = useState("");
   const [addOns, setAddOns] = useState<
     { id: string; name: string; category: string; priceUSD: string; perPerson: boolean }[]
@@ -219,6 +221,9 @@ function CreateGigContent() {
         }
         if (Array.isArray(gig.availableTimes) && gig.availableTimes.length > 0) {
           setAvailableTimes(gig.availableTimes);
+        }
+        if (Array.isArray(gig.blockedDates)) {
+          setBlockedDates(gig.blockedDates);
         }
         if (Array.isArray(gig.addOns) && gig.addOns.length > 0) {
           setAddOns(
@@ -727,6 +732,7 @@ function CreateGigContent() {
           benefits: aggregatedIncluded,
           availableDays,
           availableTimes,
+          blockedDates,
           addOns: addOns
             .filter((a) => a.name.trim() && parseFloat(a.priceUSD) > 0)
             .map((a) => ({
@@ -1343,23 +1349,50 @@ function CreateGigContent() {
 
                   <div>
                     <label className="block text-sm font-bold text-dark-800 mb-1.5 flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-primary" /> Tour Days (1 = Single-Day, 2+ = Multi-Day)
+                      <Calendar className="w-4 h-4 text-primary" /> Trip Length (Single / Multi-Day)
                     </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="30"
-                      className="w-full p-3.5 rounded-2xl outline-none text-dark-950 font-medium border bg-dark-50/50 border-dark-200 focus:border-primary transition-all"
-                      placeholder="1"
-                      value={formData.durationDays}
-                      onChange={(e) => setFormData({ ...formData, durationDays: e.target.value })}
-                    />
-                    {parseInt(formData.durationDays) > 1 && (
-                      <p className="text-[11px] font-semibold text-blue-700 mt-1">
-                        Multi-day tour ({formData.durationDays}D/{Math.max(1, parseInt(formData.durationDays) - 1)}N) — blocks your calendar across all days automatically.
-                      </p>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { days: "1", label: "1 Day" },
+                        { days: "2", label: "2D / 1N" },
+                        { days: "3", label: "3D / 2N" },
+                        { days: "4", label: "4D / 3N" },
+                        { days: "5", label: "5D / 4N" },
+                      ].map((opt) => {
+                        const active = String(formData.durationDays) === opt.days;
+                        return (
+                          <button
+                            key={opt.days}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, durationDays: opt.days })}
+                            className={`px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                              active
+                                ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                                : "bg-white border-slate-200 text-slate-700 hover:border-blue-300"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
+                </div>
+
+                {/* Guide Block Dates Calendar UI */}
+                <div className="space-y-2 pt-2 border-t border-dark-100">
+                  <div>
+                    <label className="block text-sm font-bold text-dark-800 flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4 text-rose-500" /> Block Unavailable Dates (Optional)
+                    </label>
+                    <p className="text-xs text-dark-500 mt-0.5">
+                      Click specific dates on the calendar to block them yourself. Tourists will not be able to book blocked dates.
+                    </p>
+                  </div>
+                  <GuideAvailabilityCalendar
+                    blockedDates={blockedDates}
+                    onChange={setBlockedDates}
+                  />
                 </div>
 
                 {/* Available Days Selector */}

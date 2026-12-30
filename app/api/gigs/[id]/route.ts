@@ -66,14 +66,23 @@ export async function GET(
         gig: { select: { durationHours: true } },
       },
     });
-    const bookedRanges = activeGuideBookings.map((b: any) => {
-      const start = new Date(b.bookingDate);
-      const end = b.endDate ? new Date(b.endDate) : new Date(start);
-      return {
-        startDate: start.toISOString().split("T")[0],
-        endDate: end.toISOString().split("T")[0],
-      };
-    });
+    const manualBlockedDates: string[] = Array.isArray((gig as any).blockedDates)
+      ? (gig as any).blockedDates
+      : [];
+    const bookedRanges = [
+      ...activeGuideBookings.map((b: any) => {
+        const start = new Date(b.bookingDate);
+        const end = b.endDate ? new Date(b.endDate) : new Date(start);
+        return {
+          startDate: start.toISOString().split("T")[0],
+          endDate: end.toISOString().split("T")[0],
+        };
+      }),
+      ...manualBlockedDates.map((dateStr) => ({
+        startDate: dateStr,
+        endDate: dateStr,
+      })),
+    ];
 
     return NextResponse.json({
       ...gig,
@@ -214,6 +223,11 @@ export async function PATCH(
     }
     if (data.tourFormat === "PRIVATE" || data.tourFormat === "GROUP") {
       updateData.tourFormat = data.tourFormat;
+    }
+    if (Array.isArray(data.blockedDates)) {
+      updateData.blockedDates = data.blockedDates.filter(
+        (d: any) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)
+      );
     }
     if (Array.isArray(data.addOns)) {
       updateData.addOns = data.addOns

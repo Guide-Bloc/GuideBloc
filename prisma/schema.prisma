@@ -127,6 +127,7 @@ model Gig {
   meetingPointPhoto String?
   availableDays String[] @default(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
   availableTimes String[] @default(["08:00 AM", "10:00 AM", "01:00 PM", "04:00 PM"])
+  blockedDates  String[] @default([]) // YYYY-MM-DD dates manually blocked by the guide
   packages     Json?    // Custom tier packages (max 5) [{ id, name, priceUSD, description, includes }]
   addOns       Json?    // Optional checkout add-ons [{ id, name, category, priceUSD, perPerson }]
   promos       Json?    // Custom promo discounts [{ id, title, discountPercent, daysOfWeek, isActive }]

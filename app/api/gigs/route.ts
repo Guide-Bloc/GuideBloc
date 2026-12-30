@@ -315,6 +315,9 @@ export async function POST(req: Request) {
         availableTimes: Array.isArray(data.availableTimes) && data.availableTimes.length > 0
           ? data.availableTimes
           : ["08:00 AM", "10:00 AM", "01:00 PM", "04:00 PM"],
+        blockedDates: Array.isArray(data.blockedDates)
+          ? data.blockedDates.filter((d: any) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+          : [],
       } as any,
     });
 
