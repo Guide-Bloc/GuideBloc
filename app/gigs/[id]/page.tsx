@@ -863,7 +863,7 @@ export default function GigDetailPage() {
                   ? `${gig.meetingPointLat},${gig.meetingPointLng}`
                   : `${gig.meetingPoint}${gig.location ? `, ${gig.location}` : ""}`;
               const gmapsOpenUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
-              const gmapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+              const gmapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=15&ie=UTF8&iwloc=A&output=embed`;
 
               return (
                 <div>

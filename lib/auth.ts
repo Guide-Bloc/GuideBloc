@@ -302,12 +302,35 @@ export const authOptions: NextAuthOptions = {
             },
           },
           csrfToken: {
-            name: "__Host-next-auth.csrf-token",
+            name: "__Secure-next-auth.csrf-token",
             options: {
               httpOnly: true,
               sameSite: "lax" as const,
               path: "/",
               secure: true,
+              domain: ".guidebloc.com",
+            },
+          },
+          state: {
+            name: "__Secure-next-auth.state",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: true,
+              domain: ".guidebloc.com",
+              maxAge: 900,
+            },
+          },
+          pkceCodeVerifier: {
+            name: "__Secure-next-auth.pkce.code_verifier",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: true,
+              domain: ".guidebloc.com",
+              maxAge: 900,
             },
           },
         },
