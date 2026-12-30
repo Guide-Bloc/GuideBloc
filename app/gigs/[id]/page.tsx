@@ -8,7 +8,7 @@ import {
   Calendar, Shield, CheckCircle, XCircle, MessageSquare, X,
   CheckCircle2, Receipt, ArrowRight, CreditCard, ShieldCheck, User as UserIcon, 
   Plus, Loader2, AlertCircle, ArrowRightLeft, QrCode, Landmark, Copy, AlertTriangle, 
-  Sparkles, Layers, Tag, Percent, Gift, Award
+  Sparkles, Layers, Tag, Percent, Gift, Award, ChevronDown, ExternalLink, Check
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -75,6 +75,8 @@ export default function GigDetailPage() {
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState("08:00 AM");
   const [groupSize, setGroupSize] = useState(1);
+  const [timeMenuOpen, setTimeMenuOpen] = useState(false);
+  const [groupMenuOpen, setGroupMenuOpen] = useState(false);
 
   const parseTimeSlotMinutes = (timeStr: string): number | null => {
     const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
@@ -854,23 +856,56 @@ export default function GigDetailPage() {
               </div>
             )}
 
-            {/* Meeting Point */}
-            {gig.meetingPoint && (
-              <div>
-                <h2 className="text-xl font-bold text-dark-900 mb-3 flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-primary" /> Meeting Point
-                </h2>
-                <div className="p-4.5 bg-dark-50/80 border border-dark-200 rounded-2xl flex items-center gap-3.5 shadow-xs">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] text-dark-400 font-semibold uppercase tracking-wider">Designated Meetup Spot</p>
-                    <p className="text-sm font-bold text-dark-900 mt-0.5">{gig.meetingPoint}</p>
+            {/* Meeting Point with Interactive Map */}
+            {gig.meetingPoint && (() => {
+              const mapQuery =
+                gig.meetingPointLat && gig.meetingPointLng
+                  ? `${gig.meetingPointLat},${gig.meetingPointLng}`
+                  : `${gig.meetingPoint}${gig.location ? `, ${gig.location}` : ""}`;
+              const gmapsOpenUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+              const gmapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+
+              return (
+                <div>
+                  <h2 className="text-xl font-bold text-dark-900 mb-3 flex items-center gap-2">
+                    <MapPin className="w-5 h-5 text-primary" /> Meeting Point
+                  </h2>
+                  <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+                    <div className="p-4 bg-gradient-to-r from-slate-50 to-sky-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0">
+                          <MapPin className="w-5 h-5 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                            Designated Meetup Spot
+                          </p>
+                          <p className="text-sm font-bold text-slate-900 mt-0.5">{gig.meetingPoint}</p>
+                        </div>
+                      </div>
+                      <a
+                        href={gmapsOpenUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        Open in Google Maps
+                      </a>
+                    </div>
+                    <div className="w-full h-56 sm:h-64 bg-slate-100">
+                      <iframe
+                        title="Meeting Point Map"
+                        src={gmapsEmbedUrl}
+                        className="w-full h-full border-0"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Reviews */}
             <div>
@@ -935,44 +970,168 @@ export default function GigDetailPage() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-dark-700 mb-1">Departure Time</label>
+                {(timeMenuOpen || groupMenuOpen) && (
+                  <div
+                    className="fixed inset-0 z-20"
+                    onClick={() => {
+                      setTimeMenuOpen(false);
+                      setGroupMenuOpen(false);
+                    }}
+                  />
+                )}
+
+                <div className="relative">
+                  <label className="block text-sm font-bold text-dark-800 mb-1.5">Departure Time</label>
                   {(() => {
                     const validSlots = getAvailableTimeSlots(bookingDate);
                     if (bookingDate && validSlots.length === 0) {
                       return (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
+                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
                           All departure times for today have passed. Please select another date.
                         </div>
                       );
                     }
+                    const getPeriodLabel = (slot: string) => {
+                      const mins = parseTimeSlotMinutes(slot);
+                      if (mins === null) return "Tour Slot";
+                      if (mins < 12 * 60) return "Morning";
+                      if (mins < 17 * 60) return "Afternoon";
+                      return "Evening";
+                    };
                     return (
-                      <select
-                        value={bookingTime}
-                        onChange={(e) => setBookingTime(e.target.value)}
-                        className="input font-semibold"
-                      >
-                        {validSlots.map((t: string) => (
-                          <option key={t} value={t}>{t}</option>
-                        ))}
-                      </select>
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGroupMenuOpen(false);
+                            setTimeMenuOpen((prev) => !prev);
+                          }}
+                          className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border bg-white text-left transition-all cursor-pointer ${
+                            timeMenuOpen
+                              ? "border-blue-500 ring-2 ring-blue-500/15 shadow-sm"
+                              : "border-slate-200 hover:border-blue-300"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                              <Clock className="w-4 h-4" />
+                            </span>
+                            <div>
+                              <p className="text-sm font-bold text-slate-900 leading-tight">{bookingTime}</p>
+                              <p className="text-[11px] text-slate-500 font-medium">{getPeriodLabel(bookingTime)} Departure</p>
+                            </div>
+                          </div>
+                          <ChevronDown
+                            className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                              timeMenuOpen ? "rotate-180 text-blue-600" : ""
+                            }`}
+                          />
+                        </button>
+
+                        {timeMenuOpen && (
+                          <div className="absolute left-0 right-0 mt-1.5 z-30 rounded-2xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 p-1.5 space-y-1 max-h-60 overflow-y-auto">
+                            {validSlots.map((t: string) => {
+                              const selected = t === bookingTime;
+                              return (
+                                <button
+                                  key={t}
+                                  type="button"
+                                  onClick={() => {
+                                    setBookingTime(t);
+                                    setTimeMenuOpen(false);
+                                  }}
+                                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                                    selected
+                                      ? "bg-blue-50 border border-blue-200 text-blue-700"
+                                      : "hover:bg-slate-50 border border-transparent text-slate-700"
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-2.5">
+                                    <Clock className={`w-3.5 h-3.5 ${selected ? "text-blue-600" : "text-slate-400"}`} />
+                                    <span className="text-sm font-bold">{t}</span>
+                                    <span
+                                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                        selected
+                                          ? "bg-blue-100 text-blue-700"
+                                          : "bg-slate-100 text-slate-500"
+                                      }`}
+                                    >
+                                      {getPeriodLabel(t)}
+                                    </span>
+                                  </div>
+                                  {selected && <Check className="w-4 h-4 text-blue-600 shrink-0" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
                     );
                   })()}
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-dark-700 mb-1">Group Size</label>
-                  <select
-                    value={groupSize}
-                    onChange={(e) => setGroupSize(parseInt(e.target.value))}
-                    className="input"
+                <div className="relative">
+                  <label className="block text-sm font-bold text-dark-800 mb-1.5">Group Size</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTimeMenuOpen(false);
+                      setGroupMenuOpen((prev) => !prev);
+                    }}
+                    className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border bg-white text-left transition-all cursor-pointer ${
+                      groupMenuOpen
+                        ? "border-blue-500 ring-2 ring-blue-500/15 shadow-sm"
+                        : "border-slate-200 hover:border-blue-300"
+                    }`}
                   >
-                    {Array.from({ length: gig.maxGroupSize }).map((_, i) => (
-                      <option key={i + 1} value={i + 1}>
-                        {i + 1} {i === 0 ? "person" : "people"}
-                      </option>
-                    ))}
-                  </select>
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                        <Users className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-slate-900 leading-tight">
+                          {groupSize} {groupSize === 1 ? "person" : "people"}
+                        </p>
+                        <p className="text-[11px] text-slate-500 font-medium">
+                          Max {gig.maxGroupSize} guests
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        groupMenuOpen ? "rotate-180 text-blue-600" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {groupMenuOpen && (
+                    <div className="absolute left-0 right-0 mt-1.5 z-30 rounded-2xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 p-1.5 space-y-1 max-h-56 overflow-y-auto">
+                      {Array.from({ length: gig.maxGroupSize }).map((_, i) => {
+                        const count = i + 1;
+                        const selected = count === groupSize;
+                        return (
+                          <button
+                            key={count}
+                            type="button"
+                            onClick={() => {
+                              setGroupSize(count);
+                              setGroupMenuOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                              selected
+                                ? "bg-blue-50 border border-blue-200 text-blue-700"
+                                : "hover:bg-slate-50 border border-transparent text-slate-700"
+                            }`}
+                          >
+                            <span className="text-sm font-bold">
+                              {count} {count === 1 ? "person" : "people"}
+                            </span>
+                            {selected && <Check className="w-4 h-4 text-blue-600 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
