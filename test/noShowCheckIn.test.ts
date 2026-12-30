@@ -199,4 +199,27 @@ describe("Check-In, Symmetric No-Show & H+7 Auto-Refund", () => {
     expect(updated.tourStart).to.equal(BigInt(newStart));
     expect(updated.tourEnd).to.equal(BigInt(newEnd));
   });
+
+  it("supports direct 4-arg deposit(bookingId, guide, token, amount) used by Passkey Smart Account checkout", async () => {
+    const fx = await loadFixture(deployFixture);
+    const directId = ethers.encodeBytes32String("BK_DIRECT_TEST_1");
+    const amount = ethers.parseUnits("47.30", 6);
+    const tokenAddr = await fx.usdc.getAddress();
+
+    await fx.usdc.connect(fx.tourist).approve(await fx.gb.getAddress(), amount);
+    await expect(
+      fx.gb.connect(fx.tourist)["deposit(bytes32,address,address,uint256)"](
+        directId,
+        fx.guide.address,
+        tokenAddr,
+        amount
+      )
+    ).to.emit(fx.gb, "Deposited");
+
+    const b = await fx.gb.getBooking(directId);
+    expect(b.status).to.equal(Status.FUNDED);
+    expect(b.tourist).to.equal(fx.tourist.address);
+    expect(b.guide).to.equal(fx.guide.address);
+    expect(b.guideAmount + b.platformFee).to.equal(amount);
+  });
 });

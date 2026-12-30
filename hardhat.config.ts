@@ -13,8 +13,9 @@ const config: HardhatUserConfig = {
     settings: {
       optimizer: {
         enabled: true,
-        runs: 200,
+        runs: 1,
       },
+      viaIR: true,
       // Avalanche C-Chain (mainnet and Fuji) supports the Cancun fork.
       evmVersion: "cancun",
       outputSelection: {

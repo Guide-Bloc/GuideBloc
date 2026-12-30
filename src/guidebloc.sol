@@ -204,6 +204,58 @@ contract GuideBloc is IGuideBloc, AccessControl, Pausable, ReentrancyGuard, EIP7
     }
 
     /**
+     * @notice Direct 1-click booking deposit used by Passkey Smart Account & Gasless checkout.
+     * @dev Pulls `amount` from `msg.sender` (which includes platform fee) and initializes booking
+     *      with default tourStart/tourEnd timestamps.
+     */
+    function deposit(
+        bytes32 bookingId,
+        address guide,
+        address token,
+        uint256 amount
+    ) external nonReentrant whenNotPaused {
+        if (bookingId == bytes32(0)) revert InvalidBookingId();
+        if (guide == address(0)) revert ZeroAddress();
+        if (guide == msg.sender) revert SameTouristAndGuide();
+        if (_bookings[bookingId].status != Status.NONE) revert BookingAlreadyExists();
+
+        TokenConfig storage cfg = tokenConfigs[token];
+        if (!cfg.enabled) revert TokenNotAllowed();
+        if (amount < cfg.minAmount) revert AmountOutOfBounds();
+        if (amount > cfg.perBookingCap) revert PerBookingCapExceeded();
+        if (totalLocked[token] + amount > cfg.tvlCap) revert TvlCapExceeded();
+
+        uint256 fee = (amount * feeBps) / BPS_DENOMINATOR;
+        uint256 guideAmt = amount - fee;
+
+        uint64 startTs = block.timestamp.toUint64();
+        uint64 endTs = (block.timestamp + 1 days).toUint64();
+
+        Booking storage b = _bookings[bookingId];
+        b.tourist = msg.sender;
+        b.tourStart = startTs;
+        b.partialRefundBps = 0;
+        b.status = Status.FUNDED;
+        b.guide = guide;
+        b.tourEnd = endTs;
+        b.feeBps = feeBps;
+        b.disputeBondBps = disputeBondBps;
+        b.token = token;
+        b.fullRefundDeadline = startTs;
+        b.disputeWindow = disputeWindow;
+        b.partialRefundDeadline = startTs;
+        b.arbitrationWindow = arbitrationWindow;
+        b.defaultDisputeTouristBps = defaultDisputeTouristBps;
+        b.guideAmount = guideAmt.toUint128();
+        b.platformFee = fee.toUint128();
+
+        totalLocked[token] += amount;
+        _pullExact(IERC20(token), msg.sender, amount);
+
+        emit Deposited(bookingId, msg.sender, guide, token, guideAmt, fee, startTs, endTs);
+    }
+
+    /**
      * @notice Same as `deposit`, but first submits an EIP-2612 permit for `q.amount`.
      * @dev Reverts with `PermitNotSupported` unless the token is flagged `permitSupported` by the admin.
      *      The permit call is wrapped in try/catch so a front-run permit does not break the deposit when the
