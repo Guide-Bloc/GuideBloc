@@ -594,6 +594,46 @@ export async function DELETE(
       );
     }
 
+    if (booking.txHash) {
+      return NextResponse.json(
+        { message: "Cannot delete a booking that already has a payment transaction." },
+        { status: 409 }
+      );
+    }
+
+    // On-chain safety guard: never delete a booking that is already FUNDED in Escrow
+    try {
+      const { ethers } = await import("ethers");
+      const { getNetworkConfig } = await import("@/lib/crypto/networkConfig");
+      const cfg = getNetworkConfig();
+      if (cfg.escrowContractAddress && cfg.rpcUrl) {
+        const provider = new ethers.JsonRpcProvider(cfg.rpcUrl);
+        const escrow = new ethers.Contract(
+          cfg.escrowContractAddress,
+          ["function bookings(bytes32 bookingId) view returns (address tourist, address guide, address token, uint256 amount, uint8 status)"],
+          provider
+        );
+        const bookingBytes32 = ethers.encodeBytes32String(booking.id.slice(0, 31));
+        const onChain = await escrow.bookings(bookingBytes32);
+        const onChainStatus = Number(onChain?.status ?? 0);
+        if (onChainStatus === 1 || onChainStatus === 2 || onChainStatus === 3) {
+          await prisma.booking.update({
+            where: { id: booking.id },
+            data: { status: onChainStatus === 3 ? "COMPLETED" : "CONFIRMED" },
+          });
+          return NextResponse.json(
+            {
+              message:
+                "This booking is already funded on-chain and has been restored to your Bookings list.",
+            },
+            { status: 409 }
+          );
+        }
+      }
+    } catch (chainErr) {
+      console.warn("[Booking DELETE] On-chain check warning:", chainErr);
+    }
+
     await prisma.booking.delete({ where: { id: id } });
 
     return NextResponse.json({ message: "Booking deleted successfully" });

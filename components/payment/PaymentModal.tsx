@@ -136,7 +136,12 @@ export default function PaymentModal({
   }, [isOpen]);
 
   const handleModalClose = () => {
-    if (step !== "success" && bookingId && !bookingId.startsWith("BK_")) {
+    // Never allow closing or deleting the booking while an on-chain transaction is in flight
+    if (step === "verifying") {
+      toast("Please wait while your transaction is confirming on-chain.");
+      return;
+    }
+    if (step !== "success" && step !== "error" && bookingId && !bookingId.startsWith("BK_")) {
       fetch(`/api/bookings/${bookingId}`, { method: "DELETE" }).catch(() => {});
     }
     onClose();
@@ -274,7 +279,19 @@ export default function PaymentModal({
       );
       setStep("error");
 
-      if (paymentMode !== "treasury" && bookingId && !bookingId.startsWith("BK_")) {
+      const isPreSubmitFailure =
+        isWebAuthnMismatch ||
+        rawMsg.toLowerCase().includes("insufficient") ||
+        rawMsg.toLowerCase().includes("simulation failed") ||
+        rawMsg.toLowerCase().includes("not configured") ||
+        rawMsg.toLowerCase().includes("cannot book");
+
+      if (
+        isPreSubmitFailure &&
+        paymentMode !== "treasury" &&
+        bookingId &&
+        !bookingId.startsWith("BK_")
+      ) {
         fetch(`/api/bookings/${bookingId}`, { method: "DELETE" }).catch(() => {});
       }
     }
@@ -395,13 +412,15 @@ export default function PaymentModal({
                 </h3>
               </div>
 
-              <button
-                onClick={handleModalClose}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 border border-white/60 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-white transition-all shadow-xs cursor-pointer"
-                aria-label="Close payment modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              {step !== "verifying" && (
+                <button
+                  onClick={handleModalClose}
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/90 border border-white/60 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-white transition-all shadow-xs cursor-pointer"
+                  aria-label="Close payment modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
         </div>
