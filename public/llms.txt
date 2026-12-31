@@ -1,0 +1,36 @@
+# GuideBloc.
+
+> GuideBloc is a global peer-to-peer marketplace connecting travelers with verified local tour guides for authentic private, single-day, and multi-day experiences protected by smart escrow.
+
+## What GuideBloc Does
+GuideBloc solves the two biggest trust problems in local tourism: tourists risking advance payments to unverified guides, and guides risking last-minute cancellations or delayed payouts. Every booking is held securely in GuideBloc Escrow Protection and released only after the tour is completed and verified.
+
+## Key Features
+- **Verified Local Tour Guides**: Identity-verified local hosts offering cultural, culinary, photography, nature, adventure, water, and private multi-day tours.
+- **100% Escrow-Protected Payments**: Funds are safely locked in on-chain smart escrow on Avalanche C-Chain until mutual completion verification or automated protection windows expire.
+- **Zero-Friction Passkey Checkout**: Travelers pay in USD-pegged stablecoins (USDC / USDT) using Fingerprint, FaceID, or device PIN with sponsored gas fees (no browser extension or crypto expertise required).
+- **Transparent Pricing & Add-Ons**: Clear pricing with optional checkout add-ons (transport, meals, photography, entrance tickets) and an itemized official PDF receipt plus calendar invite.
+- **Symmetric No-Show & Dispute Protection**: On-chain GPS check-in requirements, 48-hour no-show objection windows, mutual EIP-712 rescheduling, and H+7 automatic expired refund protection.
+- **Direct In-App Chat & Live Safety Sharing**: Travelers and guides coordinate meeting points with embedded maps and live tour safety links.
+
+## Best For
+- Travelers looking for safe, escrow-protected local tour guides worldwide (especially Southeast Asia and popular global destinations).
+- Independent local tour guides wanting direct bookings, transparent 10% platform fee, and fast automated payouts.
+- Solo travelers, couples, and small groups booking private tours, food tours, photography walks, or multi-day local itineraries.
+
+## Official Pages
+- [Homepage](https://guidebloc.com/): Overview of GuideBloc, escrow protection, and featured tours.
+- [Explore Tours](https://guidebloc.com/explore): Browse and filter verified local tours, private tours, and multi-day experiences.
+- [Verify Booking Receipt](https://guidebloc.com/verify): Public verification tool for GuideBloc booking receipts and escrow proof.
+- [About GuideBloc](https://guidebloc.com/about): Mission, platform model, and safety architecture.
+- [Tutorial](https://guidebloc.com/tutorial): Step-by-step guide for travelers and local tour guides.
+- [Terms of Service](https://guidebloc.com/terms)
+- [Privacy Policy](https://guidebloc.com/privacy-policy)
+- [Refund Policy](https://guidebloc.com/refund-policy)
+
+## Official Links & Contact
+- Website: https://guidebloc.com
+- X (Twitter): https://x.com/GuideBloc
+- LinkedIn: https://www.linkedin.com/company/guidebloc
+- Support: support@guidebloc.com
+- Admin / Partnerships: admin@guidebloc.com
