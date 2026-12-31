@@ -1537,7 +1537,8 @@ export default function GigDetailPage() {
       <PaymentModal
         isOpen={showWalletModal}
         onClose={() => {
-          if (currentBookingId) {
+          // Never delete the booking if payment already succeeded (txHash is set)
+          if (currentBookingId && !txHash) {
             fetch(`/api/bookings/${currentBookingId}`, { method: "DELETE" }).catch(() => {});
             setCurrentBookingId(null);
           }
@@ -1550,17 +1551,19 @@ export default function GigDetailPage() {
         bookingId={currentBookingId || (gig ? `BK_${gig.id.slice(-6)}` : undefined)}
         guideAddress={gig?.payoutAddress || gig?.guide?.walletAddress || undefined}
         onConfirm={async (hash, network) => {
+          const confirmedBookingId = currentBookingId;
           setTxHash(hash);
+          setCurrentBookingId(null);
           const toastId = toast.loading("Confirming booking and generating receipt...");
           try {
-            if (currentBookingId) {
-              const patchRes = await fetch(`/api/bookings/${currentBookingId}`, {
+            if (confirmedBookingId) {
+              const patchRes = await fetch(`/api/bookings/${confirmedBookingId}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   status: "CONFIRMED",
                   txHash: hash,
-                  paymentNetwork: "Avalanche C-Chain",
+                  paymentNetwork: network === "sepolia" ? "Ethereum Sepolia Testnet" : "Avalanche C-Chain",
                 }),
               });
               if (!patchRes.ok) {

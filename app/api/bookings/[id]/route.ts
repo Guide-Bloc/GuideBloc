@@ -631,7 +631,14 @@ export async function DELETE(
         }
       }
     } catch (chainErr) {
-      console.warn("[Booking DELETE] On-chain check warning:", chainErr);
+      console.warn("[Booking DELETE] On-chain check failed, refusing to delete:", chainErr);
+      return NextResponse.json(
+        {
+          message:
+            "Unable to verify on-chain escrow status right now. Refusing to delete booking to keep your funds safe.",
+        },
+        { status: 503 }
+      );
     }
 
     await prisma.booking.delete({ where: { id: id } });
