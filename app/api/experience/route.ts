@@ -8,7 +8,16 @@ export async function GET() {
     const experiences = await prisma.booking.findMany({
       where: {
         status: "COMPLETED",
-        proofPhoto: { not: null },
+        AND: [
+          {
+            OR: [
+              { proofPhoto: { startsWith: "https://" } },
+              { proofPhoto: { startsWith: "http://" } },
+              { proofPhoto: { startsWith: "/" } },
+              { proofPhoto: { startsWith: "data:image/" } },
+            ],
+          },
+        ],
         tourist: {
           name: { notIn: ["Alexander Rayhan", "Rayhan Tourist"] },
           email: { notIn: ["rayhanabbrar233@gmail.com", "tourist@guidebloc.com"] },
