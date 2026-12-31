@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { 
   ShieldCheck, X, Loader2, CheckCircle2, Camera, Upload, Info, Check, ExternalLink, Image as ImageIcon, MapPin, Lock, Clock
 } from "lucide-react";
@@ -193,24 +194,24 @@ export default function TourVerificationModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-950/70 backdrop-blur-sm overflow-y-auto">
+  const modalContent = (
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-dark-950/70 backdrop-blur-sm">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="relative w-full max-w-lg bg-white border border-dark-100 rounded-3xl shadow-2xl overflow-hidden p-6 md:p-8 space-y-5 text-dark-900 my-8"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-dark-100 rounded-3xl shadow-2xl p-5 sm:p-7 space-y-4 sm:space-y-5 text-dark-900"
       >
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-dark-50 border border-dark-200 text-dark-500 hover:text-dark-900 hover:bg-dark-100 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-2 rounded-full bg-dark-50 border border-dark-200 text-dark-500 hover:text-dark-900 hover:bg-dark-100 transition-colors cursor-pointer z-10"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 pr-10">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 flex-shrink-0">
             <ShieldCheck className="w-6 h-6" />
           </div>
@@ -440,4 +441,7 @@ export default function TourVerificationModal({
       </motion.div>
     </div>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(modalContent, document.body);
 }
