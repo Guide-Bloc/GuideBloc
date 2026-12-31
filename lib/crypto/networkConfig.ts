@@ -109,7 +109,7 @@ export const NETWORKS = {
       process.env.NEXT_PUBLIC_USDT_ADDRESS ||
       "",
     treasuryAddress:
-      process.env.NEXT_PUBLIC_TESTNET_TREASURY ||
+      process.env.NEXT_PUBLIC_MAINNET_TREASURY ||
       process.env.NEXT_PUBLIC_PLATFORM_TREASURY ||
       process.env.TREASURY_ADDRESS ||
       "",

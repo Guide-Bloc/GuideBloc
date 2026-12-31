@@ -481,13 +481,6 @@ export default function Navbar() {
                             <User className="w-4 h-4" /> Profile
                           </Link>
                           <Link
-                            href="/dashboard/guide/subscription"
-                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
-                            onClick={() => setUserMenuOpen(false)}
-                          >
-                            <CreditCard className="w-4 h-4" /> Guide Plans
-                          </Link>
-                          <Link
                             href="/explore"
                             className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
                             onClick={() => setUserMenuOpen(false)}
@@ -517,13 +510,6 @@ export default function Navbar() {
                             onClick={() => setUserMenuOpen(false)}
                           >
                             <Wallet className="w-4 h-4" /> Wallet
-                          </Link>
-                          <Link
-                            href="/dashboard/tourist/subscription"
-                            className="flex items-center gap-2 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
-                            onClick={() => setUserMenuOpen(false)}
-                          >
-                            <CreditCard className="w-4 h-4" /> Membership
                           </Link>
                         </>
                       )}
@@ -639,23 +625,7 @@ export default function Navbar() {
                       >
                         Profile
                       </Link>
-                      <Link
-                        href="/dashboard/guide/subscription"
-                        className="block text-xs font-semibold py-2.5 px-4 rounded-xl text-white/80 hover:text-white hover:bg-white/5"
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        Guide Plans
-                      </Link>
                     </>
-                  )}
-                  {!isAdmin && !isGuide && (
-                    <Link
-                      href="/dashboard/tourist/subscription"
-                      className="block text-xs font-semibold py-2.5 px-4 rounded-xl text-white/80 hover:text-white hover:bg-white/5"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      Membership
-                    </Link>
                   )}
                   <button
                     onClick={() => { signOut({ callbackUrl: "/" }); setMobileOpen(false); }}

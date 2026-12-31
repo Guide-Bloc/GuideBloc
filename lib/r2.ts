@@ -15,12 +15,27 @@ export function sanitizeFolder(folder?: string | null): string {
   return ALLOWED_FOLDERS.has(clean) ? clean : "general";
 }
 
-export function getR2Config() {
+import { getActiveNetworkKey } from "@/lib/crypto/networkConfig";
+
+export function getR2Config(networkOverride?: "sepolia" | "fuji" | "mainnet") {
   const accountId = process.env.R2_ACCOUNT_ID?.trim() || "";
   const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim() || "";
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim() || "";
-  const bucketName = process.env.R2_BUCKET_NAME?.trim() || "guidebloc-media";
-  const publicUrl = (process.env.R2_PUBLIC_URL?.trim() || "").replace(/\/+$/, "");
+
+  const activeNetwork = networkOverride || getActiveNetworkKey();
+  const isMainnet = activeNetwork === "mainnet";
+
+  const bucketName = isMainnet
+    ? process.env.R2_MAINNET_BUCKET_NAME?.trim() || ""
+    : process.env.R2_TESTNET_BUCKET_NAME?.trim() ||
+      process.env.R2_BUCKET_NAME?.trim() ||
+      "";
+
+  const rawPublicUrl = isMainnet
+    ? process.env.R2_MAINNET_PUBLIC_URL?.trim() || ""
+    : process.env.R2_TESTNET_PUBLIC_URL?.trim() || process.env.R2_PUBLIC_URL?.trim() || "";
+
+  const publicUrl = rawPublicUrl.replace(/\/+$/, "");
 
   return {
     accountId,
